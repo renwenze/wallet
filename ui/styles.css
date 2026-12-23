@@ -1,0 +1,947 @@
+:root {
+  --paper: #f3f2ec;
+  --paper-hover: #eae8e0;
+  --white: #ffffff;
+  --ink: #111111;
+  --ink-2: #3a3936;
+  --muted: #78756e;
+  --rule: #d4d1c7;
+  --rule-strong: #111111;
+  --swiss-red: #e52817;
+  --swiss-red-dark: #c91f10;
+  --grotesk: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--grotesk);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+button,
+input {
+  font-family: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c5c2b8;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink);
+}
+
+/* ==================== 整体双栏网格框架 ==================== */
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--white);
+}
+
+/* ==================== 左侧瑞士网格索引栏 ==================== */
+.sidebar {
+  position: relative;
+  width: 256px;
+  flex: 0 0 256px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--rule-strong);
+  overflow: hidden;
+  transition:
+    width 0.2s cubic-bezier(0.2, 0, 0, 1),
+    flex-basis 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.app.sidebar-collapsed .sidebar {
+  width: 0;
+  flex-basis: 0;
+  border-right-width: 0;
+}
+
+/* Row 1: 系统交通灯控制栏 */
+.sb-windowbar {
+  height: 42px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px 0 82px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.sys-code {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.grid-icon-btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
+}
+
+.grid-icon-btn:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+/* Row 2: 瑞士国际主义报头 Masthead */
+.sb-masthead {
+  padding: 14px 14px 13px;
+  border-bottom: 2px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.mast-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.swiss-logo {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: block;
+}
+
+.swiss-logo svg {
+  display: block;
+}
+
+.mast-count-box {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  border: 1px solid var(--rule-strong);
+  background: var(--white);
+  padding: 2px 7px;
+}
+
+.mast-count-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.mast-count-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.mast-title-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.brand-wordmark {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.red-dot {
+  color: var(--swiss-red);
+}
+
+.mast-caption {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+
+/* Row 3: 导入按钮 & 搜索框 */
+.sb-controls {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.swiss-cta {
+  width: 100%;
+  height: 36px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--white);
+  padding: 0 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.swiss-cta:hover {
+  background: var(--swiss-red);
+  border-color: var(--swiss-red);
+}
+
+.swiss-cta:active {
+  background: var(--swiss-red-dark);
+}
+
+.cta-plus {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  background: var(--white);
+  border: 1px solid #bfbbaF;
+  padding: 0 7px 0 9px;
+  gap: 6px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.search-row:focus-within {
+  border-color: var(--ink);
+  box-shadow: inset 3px 0 0 var(--swiss-red);
+}
+
+.search-prefix {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--swiss-red);
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 12px;
+  color: var(--ink);
+  padding: 0;
+}
+
+.search-input::placeholder {
+  color: #969289;
+}
+
+.search-kbd {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  padding: 1px 4px;
+  background: var(--paper);
+}
+
+.search-clear {
+  border: 0;
+  background: var(--ink);
+  color: var(--white);
+  width: 16px;
+  height: 16px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.search-clear:hover {
+  background: var(--swiss-red);
+}
+
+/* Row 4: 索引表头 */
+.index-header {
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: center;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  background: #eceae2;
+}
+
+/* 工具列表条目 */
+.tool-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.tool-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28px 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  background: transparent;
+  transition: background 0.1s;
+}
+
+.tool-item:hover {
+  background: var(--paper-hover);
+}
+
+.tool-item.active {
+  background: var(--white);
+  box-shadow: inset 4px 0 0 var(--swiss-red);
+}
+
+.tool-idx {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tool-item.active .tool-idx {
+  color: var(--swiss-red);
+  font-weight: 700;
+}
+
+.tool-icon {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-family: var(--grotesk);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.tool-icon.has-img {
+  background: var(--white);
+  border-color: rgba(17, 17, 17, 0.22);
+}
+
+.tool-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tool-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.tool-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.tool-sub {
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.tool-ops {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tool-item:hover .tool-ops,
+.tool-item.active .tool-ops {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mini-op {
+  width: 22px;
+  height: 22px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.mini-op:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.mini-op.del:hover {
+  border-color: var(--swiss-red);
+  background: var(--swiss-red);
+  color: var(--white);
+}
+
+.no-match {
+  padding: 28px 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Row 5: 底部双栏分割坞 Colophon */
+.sb-colophon {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--rule-strong);
+  background: var(--paper);
+}
+
+.colophon-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.colophon-btn + .colophon-btn {
+  border-left: 1px solid var(--rule-strong);
+}
+
+.colophon-btn:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.c-code {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--swiss-red);
+  font-weight: 700;
+}
+
+.colophon-btn:hover .c-code {
+  color: #ff6b5e;
+}
+
+.c-label {
+  font-size: 11.5px;
+  font-weight: 650;
+}
+
+/* 瑞士海报风拖拽导入遮罩 */
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--swiss-red);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  padding: 24px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.drop-poster {
+  width: 100%;
+}
+
+.drop-cross {
+  font-family: var(--mono);
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+.drop-headline {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.drop-rule {
+  width: 100%;
+  height: 2px;
+  background: var(--white);
+  margin: 16px 0 12px;
+}
+
+.drop-note {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.55;
+  opacity: 0.92;
+}
+
+/* ==================== 右侧画布工作区 ==================== */
+.stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+}
+
+.stage-drag-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  z-index: 10;
+}
+
+/* 专注模式顶部瑞士网格栏 */
+.focus-topbar {
+  height: 42px;
+  flex: 0 0 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 82px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-strong);
+}
+
+.focus-brand {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.focus-sep {
+  font-family: var(--mono);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.focus-tool-chip {
+  border: 1px solid var(--rule-strong);
+  background: var(--white);
+  height: 26px;
+  padding: 0 10px 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.focus-tool-chip:hover {
+  border-color: var(--swiss-red);
+}
+
+.focus-idx {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--swiss-red);
+}
+
+.focus-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.focus-spacer {
+  flex: 1;
+}
+
+.focus-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-btn {
+  height: 26px;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  padding: 0 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.focus-btn:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.focus-btn.primary {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.focus-btn.primary:hover {
+  background: var(--swiss-red);
+  border-color: var(--swiss-red);
+}
+
+/* 主视图容器 */
+.stage-viewport {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+}
+
+.tool-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--white);
+  display: block;
+}
+
+/* ==================== 瑞士展览海报风空状态 ==================== */
+.empty-state {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: var(--paper);
+}
+
+.poster-sheet {
+  max-width: 560px;
+  width: 100%;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  padding: 28px 32px 30px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.poster-sheet.drag {
+  border-color: var(--swiss-red);
+  box-shadow: 10px 10px 0 var(--swiss-red);
+}
+
+.poster-grid-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.poster-hero {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 20px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+
+.poster-big-cross {
+  width: 76px;
+  height: 76px;
+  background: var(--swiss-red);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 52px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.poster-copy h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.poster-copy p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.poster-copy code {
+  font-family: var(--mono);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 1px 5px;
+  font-size: 11.5px;
+}
+
+.poster-specs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 2px solid var(--ink);
+}
+
+.spec-cell {
+  padding: 12px 10px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.spec-cell + .spec-cell {
+  border-left: 1px solid var(--rule);
+  padding-left: 12px;
+}
+
+.spec-k {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--swiss-red);
+  letter-spacing: 0.06em;
+}
+
+.spec-v {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.poster-actions {
+  padding-top: 20px;
+  display: flex;
+  gap: 12px;
+}
+
+.swiss-btn-primary {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--white);
+  padding: 0 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.swiss-btn-primary:hover {
+  background: var(--swiss-red);
+  border-color: var(--swiss-red);
+}
+
+.swiss-btn-outline {
+  height: 40px;
+  border: 1px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+  padding: 0 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.swiss-btn-outline:hover {
+  background: var(--paper);
+}
+
+/* ==================== 瑞士几何通知条 Toast ==================== */
+.toast {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink);
+  color: var(--white);
+  border: 1px solid var(--ink);
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.toast-sq {
+  width: 8px;
+  height: 8px;
+  background: var(--swiss-red);
+  flex: none;
+}
+
+/* ==================== 瑞士风格确认对话框 ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.45);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+}
+
+.modal-box {
+  width: 360px;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  box-shadow: 10px 10px 0 rgba(17, 17, 17, 0.9);
+}
+
+.modal-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 14px;
+  background: var(--swiss-red);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.modal-body {
+  padding: 18px 18px 16px;
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.modal-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  word-break: break-word;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--ink);
+}
+
+.modal-btn {
+  height: 38px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-btn.cancel {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.modal-btn.cancel:hover {
+  background: var(--paper-hover);
+}
+
+.modal-btn.danger {
+  border-left: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.modal-btn.danger:hover {
+  background: var(--swiss-red);
+}

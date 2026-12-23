@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子佛龛 — 顶会·主编·审稿人祈福殿</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2323140d'/%3E%3Cpath d='M4 11 L16 4 L28 11 L25 11 L25 26 L7 26 L7 11 Z' fill='%235a2318' stroke='%23e2b45a' stroke-width='1.5'/%3E%3Crect x='12.5' y='11' width='7' height='12' rx='1' fill='%238c1d18' stroke='%23f3cf7a' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='25' r='2.5' fill='%23e2b45a'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-deep: #130b07;
+    --wood-dark: #2a150d;
+    --wood-mid: #4c2517;
+    --lacquer-red: #821b15;
+    --vermilion: #be2c21;
+    --gold-bright: #fae098;
+    --gold-mid: #ddb057;
+    --gold-dim: #9e752c;
+    --cyan-bot: #7de2d1;
+    --amber-bot: #ffc864;
+    --ivory: #f7eedb;
+    --ivory-muted: #c2b094;
+    --serif: "Songti SC", "STSong", "Kaiti SC", "STKaiti", "Noto Serif CJK SC", "PMingLiU", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg-deep);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 50% 26%, rgba(196, 106, 34, 0.2), transparent 72%),
+      radial-gradient(circle at 50% 0%, #2f190f 0%, #110906 80%);
+    color: var(--ivory);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+  }
+
+  input, textarea {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ==================== 顶部殿堂总控栏 ==================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 28px;
+    background: rgba(21, 11, 7, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(221, 176, 87, 0.28);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .hall-brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .brand-emblem {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #9f221a, #5f110d);
+    border: 1.5px solid var(--gold-mid);
+    color: var(--gold-bright);
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 16px rgba(221, 176, 87, 0.26);
+  }
+
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    letter-spacing: 0.08em;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ivory-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .top-stats-ops {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    font-family: var(--serif);
+    font-size: 13px;
+    color: var(--gold-bright);
+    background: rgba(221, 176, 87, 0.11);
+    border: 1px solid rgba(221, 176, 87, 0.32);
+    padding: 6px 13px;
+    border-radius: 99px;
+  }
+
+  .stat-pill strong {
+    font-family: var(--mono);
+    font-size: 14px;
+  }
+
+  .btn-top {
+    appearance: none;
+    border: 1px solid rgba(221, 176, 87, 0.35);
+    background: rgba(50, 26, 16, 0.88);
+    color: var(--ivory);
+    padding: 6.5px 14px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-top:hover {
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    background: rgba(82, 40, 23, 0.96);
+  }
+
+  .btn-top.active {
+    background: rgba(221, 176, 87, 0.22);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  /* ==================== 放大版三栏大雄宝殿布局 ==================== */
+  .temple-layout {
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 24px 24px 56px;
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr) 310px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .side-scroll-box {
+    background: linear-gradient(180deg, rgba(44, 22, 14, 0.94), rgba(27, 14, 9, 0.97));
+    border: 1px solid rgba(221, 176, 87, 0.32);
+    border-radius: 16px;
+    padding: 18px 17px 20px;
+    box-shadow:
+      0 20px 44px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 1px rgba(255, 224, 156, 0.06);
+  }
+
+  .panel-heading {
+    margin: 0 0 5px;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-note {
+    font-size: 12px;
+    color: var(--ivory-muted);
+    margin-bottom: 13px;
+    line-height: 1.55;
+  }
+
+  /* ==================== 左栏：17 个独立目标顶会与期刊网格 ==================== */
+  .venue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 3px;
+  }
+
+  .venue-btn {
+    appearance: none;
+    width: 100%;
+    border: 1px solid rgba(221, 176, 87, 0.24);
+    background: rgba(24, 12, 8, 0.72);
+    color: var(--ivory);
+    border-radius: 10px;
+    padding: 10px 10px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+    transition: all 0.14s ease;
+    position: relative;
+  }
+
+  .venue-btn:hover {
+    border-color: rgba(250, 224, 152, 0.65);
+    background: rgba(68, 32, 18, 0.8);
+    transform: translateY(-1px);
+  }
+
+  .venue-btn.selected {
+    background: linear-gradient(135deg, rgba(154, 34, 25, 0.94), rgba(95, 20, 14, 0.94));
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(221, 176, 87, 0.28);
+  }
+
+  .vb-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .vb-name {
+    font-size: 14px;
+    font-weight: 850;
+    color: var(--ivory);
+    line-height: 1.2;
+    word-break: break-word;
+  }
+
+  .venue-btn.selected .vb-name {
+    color: var(--gold-bright);
+  }
+
+  .star-core {
+    color: var(--gold-mid);
+    font-size: 11px;
+    flex: none;
+  }
+
+  .vb-cat {
+    font-size: 10.5px;
+    color: var(--ivory-muted);
+    line-height: 1.3;
+  }
+
+  .vb-incense-tag {
+    align-self: flex-start;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--gold-bright);
+    background: rgba(221, 176, 87, 0.16);
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+
+  .role-picker-group {
+    margin-top: 14px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(221, 176, 87, 0.2);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .role-select {
+    width: 100%;
+    border: 1px solid rgba(221, 176, 87, 0.34);
+    border-radius: 8px;
+    background: #1a0e09;
+    color: var(--ivory);
+    padding: 7px 9px;
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  /* ==================== 中殿：放大版红木雕花大佛龛 ==================== */
+  .shrine-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .wooden-shrine {
+    width: 100%;
+    border-radius: 22px 22px 14px 14px;
+    background:
+      radial-gradient(ellipse 72% 58% at 50% 36%, rgba(215, 130, 38, 0.14), transparent 72%),
+      linear-gradient(180deg, #2b130c 0%, #1a0c07 68%, #29130c 100%);
+    border: 3.5px solid #6b351f;
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.7),
+      inset 0 0 0 2px rgba(250, 224, 152, 0.26),
+      inset 0 22px 50px rgba(0, 0, 0, 0.62);
+    position: relative;
+    overflow: hidden;
+    padding: 0 22px 22px;
+    transition: background 0.45s ease, box-shadow 0.45s ease;
+  }
+
+  /* 点亮长明灯时整个佛龛内殿泛起温暖金光 */
+  .wooden-shrine.lamps-glowing {
+    background:
+      radial-gradient(ellipse 78% 64% at 50% 42%, rgba(255, 178, 62, 0.28), transparent 74%),
+      linear-gradient(180deg, #35180e 0%, #211009 68%, #32180e 100%);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.7),
+      0 0 42px rgba(246, 185, 75, 0.16),
+      inset 0 0 0 2px rgba(250, 224, 152, 0.36),
+      inset 0 22px 50px rgba(0, 0, 0, 0.48);
+  }
+
+  /* 飞檐牌匾顶盖 */
+  .shrine-eaves {
+    margin: 0 -22px 20px;
+    padding: 15px 18px 17px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(250, 224, 152, 0.06) 0px,
+        rgba(250, 224, 152, 0.06) 16px,
+        transparent 16px,
+        transparent 32px
+      ),
+      linear-gradient(180deg, #592617 0%, #37150c 100%);
+    border-bottom: 2.5px solid var(--gold-mid);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.52);
+  }
+
+  .grand-plaque {
+    background: linear-gradient(180deg, #23100a, #120805);
+    border: 2.5px solid var(--gold-bright);
+    outline: 1px solid rgba(221, 176, 87, 0.4);
+    outline-offset: 4px;
+    border-radius: 6px;
+    padding: 7px 34px;
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    letter-spacing: 0.32em;
+    padding-left: calc(34px + 0.32em);
+    text-shadow: 0 0 16px rgba(250, 224, 152, 0.5);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+  }
+
+  /* 悬挂于佛龛右上梁的寺院青铜大梵钟（可直接点击撞钟） */
+  .hanging-bell-corner {
+    position: absolute;
+    top: 76px;
+    right: 52px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  .bell-rope {
+    width: 3px;
+    height: 18px;
+    background: linear-gradient(180deg, #6d4b21, #c49648);
+  }
+
+  .temple-bronze-bell {
+    width: 56px;
+    height: 64px;
+    transform-origin: top center;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    transition: transform 0.15s;
+  }
+
+  .hanging-bell-corner:hover .temple-bronze-bell {
+    transform: rotate(-4deg) scale(1.04);
+  }
+
+  .temple-bronze-bell.ringing {
+    animation: bellSwing 1.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+  }
+
+  @keyframes bellSwing {
+    0%   { transform: rotate(0deg); }
+    12%  { transform: rotate(-16deg); }
+    30%  { transform: rotate(13deg); }
+    48%  { transform: rotate(-8deg); }
+    66%  { transform: rotate(5deg); }
+    84%  { transform: rotate(-2.5deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* 撞钟声波金色涟漪 */
+  .bell-ripple {
+    position: absolute;
+    top: 42px;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-bright);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: bellWaveOut 1.2s ease-out forwards;
+  }
+
+  @keyframes bellWaveOut {
+    from { opacity: 0.92; transform: translate(-50%, -50%) scale(0.7); }
+    to   { opacity: 0; transform: translate(-50%, -50%) scale(5.2); }
+  }
+
+  /* 左右楹联 */
+  .couplet-overlay {
+    position: absolute;
+    top: 78px;
+    bottom: 185px;
+    width: 32px;
+    background: linear-gradient(180deg, #781914, #52100c);
+    border: 1px solid rgba(250, 224, 152, 0.45);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    writing-mode: vertical-rl;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: 0.24em;
+    opacity: 0.92;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .couplet-overlay.left { left: 12px; }
+  .couplet-overlay.right { right: 12px; }
+
+  /* ==================== 放大版三尊神位阶梯布局 ==================== */
+  .deities-tier-wrap {
+    position: relative;
+    z-index: 4;
+    padding: 8px 46px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .spirit-tablet {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.18s ease;
+  }
+
+  .spirit-tablet:hover {
+    transform: translateY(-3px);
+  }
+
+  .spirit-tablet.honored .tablet-body {
+    border-color: #ffe7a8;
+    box-shadow:
+      0 0 32px rgba(250, 224, 152, 0.46),
+      0 12px 26px rgba(0, 0, 0, 0.6),
+      inset 0 0 18px rgba(250, 224, 152, 0.24);
+  }
+
+  .spirit-tablet.honored::before {
+    content: "";
+    position: absolute;
+    width: 148%;
+    height: 126%;
+    top: -13%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(250, 224, 152, 0.25) 0%, transparent 68%);
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .tablet-crown {
+    width: 76%;
+    height: 17px;
+    border-radius: 12px 12px 0 0;
+    background: linear-gradient(180deg, var(--gold-bright), #a67828);
+    border: 1px solid #fff0be;
+    border-bottom: 0;
+  }
+
+  .tablet-body {
+    background: linear-gradient(180deg, #911e17 0%, #5e110c 55%, #470b08 100%);
+    border: 2.5px solid var(--gold-mid);
+    border-radius: 10px 10px 4px 4px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow:
+      0 12px 26px rgba(0, 0, 0, 0.58),
+      inset 0 0 0 3.5px rgba(250, 224, 152, 0.17);
+  }
+
+  /* 最上方正中主尊：放大版目标顶会主牌位 */
+  .spirit-tablet.main-venue .tablet-body {
+    width: min(326px, 74vw);
+    min-height: 186px;
+    padding: 18px 24px;
+  }
+
+  .attendants-row {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 34px;
+    flex-wrap: wrap;
+  }
+
+  .spirit-tablet.attendant .tablet-body {
+    width: 204px;
+    min-height: 148px;
+  }
+
+  .tablet-rank-cap {
+    font-family: var(--serif);
+    font-size: 12px;
+    color: var(--gold-mid);
+    letter-spacing: 0.16em;
+    border-bottom: 1px solid rgba(250, 224, 152, 0.3);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+  }
+
+  .tablet-main-title {
+    font-family: var(--serif);
+    font-weight: 900;
+    color: var(--gold-bright);
+    text-align: center;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    line-height: 1.22;
+  }
+
+  .spirit-tablet.main-venue .tablet-main-title {
+    font-size: 32px;
+    letter-spacing: 0.06em;
+    margin: 6px 0;
+  }
+
+  .spirit-tablet.attendant .tablet-main-title {
+    font-size: 19px;
+    letter-spacing: 0.05em;
+    margin: 4px 0;
+  }
+
+  .tablet-blessing {
+    font-family: var(--serif);
+    font-size: 12.5px;
+    color: #f3ddb0;
+    opacity: 0.92;
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+
+  .tablet-pedestal {
+    width: 112%;
+    height: 16px;
+    border-radius: 3px 3px 7px 7px;
+    background: linear-gradient(180deg, #bf8c38 0%, #6e4a16 100%);
+    border: 1px solid var(--gold-bright);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.52);
+  }
+
+  .pedestal-tier-step {
+    width: 84%;
+    height: 12px;
+    background: linear-gradient(180deg, #4f2516, #2f150c);
+    border-top: 1px solid rgba(250, 224, 152, 0.38);
+    border-radius: 4px;
+    margin-top: -7px;
+  }
+
+  /* ==================== 左右机器人僧侣随侍 & 香案供台区 ==================== */
+  .altar-and-monks-zone {
+    position: relative;
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 6;
+  }
+
+  #smokeCanvas {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 44px;
+    width: 100%;
+    height: 350px;
+    pointer-events: none;
+    z-index: 9;
+  }
+
+  /* 左右随侍机器人僧侣（赛博机巧沙弥） */
+  .monks-flank-row {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 18px;
+    margin-bottom: -10px;
+    position: relative;
+    z-index: 7;
+  }
+
+  .cyber-monk {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  .cyber-monk:hover {
+    transform: translateY(-3px);
+  }
+
+  .cyber-monk.bowing .monk-svg {
+    animation: monkRespectBow 0.85s ease-in-out;
+  }
+
+  .cyber-monk.tapping .monk-arm-mallet {
+    animation: monkTapArm 0.28s ease;
+  }
+
+  @keyframes monkRespectBow {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    45%      { transform: translateY(5px) scaleY(0.93); }
+  }
+
+  @keyframes monkTapArm {
+    0%, 100% { transform: rotate(0deg); }
+    45%      { transform: rotate(18deg) translateY(3px); }
+  }
+
+  .monk-svg {
+    width: 98px;
+    height: 118px;
+    transform-origin: bottom center;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+  }
+
+  .monk-nameplate {
+    margin-top: 2px;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: rgba(20, 12, 8, 0.88);
+    border: 1px solid rgba(125, 226, 209, 0.4);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--cyan-bot);
+    letter-spacing: 0.04em;
+  }
+
+  .monk-nameplate.right-guard {
+    border-color: rgba(255, 200, 100, 0.45);
+    color: var(--amber-bot);
+  }
+
+  /* 僧侣禅语对话气泡 */
+  .monk-speech {
+    position: absolute;
+    bottom: 126px;
+    width: 205px;
+    background: rgba(22, 13, 9, 0.95);
+    border: 1px solid var(--gold-mid);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-family: var(--serif);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--gold-bright);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    z-index: 16;
+    animation: bubbleFadeIn 0.2s ease;
+  }
+
+  .cyber-monk.left-monk .monk-speech {
+    left: 0;
+  }
+
+  .cyber-monk.right-monk .monk-speech {
+    right: 0;
+  }
+
+  @keyframes bubbleFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==================== 放大版供桌台面（长明灯 + 供果 + 香炉 + 雕花木鱼） ==================== */
+  .altar-table-top {
+    width: 100%;
+    min-height: 112px;
+    background: linear-gradient(180deg, #562818 0%, #38180e 65%, #261009 100%);
+    border: 2px solid #82462a;
+    border-top: 3px solid var(--gold-mid);
+    border-radius: 12px;
+    padding: 12px 22px 14px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 8;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .altar-side-cluster {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  /* 莲花琉璃长明灯 */
+  .oil-lamp {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ivory);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 6px;
+    position: relative;
+  }
+
+  .lamp-flame-wrap {
+    height: 30px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .lamp-flame {
+    width: 17px;
+    height: 27px;
+    border-radius: 50% 50% 35% 35%;
+    background: radial-gradient(circle at 50% 72%, #ffffff 0%, #ffe588 42%, #ff7f1e 80%, transparent 100%);
+    box-shadow:
+      0 0 22px 7px rgba(255, 186, 58, 0.68),
+      0 0 46px 14px rgba(255, 145, 28, 0.32);
+    transform-origin: bottom center;
+    animation: flameFlicker 1.6s infinite ease-in-out alternate;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+
+  .oil-lamp.flare-boost .lamp-flame {
+    transform: scale(1.38);
+    box-shadow: 0 0 32px 12px rgba(255, 210, 90, 0.92);
+  }
+
+  .oil-lamp.unlit .lamp-flame {
+    opacity: 0.07;
+    box-shadow: none;
+    animation: none;
+  }
+
+  @keyframes flameFlicker {
+    0%   { transform: scaleX(0.93) scaleY(0.96) rotate(-2deg); }
+    50%  { transform: scaleX(1.06) scaleY(1.08) rotate(1.6deg); }
+    100% { transform: scaleX(0.96) scaleY(1.02) rotate(-1deg); }
+  }
+
+  .lamp-lotus-cup {
+    width: 44px;
+    height: 18px;
+    border-radius: 4px 4px 18px 18px;
+    background: linear-gradient(180deg, #f3ce7b, #966c25);
+    border: 1px solid #fff0b8;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  }
+
+  .lamp-stand {
+    width: 24px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #7c581e, #4b330f);
+  }
+
+  .item-caption {
+    font-size: 11px;
+    color: var(--gold-mid);
+    margin-top: 3px;
+    font-weight: 650;
+  }
+
+  /* 供盘与雕花红木鱼 */
+  .offering-plate, .wooden-fish-altar {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2px 6px;
+    position: relative;
+  }
+
+  .offering-icon {
+    font-size: 28px;
+    line-height: 1;
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+    transition: transform 0.14s;
+  }
+
+  .offering-plate:hover .offering-icon {
+    transform: scale(1.14) translateY(-2px);
+  }
+
+  .plate-dish {
+    width: 50px;
+    height: 8px;
+    border-radius: 0 0 14px 14px;
+    background: linear-gradient(90deg, #9f7531, #ebd089, #9f7531);
+    margin-top: -1px;
+  }
+
+  /* 供桌上的红木雕花木鱼 */
+  .muyu-svg {
+    width: 58px;
+    height: 46px;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
+    transition: transform 0.08s ease;
+  }
+
+  .wooden-fish-altar.hit .muyu-svg {
+    transform: scale(0.91) translateY(2px);
+  }
+
+  .muyu-float-text {
+    position: absolute;
+    top: -18px;
+    white-space: nowrap;
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    pointer-events: none;
+    animation: floatMeritUp 0.85s ease-out forwards;
+  }
+
+  @keyframes floatMeritUp {
+    from { opacity: 1; transform: translateY(0) scale(0.92); }
+    to   { opacity: 0; transform: translateY(-28px) scale(1.05); }
+  }
+
+  /* 正中放大版青铜三足香炉 */
+  .censer-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .incense-sticks-holder {
+    height: 54px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: -4px;
+    z-index: 4;
+  }
+
+  .incense-stick {
+    width: 3.5px;
+    height: 50px;
+    background: linear-gradient(180deg, #d1bea6 0%, #a83322 18%, #7d2014 100%);
+    border-radius: 2px 2px 0 0;
+    position: relative;
+    transform-origin: bottom center;
+  }
+
+  .incense-stick:nth-child(1) { transform: rotate(-4deg); }
+  .incense-stick:nth-child(3) { transform: rotate(4deg); }
+
+  .incense-ember {
+    position: absolute;
+    top: -3.5px;
+    left: -1.5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff9ce 0%, #ff6a14 55%, #9e1b0b 100%);
+    box-shadow: 0 0 12px 3.5px rgba(255, 108, 26, 0.88);
+    animation: emberPulse 1.4s infinite ease-in-out alternate;
+  }
+
+  @keyframes emberPulse {
+    from { opacity: 0.72; transform: scale(0.88); }
+    to   { opacity: 1; transform: scale(1.18); }
+  }
+
+  .bronze-censer {
+    width: 142px;
+    height: 48px;
+    border-radius: 9px 9px 30px 30px;
+    background: linear-gradient(90deg, #543d22 0%, #ab864f 35%, #d6af70 50%, #916e3c 72%, #4a351d 100%);
+    border: 1.5px solid #edd093;
+    box-shadow:
+      0 10px 18px rgba(0, 0, 0, 0.58),
+      inset 0 4px 7px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 900;
+    color: #291a09;
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+    position: relative;
+    z-index: 5;
+  }
+
+  .censer-legs {
+    width: 96px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: -2px;
+  }
+
+  .censer-leg {
+    width: 10px;
+    height: 10px;
+    border-radius: 0 0 4px 4px;
+    background: linear-gradient(180deg, #8a6837, #463218);
+  }
+
+  /* ==================== 拜垫与全套法器祈福操作台 ==================== */
+  .ritual-console {
+    width: 100%;
+    margin-top: 18px;
+    background: linear-gradient(180deg, rgba(44, 22, 14, 0.95), rgba(26, 13, 8, 0.98));
+    border: 1px solid rgba(221, 176, 87, 0.34);
+    border-radius: 16px;
+    padding: 18px 20px 20px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  .target-selector-label {
+    font-size: 12.5px;
+    color: var(--ivory-muted);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .target-pills {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .target-pill {
+    appearance: none;
+    border: 1px solid rgba(221, 176, 87, 0.28);
+    background: rgba(24, 12, 8, 0.78);
+    color: var(--ivory);
+    border-radius: 10px;
+    padding: 9px 8px;
+    font-size: 13px;
+    font-weight: 750;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.14s;
+  }
+
+  .target-pill:hover {
+    border-color: rgba(250, 224, 152, 0.65);
+  }
+
+  .target-pill.active {
+    background: linear-gradient(180deg, rgba(162, 37, 27, 0.92), rgba(100, 20, 15, 0.92));
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(221, 176, 87, 0.24);
+  }
+
+  /* 法器快捷仪轨排：敲木鱼 / 沙弥自动木鱼 / 撞梵钟 / 点长明灯 */
+  .instruments-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+    padding: 11px;
+    border-radius: 12px;
+    background: rgba(20, 10, 6, 0.62);
+    border: 1px solid rgba(221, 176, 87, 0.2);
+  }
+
+  .inst-btn {
+    appearance: none;
+    border: 1px solid rgba(221, 176, 87, 0.34);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #3f2013, #27130b);
+    color: var(--ivory);
+    padding: 10px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.14s;
+    touch-action: manipulation;
+  }
+
+  .inst-btn:hover {
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, #542a19, #34190e);
+    transform: translateY(-1px);
+  }
+
+  .inst-btn:active {
+    transform: scale(0.97);
+  }
+
+  .inst-btn.active-loop {
+    border-color: var(--cyan-bot);
+    background: linear-gradient(180deg, rgba(35, 76, 72, 0.85), rgba(20, 42, 40, 0.9));
+    box-shadow: 0 0 14px rgba(125, 226, 209, 0.22);
+  }
+
+  .inst-title {
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--gold-bright);
+  }
+
+  .inst-btn.active-loop .inst-title {
+    color: var(--cyan-bot);
+  }
+
+  .inst-sub {
+    font-size: 10.5px;
+    color: var(--ivory-muted);
+  }
+
+  .incense-grade-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .fragrance-chips {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .frag-chip {
+    appearance: none;
+    border: 1px solid rgba(221, 176, 87, 0.26);
+    background: transparent;
+    color: var(--ivory-muted);
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .frag-chip.active {
+    background: rgba(221, 176, 87, 0.2);
+    border-color: var(--gold-mid);
+    color: var(--gold-bright);
+  }
+
+  .action-buttons-row {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 12px;
+  }
+
+  .btn-incense-main {
+    appearance: none;
+    border: 1.5px solid var(--gold-bright);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #c02b20 0%, #7d1710 100%);
+    color: var(--gold-bright);
+    padding: 15px 22px;
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    box-shadow:
+      0 10px 26px -6px rgba(184, 41, 31, 0.58),
+      inset 0 1px 0 rgba(255, 232, 175, 0.38);
+    transition: transform 0.1s, filter 0.14s;
+  }
+
+  .btn-incense-main:hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+
+  .btn-incense-main:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .btn-oracle {
+    appearance: none;
+    border: 1px solid var(--gold-mid);
+    border-radius: 12px;
+    background: linear-gradient(180deg, #4f2717, #2e150c);
+    color: var(--gold-bright);
+    padding: 15px 16px;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 850;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .btn-oracle:hover {
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, #63311d, #3b1c10);
+  }
+
+  .bow-banner {
+    margin-top: 13px;
+    padding: 11px 15px;
+    border-radius: 10px;
+    background: rgba(221, 176, 87, 0.13);
+    border: 1px solid rgba(250, 224, 152, 0.38);
+    text-align: center;
+    font-family: var(--serif);
+    font-size: 14.5px;
+    color: var(--gold-bright);
+    letter-spacing: 0.06em;
+  }
+
+  /* ==================== 右栏：祈愿疏文与许愿红绸牌架 ==================== */
+  .vow-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 16px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(221, 176, 87, 0.2);
+  }
+
+  .vow-input, .vow-textarea, .vow-stage-select {
+    width: 100%;
+    border: 1px solid rgba(221, 176, 87, 0.32);
+    border-radius: 8px;
+    background: rgba(20, 10, 6, 0.86);
+    color: var(--ivory);
+    padding: 8.5px 10px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .vow-input:focus, .vow-textarea:focus {
+    border-color: var(--gold-bright);
+  }
+
+  .vow-textarea {
+    height: 82px;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  .btn-hang-vow {
+    appearance: none;
+    border: 1px solid var(--gold-mid);
+    border-radius: 9px;
+    background: linear-gradient(180deg, #932119, #63130e);
+    color: var(--gold-bright);
+    padding: 10px 14px;
+    font-family: var(--serif);
+    font-size: 14px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  .btn-hang-vow:hover {
+    border-color: var(--gold-bright);
+    filter: brightness(1.08);
+  }
+
+  .vow-plaques-rack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 410px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .ema-plaque {
+    background: linear-gradient(135deg, #701712 0%, #4d0f0b 100%);
+    border: 1px solid rgba(250, 224, 152, 0.42);
+    border-left: 4px solid var(--gold-mid);
+    border-radius: 9px;
+    padding: 11px 12px;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.36);
+  }
+
+  .ema-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 11.5px;
+    color: var(--gold-bright);
+    font-weight: 750;
+  }
+
+  .ema-body {
+    font-family: var(--serif);
+    font-size: 13.5px;
+    color: var(--ivory);
+    line-height: 1.55;
+    word-break: break-word;
+  }
+
+  .ema-foot {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ivory-muted);
+  }
+
+  .ema-del {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ivory-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .ema-del:hover {
+    color: var(--gold-bright);
+  }
+
+  /* ==================== 佛前灵签弹窗 ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 5, 3, 0.74);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 70;
+  }
+
+  .oracle-paper {
+    width: min(400px, 92vw);
+    background: linear-gradient(180deg, #fbf3e2 0%, #f1e2c4 100%);
+    color: #2b180d;
+    border: 3px solid #8c2018;
+    outline: 2px solid var(--gold-mid);
+    border-radius: 14px;
+    padding: 26px 26px 24px;
+    text-align: center;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.68);
+  }
+
+  .oracle-header {
+    font-family: var(--serif);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #8c2018;
+    letter-spacing: 0.16em;
+    margin-bottom: 6px;
+  }
+
+  .oracle-grade {
+    display: inline-block;
+    border: 2px solid #9c2018;
+    color: #9c2018;
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 900;
+    padding: 4px 18px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    letter-spacing: 0.12em;
+  }
+
+  .oracle-poem {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.78;
+    color: #261409;
+    margin: 8px 0 14px;
+    padding: 11px 0;
+    border-top: 1px dashed #cbb58d;
+    border-bottom: 1px dashed #cbb58d;
+  }
+
+  .oracle-interp {
+    font-size: 13.5px;
+    color: #543b24;
+    line-height: 1.62;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    right: 24px;
+    background: #2e170e;
+    border: 1px solid var(--gold-mid);
+    color: var(--gold-bright);
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 650;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    z-index: 90;
+  }
+
+  @media (max-width: 1180px) {
+    .temple-layout {
+      grid-template-columns: 1fr;
+    }
+    .venue-grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      max-height: 280px;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .target-pills, .instruments-bar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .couplet-overlay, .hanging-bell-corner {
+      display: none;
+    }
+    .deities-tier-wrap {
+      padding: 8px 10px 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部殿堂总览栏 -->
+<header class="topbar">
+  <div class="hall-brand">
+    <div class="brand-emblem">龛</div>
+    <div>
+      <div class="brand-title">电子佛龛 · 学术祈福大雄宝殿</div>
+      <div class="brand-sub">主供十七顶会顶刊 · 左配主编主席 · 右配同行审稿 · 机巧沙弥随侍</div>
+    </div>
+  </div>
+
+  <div class="top-stats-ops">
+    <span class="stat-pill">香火：<strong id="totalIncenseStat">0</strong> 炷</span>
+    <span class="stat-pill">木鱼：<strong id="totalMuyuStat">0</strong> 声</span>
+    <span class="stat-pill">梵钟：<strong id="totalBellStat">0</strong> 响</span>
+    <span class="stat-pill">长明灯油：<strong id="totalLampOilStat">1</strong> 盏</span>
+    <button id="soundToggleBtn" class="btn-top active" type="button">🔊 梵音开启</button>
+  </div>
+</header>
+
+<!-- 三栏殿堂主体 -->
+<main class="temple-layout">
+  <!-- ==================== 左栏：17 个独立目标顶会/顶刊名录 ==================== -->
+  <aside class="side-scroll-box">
+    <h2 class="panel-heading">
+      <span>一、择定主供顶会</span>
+      <span style="font-size:11.5px;font-family:var(--mono);color:var(--ivory-muted)">17 尊独立牌位</span>
+    </h2>
+    <div class="panel-note">点击任意会议或期刊，即奉入佛龛最上方正中大牌位（★ 为核心本命顶会）：</div>
+
+    <div id="venueGrid" class="venue-grid"></div>
+
+    <!-- 自定义补充会议 -->
+    <div style="display:flex;gap:6px;margin-top:11px">
+      <input id="customVenueInput" class="vow-input" type="text" placeholder="或输入其他会议/期刊…" />
+      <button id="useCustomVenueBtn" class="btn-top" style="white-space:nowrap" type="button">奉上主位</button>
+    </div>
+
+    <!-- 左右配享尊号微调 -->
+    <div class="role-picker-group">
+      <div>
+        <div style="font-size:12px;color:var(--gold-mid);margin-bottom:4px;font-weight:700">左配位尊称（主编 / 主席）：</div>
+        <select id="editorRoleSelect" class="role-select">
+          <option value="主编 · PC Chair">主编 · PC Chair（慧眼识珠）</option>
+          <option value="期刊主编 EiC">期刊主编 EiC（秒送外审不拒）</option>
+          <option value="领域主席 Senior AC">领域主席 Senior AC（力排众议捞起）</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--gold-mid);margin-bottom:4px;font-weight:700">右配位尊称（审稿诸神）：</div>
+        <select id="reviewerRoleSelect" class="role-select">
+          <option value="全体审稿诸公">全体审稿诸公（全给高分好评）</option>
+          <option value="Reviewer #2 专座">Reviewer #2 专座（化戾气为慈悲）</option>
+          <option value="三位同行评议人">三位同行评议人（看懂全部创新点）</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== 中栏：放大版红木雕花佛龛 + 左右机器人僧侣随侍 ==================== -->
+  <section class="shrine-center">
+    <div id="woodenShrine" class="wooden-shrine lamps-glowing">
+      <!-- 飞檐与匾额 -->
+      <div class="shrine-eaves">
+        <div class="grand-plaque">金榜录用宝殿</div>
+      </div>
+
+      <!-- 殿角悬挂的青铜大梵钟（点击可直接撞钟） -->
+      <div id="hangingBellCorner" class="hanging-bell-corner" title="点击撞响寺院青铜大梵钟 (快捷键 B)">
+        <div class="bell-rope"></div>
+        <svg id="hangingBellSvg" class="temple-bronze-bell" viewBox="0 0 64 74" fill="none">
+          <defs>
+            <linearGradient id="bellGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#584020"/>
+              <stop offset="38%" stop-color="#cfa560"/>
+              <stop offset="55%" stop-color="#f5d78e"/>
+              <stop offset="85%" stop-color="#8b6734"/>
+              <stop offset="100%" stop-color="#483318"/>
+            </linearGradient>
+          </defs>
+          <!-- 蒲牢钟纽 -->
+          <path d="M25 12 C25 5, 39 5, 39 12" stroke="#e8c374" stroke-width="4" stroke-linecap="round"/>
+          <!-- 钟肩与钟身 -->
+          <path d="M16 18 C16 13, 48 13, 48 18 L54 58 L10 58 Z" fill="url(#bellGrad)" stroke="#fae098" stroke-width="1.5"/>
+          <!-- 钟身经文纹饰带 -->
+          <rect x="14" y="34" width="36" height="6" fill="rgba(58,36,12,0.55)"/>
+          <line x1="32" y1="18" x2="32" y2="58" stroke="rgba(255,240,190,0.45)" stroke-width="1.2"/>
+          <!-- 钟口波浪唇边 -->
+          <path d="M8 58 Q20 63 32 58 Q44 63 56 58 L57 62 L7 62 Z" fill="#b78c46" stroke="#fae098" stroke-width="1.2"/>
+        </svg>
+        <span style="font-size:10.5px;color:var(--gold-mid);margin-top:2px;font-weight:700">青铜梵钟</span>
+      </div>
+
+      <!-- 殿柱楹联 -->
+      <div class="couplet-overlay left">立论精微通造化</div>
+      <div class="couplet-overlay right">审评慈悲赐录用</div>
+
+      <!-- 三尊神位：最上面正中 = 目标会议；下面左右 = 主编 & 审稿人 -->
+      <div class="deities-tier-wrap">
+        <!-- 【最上面】正中主供位：目标会议 -->
+        <div id="tabletVenue" class="spirit-tablet main-venue honored" data-select-target="venue" title="点击专敬主位：目标会议">
+          <div class="tablet-crown"></div>
+          <div class="tablet-body">
+            <span class="tablet-rank-cap">正中主供本命顶会之神位</span>
+            <div id="tabletVenueName" class="tablet-main-title">ACM CCS</div>
+            <div id="tabletVenueSub" class="tablet-blessing">安全顶峰 · 一投即中</div>
+          </div>
+          <div class="tablet-pedestal"></div>
+          <div class="pedestal-tier-step"></div>
+        </div>
+
+        <!-- 【下层左右配位】左：主编；右：审稿人 -->
+        <div class="attendants-row">
+          <div id="tabletEditor" class="spirit-tablet attendant honored" data-select-target="editor" title="点击专敬左位：主编 / 主席">
+            <div class="tablet-crown"></div>
+            <div class="tablet-body">
+              <span class="tablet-rank-cap">左配享 · 司录定夺位</span>
+              <div id="tabletEditorName" class="tablet-main-title">主编 · PC Chair</div>
+              <div class="tablet-blessing">慧眼识珠 · 稳进录用</div>
+            </div>
+            <div class="tablet-pedestal"></div>
+          </div>
+
+          <div id="tabletReviewer" class="spirit-tablet attendant honored" data-select-target="reviewer" title="点击专敬右位：审稿人">
+            <div class="tablet-crown"></div>
+            <div class="tablet-body">
+              <span class="tablet-rank-cap">右配享 · 同行评议位</span>
+              <div id="tabletReviewerName" class="tablet-main-title">全体审稿诸公</div>
+              <div class="tablet-blessing">春风和气 · 皆赐高分</div>
+            </div>
+            <div class="tablet-pedestal"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 随侍机器人僧侣 + 香烟粒子层 + 供桌台面 -->
+      <div class="altar-and-monks-zone">
+        <canvas id="smokeCanvas"></canvas>
+
+        <!-- 左右机器人僧侣随侍（点击可互动开示，上香/敲木鱼/敲钟/点灯时同步行礼） -->
+        <div class="monks-flank-row">
+          <!-- 左随侍：司鱼伴读机巧沙弥「慧算」 -->
+          <div id="leftMonk" class="cyber-monk left-monk" title="点击机巧沙弥「慧算」聆听伴读禅语">
+            <div id="leftMonkSpeech" class="monk-speech" hidden></div>
+            <svg class="monk-svg" viewBox="0 0 110 130" fill="none">
+              <!-- 脑后赛博佛光环 -->
+              <circle cx="55" cy="36" r="29" stroke="rgba(125,226,209,0.45)" stroke-width="2" stroke-dasharray="5 3"/>
+              <!-- 机械天线戒疤顶 -->
+              <line x1="55" y1="7" x2="55" y2="14" stroke="#7de2d1" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="55" cy="6" r="2.5" fill="#7de2d1"/>
+              <!-- 圆润钛白陶瓷沙弥头 -->
+              <rect x="33" y="15" width="44" height="38" rx="19" fill="#e8e2d5" stroke="#b5a892" stroke-width="2"/>
+              <!-- 电子戒疤三点 -->
+              <circle cx="48" cy="22" r="1.7" fill="#d99b38"/>
+              <circle cx="55" cy="22" r="1.7" fill="#d99b38"/>
+              <circle cx="62" cy="22" r="1.7" fill="#d99b38"/>
+              <!-- 面部护目黑晶屏与慈悲弯眼 -->
+              <rect x="39" y="27" width="32" height="16" rx="7" fill="#1d1816" stroke="#7de2d1" stroke-width="1.2"/>
+              <path d="M44 35 Q48 31 52 35" stroke="#7de2d1" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M58 35 Q62 31 66 35" stroke="#7de2d1" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- 机械耳轴 -->
+              <rect x="29" y="30" width="4" height="10" rx="2" fill="#c79c52"/>
+              <rect x="77" y="30" width="4" height="10" rx="2" fill="#c79c52"/>
+              <!-- 杏黄僧袍与朱红袈裟 -->
+              <path d="M27 62 C27 54, 83 54, 83 62 L89 122 L21 122 Z" fill="#c88a2e" stroke="#633a12" stroke-width="2"/>
+              <path d="M34 57 L78 88 L74 122 L26 122 Z" fill="#9a2419" stroke="#e5be6b" stroke-width="1.4"/>
+              <!-- 电子佛珠挂链 -->
+              <circle cx="45" cy="61" r="2.6" fill="#522612"/><circle cx="51" cy="64" r="2.6" fill="#522612"/>
+              <circle cx="59" cy="64" r="2.6" fill="#522612"/><circle cx="65" cy="61" r="2.6" fill="#522612"/>
+              <!-- 胸口算力莲花核 -->
+              <circle cx="55" cy="78" r="6" fill="#1a1512" stroke="#7de2d1" stroke-width="1.5"/>
+              <circle cx="55" cy="78" r="2.6" fill="#7de2d1"/>
+              <!-- 机械合十/敲鱼手臂 -->
+              <g class="monk-arm-mallet" style="transform-origin: 68px 86px">
+                <rect x="64" y="82" width="22" height="9" rx="4.5" fill="#d9d1c2" stroke="#8a7c66" stroke-width="1.4"/>
+                <line x1="84" y1="85" x2="98" y2="75" stroke="#8c5327" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="99" cy="74" r="4.2" fill="#be2c21" stroke="#fae098" stroke-width="1"/>
+              </g>
+              <rect x="26" y="82" width="22" height="9" rx="4.5" fill="#d9d1c2" stroke="#8a7c66" stroke-width="1.4"/>
+            </svg>
+            <span class="monk-nameplate">🤖 随侍沙弥 · 慧算</span>
+          </div>
+
+          <!-- 右随侍：司钟护灯机巧护法僧「澄审」 -->
+          <div id="rightMonk" class="cyber-monk right-monk" title="点击护法机巧僧「澄审」祈请挡灾护稿">
+            <div id="rightMonkSpeech" class="monk-speech" hidden></div>
+            <svg class="monk-svg" viewBox="0 0 110 130" fill="none">
+              <!-- 脑后金光轮 -->
+              <circle cx="55" cy="36" r="29" stroke="rgba(255,200,100,0.48)" stroke-width="2" stroke-dasharray="6 3"/>
+              <!-- 护法玄铜机械僧首 -->
+              <rect x="33" y="15" width="44" height="38" rx="18" fill="#cbbba2" stroke="#8c734b" stroke-width="2"/>
+              <circle cx="48" cy="22" r="1.7" fill="#9a2419"/>
+              <circle cx="55" cy="22" r="1.7" fill="#9a2419"/>
+              <circle cx="62" cy="22" r="1.7" fill="#9a2419"/>
+              <!-- 金色禅定目屏 -->
+              <rect x="39" y="27" width="32" height="16" rx="7" fill="#1a120d" stroke="#ffc864" stroke-width="1.2"/>
+              <line x1="44" y1="35" x2="52" y2="35" stroke="#ffc864" stroke-width="2.4" stroke-linecap="round"/>
+              <line x1="58" y1="35" x2="66" y2="35" stroke="#ffc864" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="29" y="30" width="4" height="10" rx="2" fill="#9c732b"/>
+              <rect x="77" y="30" width="4" height="10" rx="2" fill="#9c732b"/>
+              <!-- 深褐海青与金边袈裟 -->
+              <path d="M27 62 C27 54, 83 54, 83 62 L89 122 L21 122 Z" fill="#543622" stroke="#2c190d" stroke-width="2"/>
+              <path d="M76 57 L32 88 L36 122 L84 122 Z" fill="#881d16" stroke="#fae098" stroke-width="1.4"/>
+              <!-- 护法锡杖（九环禅杖简化造型） -->
+              <line x1="20" y1="36" x2="20" y2="122" stroke="#d9a94e" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="20" cy="30" r="7" stroke="#fae098" stroke-width="2"/>
+              <circle cx="20" cy="30" r="2.3" fill="#ffc864"/>
+              <!-- 胸口护法金印核 -->
+              <circle cx="55" cy="78" r="6" fill="#1a120d" stroke="#ffc864" stroke-width="1.5"/>
+              <circle cx="55" cy="78" r="2.6" fill="#ffc864"/>
+              <!-- 双手合十机械掌 -->
+              <path d="M46 92 L55 78 L64 92 Z" fill="#dfd5c5" stroke="#8a7c66" stroke-width="1.5"/>
+            </svg>
+            <span class="monk-nameplate right-guard">🤖 护法机巧僧 · 澄审</span>
+          </div>
+        </div>
+
+        <!-- 供桌主台面：左长明灯 + 供茶 + 正中大香炉 + 雕花木鱼 + 供果 + 右长明灯 -->
+        <div class="altar-table-top">
+          <div class="altar-side-cluster">
+            <button id="leftLampBtn" class="oil-lamp" type="button" title="点击点亮/熄灭左长明琉璃灯">
+              <span class="lamp-flame-wrap"><span class="lamp-flame"></span></span>
+              <span class="lamp-lotus-cup"></span>
+              <span class="lamp-stand"></span>
+              <span class="item-caption">智慧长明灯</span>
+            </button>
+
+            <button id="leftOfferingBtn" class="offering-plate" type="button" title="点击更换供茶/青莲">
+              <span id="leftOfferingIcon" class="offering-icon">🍵</span>
+              <span class="plate-dish"></span>
+              <span class="item-caption" id="leftOfferingName">明前清茶</span>
+            </button>
+          </div>
+
+          <!-- 正中青铜三足大香炉 -->
+          <div class="censer-wrap">
+            <div id="sticksHolder" class="incense-sticks-holder"></div>
+            <div class="bronze-censer">有求必应</div>
+            <div class="censer-legs">
+              <span class="censer-leg"></span>
+              <span class="censer-leg"></span>
+              <span class="censer-leg"></span>
+            </div>
+          </div>
+
+          <div class="altar-side-cluster">
+            <!-- 供案上的紫檀雕花木鱼（直接点击敲击） -->
+            <button id="altarMuyuBtn" class="wooden-fish-altar" type="button" title="点击敲击木鱼静心积功德 (快捷键 M)">
+              <span id="muyuFloatAnchor"></span>
+              <svg class="muyu-svg" viewBox="0 0 76 58" fill="none">
+                <defs>
+                  <linearGradient id="muyuGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#a84e2e"/>
+                    <stop offset="55%" stop-color="#752e17"/>
+                    <stop offset="100%" stop-color="#481a0c"/>
+                  </linearGradient>
+                </defs>
+                <!-- 锦缎木鱼软垫 -->
+                <ellipse cx="38" cy="50" rx="28" ry="6" fill="#8f1e17" stroke="#ddb057" stroke-width="1.3"/>
+                <!-- 饱满木鱼主体 -->
+                <path d="M12 34 C12 14, 60 12, 64 33 C66 44, 52 48, 38 48 C21 48, 12 43, 12 34 Z" fill="url(#muyuGrad)" stroke="#d9a25f" stroke-width="1.4"/>
+                <!-- 木鱼音槽开口与鱼目雕纹 -->
+                <path d="M14 35 Q33 38 47 33" stroke="#1f0b05" stroke-width="4.2" stroke-linecap="round"/>
+                <circle cx="49" cy="33" r="3.5" fill="#1f0b05"/>
+                <circle cx="26" cy="24" r="3" stroke="#e2b46d" stroke-width="1.3"/>
+              </svg>
+              <span class="item-caption">紫檀木鱼</span>
+            </button>
+
+            <button id="rightOfferingBtn" class="offering-plate" type="button" title="点击更换吉祥供果">
+              <span id="rightOfferingIcon" class="offering-icon">🍊</span>
+              <span class="plate-dish"></span>
+              <span class="item-caption" id="rightOfferingName">大吉金橘</span>
+            </button>
+
+            <button id="rightLampBtn" class="oil-lamp" type="button" title="点击点亮/熄灭右长明琉璃灯">
+              <span class="lamp-flame-wrap"><span class="lamp-flame"></span></span>
+              <span class="lamp-lotus-cup"></span>
+              <span class="lamp-stand"></span>
+              <span class="item-caption">录用长明灯</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 拜垫与全套法器操作台 -->
+    <div class="ritual-console">
+      <div class="target-selector-label">
+        <span>二、选择上香（供奉）对象与随堂法器：</span>
+        <span id="burnTimerText" style="font-family:var(--mono);color:var(--gold-mid)">炉内待敬清香</span>
+      </div>
+
+      <div id="targetPills" class="target-pills">
+        <button class="target-pill active" data-target="all" type="button">🔥 三尊同敬</button>
+        <button class="target-pill" data-target="venue" type="button">🏛 敬目标会议</button>
+        <button class="target-pill" data-target="editor" type="button">📜 敬主编主席</button>
+        <button class="target-pill" data-target="reviewer" type="button">⚖️ 敬审稿人</button>
+      </div>
+
+      <!-- 四大法器交互排：敲木鱼 / 沙弥代敲木鱼 / 敲梵钟 / 点长明灯添香油 -->
+      <div class="instruments-bar">
+        <button id="tapMuyuBtn" class="inst-btn" type="button">
+          <span class="inst-title">🪵 敲木鱼</span>
+          <span class="inst-sub">静心消噪 (键 M)</span>
+        </button>
+
+        <button id="autoMuyuBtn" class="inst-btn" type="button">
+          <span class="inst-title" id="autoMuyuTitle">🤖 沙弥代敲</span>
+          <span class="inst-sub" id="autoMuyuSub">慧算自动伴诵</span>
+        </button>
+
+        <button id="strikeBellBtn" class="inst-btn" type="button">
+          <span class="inst-title">🔔 撞青铜钟</span>
+          <span class="inst-sub">洪钟祈福 (键 B)</span>
+        </button>
+
+        <button id="lightEternalLampBtn" class="inst-btn" type="button">
+          <span class="inst-title">🪔 点长明灯</span>
+          <span class="inst-sub" id="lampStatusSub">添油续明护稿</span>
+        </button>
+      </div>
+
+      <div class="incense-grade-row">
+        <span style="font-size:12.5px;color:var(--ivory-muted)">择香品：</span>
+        <div id="fragranceChips" class="fragrance-chips">
+          <button class="frag-chip active" data-frag="清心老山檀香" type="button">清心老山檀香</button>
+          <button class="frag-chip" data-frag="金桂高香（冲刺截稿）" type="button">金桂高香（截稿）</button>
+          <button class="frag-chip" data-frag="紫气沉香（Rebuttal 护体）" type="button">紫气沉香（Rebuttal）</button>
+        </div>
+      </div>
+
+      <div class="action-buttons-row">
+        <button id="offerIncenseBtn" class="btn-incense-main" type="button">🙏 净手请香 · 三拜敬奉</button>
+        <button id="drawOracleBtn" class="btn-oracle" type="button">🎋 佛前求签</button>
+      </div>
+
+      <div id="bowBanner" class="bow-banner" hidden></div>
+    </div>
+  </section>
+
+  <!-- ==================== 右栏：祈愿疏文与许愿红牌架 ==================== -->
+  <aside class="side-scroll-box">
+    <h2 class="panel-heading">
+      <span>三、祈愿疏文 · 许愿牌</span>
+      <span id="vowCountLabel" style="font-size:11.5px;font-family:var(--mono);color:var(--ivory-muted)">0 枚</span>
+    </h2>
+    <div class="panel-note">写下当前投稿或撰写的论文心愿，悬挂于佛龛侧架祈福（仅存本机）：</div>
+
+    <div class="vow-form">
+      <input id="vowPaperInput" class="vow-input" type="text" placeholder="论文代号 / 简称（如 Paper #128）" />
+      <select id="vowStageSelect" class="vow-stage-select">
+        <option value="实验与撰稿顺遂">阶段：实验与撰稿顺遂</option>
+        <option value="初投稳过不 Desk Reject">阶段：初投稳过不 Desk Reject</option>
+        <option value="外审皆遇温和审稿人" selected>阶段：外审皆遇温和审稿人</option>
+        <option value="Rebuttal 全盘接纳转正">阶段：Rebuttal 全盘接纳转正</option>
+        <option value="Camera Ready 圆满中稿">阶段：Camera Ready 圆满中稿</option>
+      </select>
+      <textarea id="vowWishInput" class="vow-textarea" placeholder="默念心愿：愿逻辑澄明、实验扎实，主编慧眼识珠，审稿人温柔高抬贵手，顺利 Accept！"></textarea>
+      <button id="hangVowBtn" class="btn-hang-vow" type="button">🧧 呈奉疏文 · 悬挂祈福牌</button>
+    </div>
+
+    <div id="vowPlaquesRack" class="vow-plaques-rack"></div>
+  </aside>
+</main>
+
+<!-- 佛前灵签弹窗 -->
+<div id="oracleModal" class="modal-backdrop" hidden>
+  <div class="oracle-paper" role="dialog" aria-modal="true" aria-labelledby="oracleTitle">
+    <div id="oracleTitle" class="oracle-header">金榜录用宝殿 · 佛前学术灵签</div>
+    <div id="oracleGrade" class="oracle-grade">第一签 · 上上</div>
+    <div id="oraclePoem" class="oracle-poem"></div>
+    <div id="oracleInterp" class="oracle-interp"></div>
+    <button id="closeOracleBtn" class="btn-hang-vow" style="width:100%;padding:11px" type="button">谨记吉言 · 合十谢签</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   全部独立拆分的 17 项顶会与顶刊名录（NeurIPS/ICML/ICLR 与 ACL/EMNLP/NAACL 全部独立成尊）
+   ================================================================ */
+const TARGET_VENUES = [
+  { id: 'ccs',     name: 'ACM CCS',         core: true,  cat: '网络安全顶会',       blessing: '安全顶峰 · 一投即中' },
+  { id: 'sp',      name: 'IEEE S&P',        core: true,  cat: 'Oakland 安全顶会',   blessing: '铁壁金章 · 稳录正刊' },
+  { id: 'usenix',  name: 'USENIX Security', core: true,  cat: '网络安全顶会',       blessing: '锋芒毕露 · 审稿盛赞' },
+  { id: 'ndss',    name: 'NDSS',            core: false, cat: '网络与分布式安全',   blessing: '系统笃实 · 顺遂通关' },
+  { id: 'neurips', name: 'NeurIPS',         core: true,  cat: '机器学习旗舰顶会',   blessing: '理论通神 · 高分直录' },
+  { id: 'icml',    name: 'ICML',            core: true,  cat: '机器学习国际顶会',   blessing: '算法精妙 · 曲线绝佳' },
+  { id: 'iclr',    name: 'ICLR',            core: true,  cat: '表征学习旗舰顶会',   blessing: 'OpenReview · 全给高分' },
+  { id: 'acl',     name: 'ACL',             core: true,  cat: '计算语言学最高顶会', blessing: '妙语连珠 · 荣耀登堂' },
+  { id: 'emnlp',   name: 'EMNLP',           core: true,  cat: '自然语言处理顶会',   blessing: '实证详明 · 全票通过' },
+  { id: 'naacl',   name: 'NAACL',           core: true,  cat: '北美计算语言学顶会', blessing: '审评倾心 · 稳进主会' },
+  { id: 'tifs',    name: 'TIFS',            core: false, cat: 'IEEE 信息安全顶刊',  blessing: '主编垂青 · 小修直录' },
+  { id: 'sigir',   name: 'SIGIR',           core: true,  cat: '信息检索旗舰顶会',   blessing: '检索精准 · 独占鳌头' },
+  { id: 'aaai',    name: 'AAAI',            core: false, cat: '人工智能综合顶会',   blessing: '智启新篇 · 稳过录用' },
+  { id: 'tochi',   name: 'TOCHI',           core: false, cat: 'ACM 人机交互顶刊',   blessing: '交互入微 · 审稿盛赞' },
+  { id: 'ijhcs',   name: 'IJHCS',           core: false, cat: '人机研究权威期刊',   blessing: '用户实验 · 圆满接收' },
+  { id: 'chi',     name: 'CHI',             core: true,  cat: '人机交互最高顶会',   blessing: '以人为本 · 荣摘桂冠' },
+  { id: 'cscw',    name: 'CSCW',            core: false, cat: '协同与社会计算顶会', blessing: '众智协同 · 佳音早传' },
+];
+
+const LEFT_OFFERINGS = [
+  { icon: '🍵', name: '明前清茶' },
+  { icon: '🪷', name: '清净青莲' },
+  { icon: '☕', name: '醇香咖啡' },
+  { icon: '💧', name: '甘露净水' },
+];
+
+const RIGHT_OFFERINGS = [
+  { icon: '🍊', name: '大吉金橘' },
+  { icon: '🍎', name: '平安红果' },
+  { icon: '🍑', name: '圆满仙桃' },
+  { icon: '🥮', name: '定胜糕点' },
+];
+
+const MUYU_CHANTS = [
+  '功德 +1 · 梯度平稳收敛',
+  '功德 +1 · 编译零报错',
+  '功德 +1 · 审稿心生欢喜',
+  '功德 +1 · 实验一次跑通',
+  '功德 +1 · 文思泉涌不卡壳',
+  '功德 +1 · 戾气退散皆好评',
+];
+
+const LEFT_MONK_QUOTES = [
+  '阿弥陀佛，施主安心撰稿，木鱼节拍就交给贫僧「慧算」代劳。',
+  '贫僧夜观 Loss 曲线，施主此番消融实验因果井然，必有所成。',
+  '心浮气躁时敲三声木鱼，Story 主线自会澄明浮现。',
+  '莫忧截稿将近，一字一句皆是功德，慧算在此为您伴读护航。',
+];
+
+const RIGHT_MONK_QUOTES = [
+  '护法「澄审」在此值守，已为施主将 Desk Reject 邪风挡在殿外！',
+  '长明灯火不灭，主编与 AC 开卷定能一眼识得施主核心贡献。',
+  '洪钟一响万障消，纵遇严苛 Reviewer #2 亦当化戾气为春风。',
+  '施主尽管放手投稿，香案灯油充足，贫僧日夜为您守护审稿气运。',
+];
+
+const ACADEMIC_ORACLES = [
+  {
+    grade: '第一签 · 上上大吉',
+    poem: '炉烟袅袅入云端，数月耕耘墨未干。\n忽报审评皆颔首，金章一纸百忧宽。',
+    interp: '【解签】核心贡献清晰笃实，正中主供顶会气运亨通。检查一遍图表字号与消融实验细节，静候佳音即可。',
+  },
+  {
+    grade: '第三签 · 上吉',
+    poem: '推敲字句见真章，慧眼主编自识光。\n莫惧同行三两问，从容作答化祯祥。',
+    interp: '【解签】主编与 AC 对你的选题深具好感。即便遇审稿人追问细节，亦是助你锦上添花，诚恳条理回复必成。',
+  },
+  {
+    grade: '第六签 · 上上',
+    poem: '明灯长照案头书，架构精巧障尽除。\n最是二号审稿客，今朝亦赞好工夫。',
+    interp: '【解签】素来严苛的 Reviewer #2 此番亦被你的扎实实验与清晰叙事折服，Strong Accept 可期。',
+  },
+  {
+    grade: '第八签 · 上吉',
+    poem: '山重水复莫心焦，补足基线气自豪。\n一封回信千钧力，柳暗花明步步高。',
+    interp: '【解签】若逢修改或 Rebuttal 阶段，切忌急躁。逐条礼貌回应、用数据说话，定能打动元审稿人逆转乾坤。',
+  },
+  {
+    grade: '第九签 · 大吉',
+    poem: '灵山香火护书斋，灵感如泉向夜来。\n人机大模型相济，佳篇稳登最高台。',
+    interp: '【解签】交叉方向立意新颖，Story 兼具深度与温度。保持平稳作息，落笔自有神助。',
+  },
+  {
+    grade: '第十二签 · 上上',
+    poem: '清茶奉罢磬声悠，万里晴空一叶舟。\n不日邮箱传喜讯，春风得意展眉头。',
+    interp: '【解签】因缘具足，所投目标会议与你的工作契合度极高，安心推进下一项研究，好消息已在路上。',
+  },
+];
+
+/* ================================================================
+   本地持久化存储
+   ================================================================ */
+function resolveStorage() {
+  try { window.localStorage.getItem('__shrine2'); return window.localStorage; } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window && window.parent.localStorage) {
+      window.parent.localStorage.getItem('__shrine2');
+      return window.parent.localStorage;
+    }
+  } catch (_) {}
+  return null;
+}
+const store = resolveStorage();
+const STORE_KEY = 'wallet_academic_shrine_state_v2';
+
+/* ================================================================
+   寺院法器声学物理合成器（木鱼腔体共鸣 + 青铜大梵钟 + 铜磬 + 点灯火音）
+   ================================================================ */
+class TempleRitualAudio {
+  constructor() {
+    this.ctx = null;
+    this.on = true;
+  }
+  ensure() {
+    if (!this.on) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /* 1. 紫檀木鱼空腔敲击声（短促圆润的木质双共振峰） */
+  tapWoodenFish() {
+    try {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 主木腔基频共鸣
+      const osc1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(740, now);
+      osc1.frequency.exponentialRampToValueAtTime(590, now + 0.085);
+      g1.gain.setValueAtTime(0.24, now);
+      g1.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+      osc1.connect(g1);
+      g1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.12);
+
+      // 二阶木质清脆泛音
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(1490, now);
+      osc2.frequency.exponentialRampToValueAtTime(1120, now + 0.04);
+      g2.gain.setValueAtTime(0.11, now);
+      g2.gain.exponentialRampToValueAtTime(0.0008, now + 0.048);
+      osc2.connect(g2);
+      g2.connect(ctx.destination);
+      osc2.start(now);
+      osc2.stop(now + 0.055);
+    } catch (_) {}
+  }
+
+  /* 2. 撞击寺院青铜大梵钟（浑厚低沉的 4.5 秒钟鸣与拍频余韵） */
+  strikeGreatBronzeBell() {
+    try {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = 146.83; // D3 浑厚洪钟基音
+      const partials = [
+        { ratio: 0.5,   amp: 0.55, decay: 4.6 },  // 嗡音 Hum
+        { ratio: 1.0,   amp: 1.0,  decay: 4.2 },  // 基音 Prime
+        { ratio: 1.006, amp: 0.42, decay: 4.0 },  // 微差拍频产生真实古钟波浪余韵
+        { ratio: 1.2,   amp: 0.48, decay: 3.1 },  // 小三度古钟特征音
+        { ratio: 2.0,   amp: 0.36, decay: 2.4 },
+        { ratio: 2.76,  amp: 0.2,  decay: 1.5 },
+        { ratio: 4.12,  amp: 0.1,  decay: 0.8 },
+      ];
+      partials.forEach((p) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(base * p.ratio, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.14 * p.amp, now + 0.018);
+        g.gain.exponentialRampToValueAtTime(0.0005, now + p.decay);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.06);
+      });
+    } catch (_) {}
+  }
+
+  /* 3. 上香拜垫铜磬声 */
+  strikeBowl(baseFreq = 264, duration = 3.0, volume = 0.15) {
+    try {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [
+        { ratio: 1.0,  amp: 1.0,  decay: duration },
+        { ratio: 2.76, amp: 0.4,  decay: duration * 0.66 },
+        { ratio: 5.4,  amp: 0.16, decay: duration * 0.4 },
+      ].forEach((p) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq * p.ratio, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(volume * p.amp, now + 0.014);
+        g.gain.exponentialRampToValueAtTime(0.0006, now + p.decay);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.05);
+      });
+    } catch (_) {}
+  }
+
+  /* 4. 点亮/添油长明灯柔和暖音 */
+  lampIgniteSound() {
+    try {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + i * 0.06);
+        g.gain.setValueAtTime(0.075, now + i * 0.06);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + i * 0.06 + 0.35);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + i * 0.06);
+        osc.stop(now + i * 0.06 + 0.37);
+      });
+    } catch (_) {}
+  }
+
+  bambooShake() {
+    try {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [0, 0.09, 0.18, 0.28].forEach((offset, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520 + (i % 2) * 140, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(260, now + offset + 0.055);
+        g.gain.setValueAtTime(0.1, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.07);
+      });
+    } catch (_) {}
+  }
+}
+const audio = new TempleRitualAudio();
+
+/* ================================================================
+   状态定义与迁移兼容
+   ================================================================ */
+let state = {
+  selectedVenueId: 'ccs',
+  customVenueName: null,
+  editorRole: '主编 · PC Chair',
+  reviewerRole: '全体审稿诸公',
+  worshipTarget: 'all', // 'all' | 'venue' | 'editor' | 'reviewer'
+  fragrance: '清心老山檀香',
+  leftLampOn: true,
+  rightLampOn: true,
+  lampOilCount: 2,
+  leftOfferIdx: 0,
+  rightOfferIdx: 0,
+  totalIncense: 0,
+  totalMuyu: 0,
+  totalBell: 0,
+  venueIncenseMap: {},
+  vows: [],
+  burningUntil: 0,
+  burningTargetLabel: '',
+};
+
+let isBowing = false;
+let autoMuyuTimer = null;
+let leftSpeechTimer = null;
+let rightSpeechTimer = null;
+
+function loadState() {
+  try {
+    const raw = store ? (store.getItem(STORE_KEY) || store.getItem('wallet_academic_shrine_state_v1')) : null;
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+      if (!TARGET_VENUES.some((v) => v.id === state.selectedVenueId)) {
+        state.selectedVenueId = 'ccs';
+      }
+    }
+  } catch (_) {}
+}
+
+function saveState() {
+  try {
+    if (store) store.setItem(STORE_KEY, JSON.stringify(state));
+  } catch (_) {}
+}
+
+/* ================================================================
+   辅助工具与机巧僧侣互动反馈
+   ================================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+function getActiveVenueDisplay() {
+  if (state.customVenueName) {
+    return { title: state.customVenueName, blessing: '专心致志 · 金榜题名', venueObj: null };
+  }
+  const v = TARGET_VENUES.find((x) => x.id === state.selectedVenueId) || TARGET_VENUES[0];
+  return { title: v.name, blessing: v.blessing, venueObj: v };
+}
+
+function getTargetDescription(targetKey) {
+  const { title } = getActiveVenueDisplay();
+  if (targetKey === 'venue') return `主位【${title}】`;
+  if (targetKey === 'editor') return `左位【${state.editorRole}】`;
+  if (targetKey === 'reviewer') return `右位【${state.reviewerRole}】`;
+  return `三尊同敬【${title} · 主编 · 审稿人】`;
+}
+
+function isBurningNow() {
+  return Date.now() < state.burningUntil;
+}
+
+/* 令左右随侍机巧僧侣行合十礼或开口护佑 */
+function monkSpeak(side, text, duration = 3400) {
+  const box = side === 'left' ? $('#leftMonkSpeech') : $('#rightMonkSpeech');
+  if (!box) return;
+  box.textContent = text;
+  box.hidden = false;
+  if (side === 'left') {
+    clearTimeout(leftSpeechTimer);
+    leftSpeechTimer = setTimeout(() => { box.hidden = true; }, duration);
+  } else {
+    clearTimeout(rightSpeechTimer);
+    rightSpeechTimer = setTimeout(() => { box.hidden = true; }, duration);
+  }
+}
+
+function monksBowTogether() {
+  ['#leftMonk', '#rightMonk'].forEach((sel) => {
+    const el = $(sel);
+    if (!el) return;
+    el.classList.remove('bowing');
+    void el.offsetWidth;
+    el.classList.add('bowing');
+  });
+}
+
+/* ================================================================
+   三大法器交互：1. 敲木鱼  2. 撞梵钟  3. 点长明灯
+   ================================================================ */
+function strikeWoodenFish(fromAutoMonk = false) {
+  audio.tapWoodenFish();
+  state.totalMuyu = (state.totalMuyu || 0) + 1;
+  saveState();
+  $('#totalMuyuStat').textContent = String(state.totalMuyu);
+
+  // 木鱼回弹动画 + 功德浮字
+  const altarBtn = $('#altarMuyuBtn');
+  altarBtn.classList.remove('hit');
+  void altarBtn.offsetWidth;
+  altarBtn.classList.add('hit');
+  setTimeout(() => altarBtn.classList.remove('hit'), 95);
+
+  // 左随侍沙弥挥槌动作
+  const lMonk = $('#leftMonk');
+  lMonk.classList.remove('tapping');
+  void lMonk.offsetWidth;
+  lMonk.classList.add('tapping');
+
+  const anchor = $('#muyuFloatAnchor');
+  const floatEl = document.createElement('span');
+  floatEl.className = 'muyu-float-text';
+  const phrase = MUYU_CHANTS[state.totalMuyu % MUYU_CHANTS.length];
+  floatEl.textContent = fromAutoMonk ? `🤖 ${phrase}` : phrase;
+  anchor.appendChild(floatEl);
+  setTimeout(() => floatEl.remove(), 860);
+}
+
+function toggleAutoMuyu() {
+  const btn = $('#autoMuyuBtn');
+  if (autoMuyuTimer) {
+    clearInterval(autoMuyuTimer);
+    autoMuyuTimer = null;
+    btn.classList.remove('active-loop');
+    $('#autoMuyuTitle').textContent = '🤖 沙弥代敲';
+    $('#autoMuyuSub').textContent = '慧算自动伴诵';
+    monkSpeak('left', '贫僧暂歇木鱼槌，施主若有需要随时唤我伴读。', 2600);
+  } else {
+    strikeWoodenFish(true);
+    autoMuyuTimer = setInterval(() => strikeWoodenFish(true), 1250);
+    btn.classList.add('active-loop');
+    $('#autoMuyuTitle').textContent = '🤖 代敲中…';
+    $('#autoMuyuSub').textContent = '点击暂停伴诵';
+    const { title } = getActiveVenueDisplay();
+    monkSpeak('left', `慧算开始为施主匀速敲鱼诵念，护佑【${title}】撰稿行云流水！`, 3400);
+  }
+}
+
+function ringTempleBell() {
+  audio.strikeGreatBronzeBell();
+  state.totalBell = (state.totalBell || 0) + 1;
+  saveState();
+  $('#totalBellStat').textContent = String(state.totalBell);
+
+  const svg = $('#hangingBellSvg');
+  svg.classList.remove('ringing');
+  void svg.offsetWidth;
+  svg.classList.add('ringing');
+
+  // 金色声波涟漪
+  const corner = $('#hangingBellCorner');
+  const rip = document.createElement('span');
+  rip.className = 'bell-ripple';
+  corner.appendChild(rip);
+  setTimeout(() => rip.remove(), 1250);
+
+  monksBowTogether();
+  const { title } = getActiveVenueDisplay();
+  monkSpeak('right', `铛——洪钟响彻宝殿，已为施主震散【${title}】投稿路上一切阻碍！`, 3400);
+}
+
+function lightOrRefillEternalLamps() {
+  const bothWereOn = state.leftLampOn && state.rightLampOn;
+  state.leftLampOn = true;
+  state.rightLampOn = true;
+  state.lampOilCount = (state.lampOilCount || 1) + 1;
+  saveState();
+  audio.lampIgniteSound();
+  renderAll();
+
+  // 灯焰旺盛跃动特效
+  ['#leftLampBtn', '#rightLampBtn'].forEach((sel) => {
+    const el = $(sel);
+    el.classList.add('flare-boost');
+    setTimeout(() => el.classList.remove('flare-boost'), 520);
+  });
+
+  monksBowTogether();
+  const { title } = getActiveVenueDisplay();
+  if (!bothWereOn) {
+    monkSpeak('right', `双盏长明琉璃灯已点亮，佛光普照【${title}】主牌位！`, 3200);
+    showToast('🪔 已点亮智慧与录用双盏长明灯');
+  } else {
+    monkSpeak('right', `已为长明灯添注新酥油（累计 ${state.lampOilCount} 盏），灯火越旺，录用气运越盛！`, 3200);
+    showToast(`🪔 已添注香油续明（累计供灯 ${state.lampOilCount} 盏）`);
+  }
+}
+
+/* ================================================================
+   界面渲染
+   ================================================================ */
+function renderAll() {
+  const { title: activeTitle, blessing: activeBlessing } = getActiveVenueDisplay();
+
+  // 1. 顶部功德统计
+  $('#totalIncenseStat').textContent = String(state.totalIncense || 0);
+  $('#totalMuyuStat').textContent = String(state.totalMuyu || 0);
+  $('#totalBellStat').textContent = String(state.totalBell || 0);
+  $('#totalLampOilStat').textContent = String(state.lampOilCount || 1);
+
+  // 2. 左栏 17 项独立顶会与期刊网格
+  $('#venueGrid').innerHTML = TARGET_VENUES.map((v) => {
+    const isSel = !state.customVenueName && state.selectedVenueId === v.id;
+    const cnt = state.venueIncenseMap[v.name] || 0;
+    return `
+      <button class="venue-btn${isSel ? ' selected' : ''}" data-venue-id="${v.id}" type="button">
+        <div class="vb-top-row">
+          <span class="vb-name">${escapeHtml(v.name)}</span>
+          ${v.core ? '<span class="star-core" title="核心重点目标">★</span>' : ''}
+        </div>
+        <span class="vb-cat">${escapeHtml(v.cat)}</span>
+        ${cnt > 0 ? `<span class="vb-incense-tag">🔥 ${cnt} 炷</span>` : ''}
+      </button>
+    `;
+  }).join('');
+
+  $('#editorRoleSelect').value = state.editorRole;
+  $('#reviewerRoleSelect').value = state.reviewerRole;
+
+  // 3. 中殿三尊大牌位
+  $('#tabletVenueName').textContent = activeTitle;
+  $('#tabletVenueSub').textContent = activeBlessing;
+  $('#tabletEditorName').textContent = state.editorRole;
+  $('#tabletReviewerName').textContent = state.reviewerRole;
+
+  const t = state.worshipTarget;
+  $('#tabletVenue').classList.toggle('honored', t === 'all' || t === 'venue');
+  $('#tabletEditor').classList.toggle('honored', t === 'all' || t === 'editor');
+  $('#tabletReviewer').classList.toggle('honored', t === 'all' || t === 'reviewer');
+
+  // 4. 长明灯状态与佛龛大殿光影联动
+  $('#leftLampBtn').classList.toggle('unlit', !state.leftLampOn);
+  $('#rightLampBtn').classList.toggle('unlit', !state.rightLampOn);
+  const anyLampLit = state.leftLampOn || state.rightLampOn;
+  $('#woodenShrine').classList.toggle('lamps-glowing', anyLampLit);
+  $('#lampStatusSub').textContent = (state.leftLampOn && state.rightLampOn)
+    ? '双灯长明 · 点击添油'
+    : '点击点亮长明灯';
+
+  // 5. 供果茶水
+  const lOff = LEFT_OFFERINGS[state.leftOfferIdx % LEFT_OFFERINGS.length];
+  const rOff = RIGHT_OFFERINGS[state.rightOfferIdx % RIGHT_OFFERINGS.length];
+  $('#leftOfferingIcon').textContent = lOff.icon;
+  $('#leftOfferingName').textContent = lOff.name;
+  $('#rightOfferingIcon').textContent = rOff.icon;
+  $('#rightOfferingName').textContent = rOff.name;
+
+  // 6. 供奉对象与香品按钮状态
+  document.querySelectorAll('#targetPills .target-pill').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.target === state.worshipTarget);
+  });
+  document.querySelectorAll('#fragranceChips .frag-chip').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.frag === state.fragrance);
+  });
+
+  // 7. 香炉线香
+  renderIncenseSticks();
+
+  // 8. 右栏祈愿牌架
+  $('#vowCountLabel').textContent = `${state.vows.length} 枚`;
+  const rack = $('#vowPlaquesRack');
+  if (state.vows.length === 0) {
+    rack.innerHTML = `
+      <div style="padding:28px 14px;text-align:center;color:var(--ivory-muted);font-size:12.5px;border:1px dashed rgba(221,176,87,0.24);border-radius:10px;line-height:1.7">
+        牌架尚空<br/>敬香后可在上方写下本篇论文祈愿并悬挂于此
+      </div>
+    `;
+  } else {
+    rack.innerHTML = state.vows.map((v) => `
+      <article class="ema-plaque">
+        <div class="ema-head">
+          <span>🏛 ${escapeHtml(v.venue)} ${v.paper ? `· ${escapeHtml(v.paper)}` : ''}</span>
+          <button class="ema-del" data-del-vow="${v.id}" type="button" title="取下此牌">×</button>
+        </div>
+        <div class="ema-body">${escapeHtml(v.wish)}</div>
+        <div class="ema-foot">
+          <span>${escapeHtml(v.stage)}</span>
+          <span>${escapeHtml(v.at)}</span>
+        </div>
+      </article>
+    `).join('');
+  }
+}
+
+const BURN_DURATION_MS = 15 * 60 * 1000;
+
+function renderIncenseSticks() {
+  const holder = $('#sticksHolder');
+  const statusEl = $('#burnTimerText');
+  const now = Date.now();
+  if (now >= state.burningUntil) {
+    holder.innerHTML = '';
+    statusEl.textContent = '炉内待敬清香';
+    return;
+  }
+
+  const remainMs = state.burningUntil - now;
+  const ratio = Math.max(0.28, Math.min(1, remainMs / BURN_DURATION_MS));
+  const stickHeight = Math.round(18 + 34 * ratio);
+  const mins = Math.ceil(remainMs / 60000);
+
+  holder.innerHTML = [0, 1, 2]
+    .map(() => `<div class="incense-stick" style="height:${stickHeight}px"><span class="incense-ember"></span></div>`)
+    .join('');
+
+  statusEl.textContent = `🔥 正在供奉 ${state.burningTargetLabel || ''} · 余香约 ${mins} 分钟`;
+}
+
+/* ================================================================
+   三拜敬香仪式（双机巧僧侣同步合十随拜）
+   ================================================================ */
+function performIncenseRitual() {
+  if (isBowing) return;
+  isBowing = true;
+
+  const btn = $('#offerIncenseBtn');
+  const banner = $('#bowBanner');
+  const { title: activeTitle } = getActiveVenueDisplay();
+  const targetDesc = getTargetDescription(state.worshipTarget);
+
+  btn.disabled = true;
+  banner.hidden = false;
+
+  const bowLines = getBowBlessings(state.worshipTarget, activeTitle);
+
+  banner.textContent = `🙇 一拜 · ${bowLines[0]}`;
+  audio.strikeBowl(261.63, 2.8, 0.15);
+  monksBowTogether();
+  monkSpeak('left', `随施主一拜【${activeTitle}】，愿立意高远！`, 2600);
+
+  setTimeout(() => {
+    banner.textContent = `🙇 二拜 · ${bowLines[1]}`;
+    audio.strikeBowl(293.66, 2.8, 0.15);
+    monksBowTogether();
+  }, 850);
+
+  setTimeout(() => {
+    banner.textContent = `🙇 三拜礼成 · 清香入炉，祈愿上达 ${targetDesc}！`;
+    audio.strikeBowl(329.63, 3.6, 0.18);
+    monksBowTogether();
+    monkSpeak('right', `礼成！高香已达【${activeTitle}】案前，贫僧为您看护香火。`, 3400);
+
+    state.totalIncense = (state.totalIncense || 0) + 3;
+    state.venueIncenseMap[activeTitle] = (state.venueIncenseMap[activeTitle] || 0) + 3;
+    state.burningUntil = Date.now() + BURN_DURATION_MS;
+    state.burningTargetLabel = targetDesc;
+    saveState();
+
+    spawnRitualSmokeBurst();
+    renderAll();
+  }, 1700);
+
+  setTimeout(() => {
+    isBowing = false;
+    btn.disabled = false;
+  }, 2400);
+}
+
+function getBowBlessings(targetKey, venueTitle) {
+  if (targetKey === 'venue') {
+    return [
+      `敬拜【${venueTitle}】：愿研究立意契合大会主旨，创新水到渠成`,
+      `再拜【${venueTitle}】：愿实验数据坚实完备，图表清晰无可挑剔`,
+      `三拜【${venueTitle}】：愿本篇顺利登堂入室，正刊金榜题名`,
+    ];
+  }
+  if (targetKey === 'editor') {
+    return [
+      `敬拜【${state.editorRole}】：愿开卷心生欢喜，一眼洞见核心贡献`,
+      `再拜【${state.editorRole}】：愿不遭 Desk Reject，分派温和懂行审稿人`,
+      `三拜【${state.editorRole}】：愿终审定夺之时力挺录用，赐发 Accept`,
+    ];
+  }
+  if (targetKey === 'reviewer') {
+    return [
+      `敬拜【${state.reviewerRole}】：愿审阅之时神清气爽，通篇读懂毫无误解`,
+      `再拜【${state.reviewerRole}】：愿手下留情少刁难，句句皆为建设性好评`,
+      `三拜【${state.reviewerRole}】：愿齐刷刷给出高分推荐，护佑顺利过关`,
+    ];
+  }
+  return [
+    `一拜主尊【${venueTitle}】：愿文思泉涌、实验顺遂、投必契合`,
+    `二拜左尊【${state.editorRole}】：愿慧眼识珠、不拒初审、稳稳捞起`,
+    `三拜右尊【${state.reviewerRole}】：愿春风和气、皆赐高分、圆满录用`,
+  ];
+}
+
+/* ================================================================
+   Canvas 禅意青烟与长明灯金尘粒子模拟
+   ================================================================ */
+const canvas = $('#smokeCanvas');
+const ctx2d = canvas.getContext('2d');
+const smokeParticles = [];
+const goldMotes = Array.from({ length: 22 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  r: 0.9 + Math.random() * 1.5,
+  vy: 0.09 + Math.random() * 0.17,
+  phase: Math.random() * Math.PI * 2,
+}));
+
+function resizeCanvas() {
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (rect.width > 0 && rect.height > 0) {
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+}
+window.addEventListener('resize', resizeCanvas);
+
+function spawnSmokeParticle(offsetX = 0, boost = false) {
+  const w = canvas.clientWidth || 620;
+  const h = canvas.clientHeight || 350;
+  smokeParticles.push({
+    x: w / 2 + offsetX + (Math.random() - 0.5) * 4,
+    y: h - 58,
+    vx: (Math.random() - 0.5) * 0.22,
+    vy: -(0.52 + Math.random() * 0.38) * (boost ? 1.35 : 1),
+    r: 3.5 + Math.random() * 3.8,
+    grow: 0.12 + Math.random() * 0.09,
+    alpha: boost ? 0.35 : 0.25,
+    life: 0,
+    maxLife: 205 + Math.random() * 85,
+    seed: Math.random() * 10,
+  });
+}
+
+function spawnRitualSmokeBurst() {
+  for (let i = 0; i < 24; i++) {
+    [-12, 0, 12].forEach((ox) => spawnSmokeParticle(ox, true));
+  }
+}
+
+let frameTick = 0;
+function animateAltarCanvas() {
+  frameTick++;
+  const w = canvas.clientWidth || 620;
+  const h = canvas.clientHeight || 350;
+  ctx2d.clearRect(0, 0, w, h);
+
+  if (state.leftLampOn || state.rightLampOn) {
+    for (const m of goldMotes) {
+      m.y -= m.vy / h;
+      if (m.y < 0.02) { m.y = 0.96; m.x = Math.random(); }
+      const gx = m.x * w + Math.sin(frameTick * 0.02 + m.phase) * 9;
+      const gy = m.y * h;
+      const a = 0.18 + 0.14 * Math.sin(frameTick * 0.04 + m.phase);
+      ctx2d.fillStyle = `rgba(250, 224, 152, ${a.toFixed(3)})`;
+      ctx2d.beginPath();
+      ctx2d.arc(gx, gy, m.r, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
+  }
+
+  if (isBurningNow() && frameTick % 4 === 0) {
+    const offsets = [-12, 0, 12];
+    const pickOx = offsets[(frameTick / 4) % 3 | 0];
+    spawnSmokeParticle(pickOx, false);
+  }
+
+  for (let i = smokeParticles.length - 1; i >= 0; i--) {
+    const p = smokeParticles[i];
+    p.life++;
+    if (p.life >= p.maxLife) {
+      smokeParticles.splice(i, 1);
+      continue;
+    }
+    const progress = p.life / p.maxLife;
+    let targetPull = 0;
+    if (state.worshipTarget === 'editor') targetPull = -0.18;
+    else if (state.worshipTarget === 'reviewer') targetPull = 0.18;
+
+    const wave = Math.sin(p.life * 0.045 + p.seed) * (0.28 + progress * 0.68);
+    p.x += p.vx + wave * 0.45 + targetPull;
+    p.y += p.vy;
+    p.r += p.grow;
+
+    const fadeIn = Math.min(1, p.life / 18);
+    const fadeOut = Math.pow(1 - progress, 1.35);
+    const curAlpha = p.alpha * fadeIn * fadeOut;
+
+    const grad = ctx2d.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+    grad.addColorStop(0, `rgba(235, 228, 215, ${curAlpha.toFixed(3)})`);
+    grad.addColorStop(0.55, `rgba(208, 196, 180, ${(curAlpha * 0.45).toFixed(3)})`);
+    grad.addColorStop(1, 'rgba(190, 180, 165, 0)');
+
+    ctx2d.fillStyle = grad;
+    ctx2d.beginPath();
+    ctx2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx2d.fill();
+  }
+
+  requestAnimationFrame(animateAltarCanvas);
+}
+
+/* ================================================================
+   事件绑定
+   ================================================================ */
+$('#venueGrid').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-venue-id]');
+  if (!btn) return;
+  state.selectedVenueId = btn.dataset.venueId;
+  state.customVenueName = null;
+  saveState();
+  renderAll();
+  const { title } = getActiveVenueDisplay();
+  monksBowTogether();
+  monkSpeak('left', `已请【${title}】升座宝殿最上方正位，愿施主此投必中！`, 3000);
+  showToast(`已奉【${title}】升座佛龛最上方正中主位`);
+});
+
+function applyCustomVenue() {
+  const inp = $('#customVenueInput');
+  const val = inp.value.trim();
+  if (!val) {
+    inp.focus();
+    showToast('请先输入自定义目标会议或期刊名称');
+    return;
+  }
+  state.customVenueName = val;
+  inp.value = '';
+  saveState();
+  renderAll();
+  monksBowTogether();
+  showToast(`已将【${val}】奉上佛龛正中主位`);
+}
+
+$('#useCustomVenueBtn').addEventListener('click', applyCustomVenue);
+$('#customVenueInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    applyCustomVenue();
+  }
+});
+
+$('#editorRoleSelect').addEventListener('change', (e) => {
+  state.editorRole = e.target.value;
+  saveState();
+  renderAll();
+});
+
+$('#reviewerRoleSelect').addEventListener('change', (e) => {
+  state.reviewerRole = e.target.value;
+  saveState();
+  renderAll();
+});
+
+document.querySelectorAll('[data-select-target]').forEach((el) => {
+  el.addEventListener('click', () => {
+    const target = el.dataset.selectTarget;
+    state.worshipTarget = state.worshipTarget === target ? 'all' : target;
+    saveState();
+    renderAll();
+    showToast(`已切换敬香对象：${getTargetDescription(state.worshipTarget)}`);
+  });
+});
+
+$('#targetPills').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-target]');
+  if (!btn) return;
+  state.worshipTarget = btn.dataset.target;
+  saveState();
+  renderAll();
+});
+
+$('#fragranceChips').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-frag]');
+  if (!btn) return;
+  state.fragrance = btn.dataset.frag;
+  saveState();
+  renderAll();
+});
+
+/* 法器绑定：木鱼、沙弥代敲、青铜钟、长明灯 */
+$('#altarMuyuBtn').addEventListener('click', () => strikeWoodenFish(false));
+$('#tapMuyuBtn').addEventListener('click', () => strikeWoodenFish(false));
+$('#autoMuyuBtn').addEventListener('click', toggleAutoMuyu);
+
+$('#hangingBellCorner').addEventListener('click', ringTempleBell);
+$('#strikeBellBtn').addEventListener('click', ringTempleBell);
+
+$('#lightEternalLampBtn').addEventListener('click', lightOrRefillEternalLamps);
+
+$('#leftLampBtn').addEventListener('click', () => {
+  state.leftLampOn = !state.leftLampOn;
+  if (state.leftLampOn) audio.lampIgniteSound();
+  saveState();
+  renderAll();
+});
+
+$('#rightLampBtn').addEventListener('click', () => {
+  state.rightLampOn = !state.rightLampOn;
+  if (state.rightLampOn) audio.lampIgniteSound();
+  saveState();
+  renderAll();
+});
+
+/* 点击左右随侍机巧僧侣对话 */
+let leftQuoteIdx = 0;
+let rightQuoteIdx = 0;
+$('#leftMonk').addEventListener('click', () => {
+  const { title } = getActiveVenueDisplay();
+  const base = LEFT_MONK_QUOTES[leftQuoteIdx++ % LEFT_MONK_QUOTES.length];
+  monkSpeak('left', `【主供 ${title}】${base}`, 3800);
+  strikeWoodenFish(true);
+});
+
+$('#rightMonk').addEventListener('click', () => {
+  const { title } = getActiveVenueDisplay();
+  const base = RIGHT_MONK_QUOTES[rightQuoteIdx++ % RIGHT_MONK_QUOTES.length];
+  monkSpeak('right', `【护佑 ${title}】${base}`, 3800);
+  audio.strikeBowl(392, 1.8, 0.1);
+  monksBowTogether();
+});
+
+$('#leftOfferingBtn').addEventListener('click', () => {
+  state.leftOfferIdx = (state.leftOfferIdx + 1) % LEFT_OFFERINGS.length;
+  saveState();
+  renderAll();
+  showToast(`已奉上「${LEFT_OFFERINGS[state.leftOfferIdx].name}」`);
+});
+
+$('#rightOfferingBtn').addEventListener('click', () => {
+  state.rightOfferIdx = (state.rightOfferIdx + 1) % RIGHT_OFFERINGS.length;
+  saveState();
+  renderAll();
+  showToast(`已奉上「${RIGHT_OFFERINGS[state.rightOfferIdx].name}」`);
+});
+
+$('#offerIncenseBtn').addEventListener('click', performIncenseRitual);
+
+$('#soundToggleBtn').addEventListener('click', () => {
+  audio.on = !audio.on;
+  const btn = $('#soundToggleBtn');
+  btn.textContent = audio.on ? '🔊 梵音开启' : '🔇 静音默祷';
+  btn.classList.toggle('active', audio.on);
+});
+
+/* 悬挂祈愿红牌 */
+$('#hangVowBtn').addEventListener('click', () => {
+  const paper = $('#vowPaperInput').value.trim();
+  const stage = $('#vowStageSelect').value;
+  const rawWish = $('#vowWishInput').value.trim();
+  const { title: activeTitle } = getActiveVenueDisplay();
+
+  const wish = rawWish || `祈愿所投【${activeTitle}】逻辑严密、主编垂青、审稿温和，顺利录用！`;
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  state.vows.unshift({
+    id: `v_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    venue: activeTitle,
+    targetLabel: getTargetDescription(state.worshipTarget),
+    paper,
+    stage,
+    wish,
+    at: stamp,
+  });
+  if (state.vows.length > 40) state.vows.pop();
+  $('#vowWishInput').value = '';
+  saveState();
+  audio.strikeBowl(440, 2.2, 0.11);
+  monksBowTogether();
+  renderAll();
+  showToast(`🧧 祈福红牌已悬挂于【${activeTitle}】龛侧`);
+});
+
+$('#vowPlaquesRack').addEventListener('click', (e) => {
+  const del = e.target.closest('[data-del-vow]');
+  if (!del) return;
+  const id = del.dataset.delVow;
+  state.vows = state.vows.filter((v) => v.id !== id);
+  saveState();
+  renderAll();
+  showToast('已取下该枚祈福牌（还愿圆满）');
+});
+
+/* 佛前求签 */
+$('#drawOracleBtn').addEventListener('click', () => {
+  audio.bambooShake();
+  setTimeout(() => {
+    const pick = ACADEMIC_ORACLES[Math.floor(Math.random() * ACADEMIC_ORACLES.length)];
+    const { title } = getActiveVenueDisplay();
+    $('#oracleTitle').textContent = `【${title}】座前 · 学术祈福灵签`;
+    $('#oracleGrade').textContent = pick.grade;
+    $('#oraclePoem').innerHTML = escapeHtml(pick.poem).replace(/\n/g, '<br/>');
+    $('#oracleInterp').textContent = pick.interp;
+    $('#oracleModal').hidden = false;
+    audio.strikeBowl(392, 2.6, 0.13);
+  }, 340);
+});
+
+$('#closeOracleBtn').addEventListener('click', () => {
+  $('#oracleModal').hidden = true;
+});
+
+$('#oracleModal').addEventListener('click', (e) => {
+  if (e.target === $('#oracleModal')) $('#oracleModal').hidden = true;
+});
+
+/* 键盘快捷键：M 敲木鱼，B 撞梵钟，Esc 关闭签文 */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#oracleModal').hidden) {
+    $('#oracleModal').hidden = true;
+    return;
+  }
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+
+  const k = (e.key || '').toLowerCase();
+  if (k === 'm') {
+    e.preventDefault();
+    strikeWoodenFish(false);
+  } else if (k === 'b') {
+    e.preventDefault();
+    ringTempleBell();
+  }
+});
+
+setInterval(() => {
+  if (isBurningNow()) renderIncenseSticks();
+}, 20000);
+
+/* 启动初始化 */
+loadState();
+renderAll();
+requestAnimationFrame(() => {
+  resizeCanvas();
+  animateAltarCanvas();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local private tools, credentials & env files (never committed)
+.local-private/
+.secrets/
+*.env
+.env.*
+*secret*
+*apikey*
+
+# Rust / Tauri build artifacts
+/src-tauri/target/
+
+# Machine-local Cargo SDK overrides
+/.cargo/
+/src-tauri/.cargo/
+
+# Node
+node_modules/

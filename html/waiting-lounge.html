@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waiting Lounge — 等 AI 候机室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%23f4f2eb' stroke='%23141414' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23141414' stroke-width='1.8'/%3E%3Cpath d='M16 11v5l3.5 2.2' stroke='%23e53f19' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22.5' cy='9.5' r='2.3' fill='%23e53f19'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f2f0e8;
+    --surface: #ffffff;
+    --surface-2: #e7e4da;
+    --chassis: #dedad0;
+    --ink: #141414;
+    --ink-2: #3c3b37;
+    --muted: #76736b;
+    --rule: #cfcbc0;
+    --rule-strong: #141414;
+    --braun-orange: #e53f19;
+    --braun-green: #227c4a;
+    --braun-amber: #d48a1b;
+    --cobalt: #204ecf;
+    --sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --serif: Georgia, "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button, input {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* ==================== 顶部常驻：防走神锚点 + 等待秒表 ==================== */
+  .anchor-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    background: #161615;
+    color: #f4f2eb;
+    border-bottom: 2px solid var(--braun-orange);
+    z-index: 25;
+  }
+
+  .anchor-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .anchor-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background: var(--braun-orange);
+    color: #fff;
+    padding: 3px 7px;
+    white-space: nowrap;
+  }
+
+  .anchor-input {
+    flex: 1;
+    max-width: 440px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+    padding: 5px 10px;
+    font-size: 12px;
+    outline: none;
+  }
+
+  .anchor-input::placeholder {
+    color: rgba(244, 242, 235, 0.45);
+  }
+
+  .anchor-input:focus {
+    border-color: var(--braun-orange);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .anchor-clear {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: transparent;
+    color: #ccc9be;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .anchor-clear:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+
+  .anchor-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .timer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 3px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .timer-pill.alerting {
+    background: var(--braun-orange);
+    border-color: #fff;
+    animation: pulseAlert 0.9s ease-in-out infinite;
+  }
+
+  @keyframes pulseAlert {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.22); }
+  }
+
+  .timer-digits {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tiny-dark-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: #eae7dd;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tiny-dark-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+  .tiny-dark-btn.on {
+    border-color: #7be0a4;
+    color: #a8f5c6;
+  }
+
+  /* ==================== 四大互动舱切换导航 ==================== */
+  .cabin-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 18px;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--rule-strong);
+  }
+
+  .cabin-tabs {
+    display: inline-flex;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    flex-wrap: wrap;
+  }
+
+  .cabin-tab {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink-2);
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .cabin-tab:last-child {
+    border-right: 0;
+  }
+
+  .cabin-tab:hover {
+    background: var(--surface-2);
+  }
+
+  .cabin-tab.active {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .cabin-tab .c-letter {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--braun-orange);
+  }
+
+  .cabin-tab.active .c-letter {
+    color: #ff7759;
+  }
+
+  .pause-indicator {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  /* ==================== 主舱体容器 ==================== */
+  .cabin-stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .cabin-pane {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .submode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--ink);
+    background: transparent;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+
+  .seg-btn:last-child {
+    border-right: 0;
+  }
+
+  .seg-btn.active {
+    background: var(--braun-orange);
+    color: #fff;
+  }
+
+  .swiss-btn {
+    appearance: none;
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+  }
+
+  .swiss-btn:hover {
+    background: var(--surface-2);
+  }
+
+  .swiss-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+
+  .swiss-btn.primary {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 3px 3px 0 var(--braun-orange);
+  }
+
+  .swiss-btn.primary:hover {
+    background: var(--braun-orange);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  /* ==================== 舱位 A：指尖物理减压台 ==================== */
+  /* A1: 博朗机械开关矩阵 */
+  .braun-board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr) 220px;
+    gap: 16px;
+    min-height: 310px;
+  }
+
+  .hw-module {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 4px 4px 0 rgba(20, 20, 20, 0.1);
+  }
+
+  .hw-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 4 组重型金属拨杆 */
+  .rocker-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-content: center;
+  }
+
+  .rocker-unit {
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+
+  .led-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #c4c0b5;
+    border: 1px solid var(--ink);
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+
+  .rocker-unit.on[data-led="orange"] .led-dot {
+    background: var(--braun-orange);
+    box-shadow: 0 0 8px rgba(229, 63, 25, 0.75);
+  }
+  .rocker-unit.on[data-led="green"] .led-dot {
+    background: var(--braun-green);
+    box-shadow: 0 0 8px rgba(34, 124, 74, 0.75);
+  }
+  .rocker-unit.on[data-led="amber"] .led-dot {
+    background: var(--braun-amber);
+    box-shadow: 0 0 8px rgba(212, 138, 27, 0.75);
+  }
+  .rocker-unit.on[data-led="blue"] .led-dot {
+    background: var(--cobalt);
+    box-shadow: 0 0 8px rgba(32, 78, 207, 0.75);
+  }
+
+  .switch-slot {
+    width: 28px;
+    height: 48px;
+    border: 1.5px solid var(--ink);
+    background: #2b2b29;
+    padding: 3px;
+    display: flex;
+    align-items: flex-end;
+    transition: background 0.12s;
+  }
+
+  .rocker-unit.on .switch-slot {
+    align-items: flex-start;
+  }
+
+  .switch-lever {
+    width: 100%;
+    height: 21px;
+    background: linear-gradient(180deg, #fafafa, #cfcac0);
+    border: 1px solid var(--ink);
+  }
+
+  .rocker-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  /* 18 键机械轴气泡点阵 */
+  .keycap-matrix {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    align-content: center;
+    padding: 6px 2px;
+  }
+
+  .mech-key {
+    aspect-ratio: 1;
+    min-height: 46px;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: #f9f8f3;
+    box-shadow: 0 5px 0 var(--ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    transform: translateY(0);
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.1s;
+  }
+
+  .mech-key.popped {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--ink);
+    background: var(--braun-orange);
+    color: #ffffff;
+  }
+
+  /* 24 步阻尼旋钮 */
+  .dial-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .rotary-knob {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    background: radial-gradient(circle at 35% 30%, #ffffff, #dcd8ce 70%, #bfbab0 100%);
+    box-shadow: 0 6px 0 var(--ink), 0 10px 20px rgba(0, 0, 0, 0.12);
+    cursor: grab;
+    transition: transform 0.07s ease-out;
+  }
+
+  .rotary-knob:active {
+    cursor: grabbing;
+  }
+
+  .knob-marker {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--braun-orange);
+  }
+
+  .dial-readout {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  /* A2: 磁力粒子流沙盘 */
+  .sandbox-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 310px;
+    border: 1.5px solid var(--ink);
+    background: #121316;
+    overflow: hidden;
+  }
+
+  canvas#particleCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .sandbox-hud {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    pointer-events: auto;
+  }
+
+  .hud-tip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.5);
+    padding: 4px 9px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  /* ==================== 舱位 B：30秒回合制微谜题 ==================== */
+  .puzzle-box {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 320px;
+  }
+
+  .puzzle-stats {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 8px;
+  }
+
+  /* B1: 色彩微差眼力网格 */
+  .color-grid {
+    display: grid;
+    gap: 7px;
+    width: min(330px, 68vw);
+    height: min(330px, 68vw);
+    margin: 14px auto;
+  }
+
+  .color-cell {
+    border: 1px solid rgba(20, 20, 20, 0.14);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: transform 0.08s ease;
+  }
+
+  .color-cell:hover {
+    transform: scale(0.96);
+  }
+
+  /* B2: 瑞士极简 2048 */
+  .grid-2048 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    width: min(328px, 70vw);
+    height: min(328px, 70vw);
+    background: var(--ink);
+    padding: 8px;
+    margin: 10px auto;
+  }
+
+  .tile-2048 {
+    background: #2b2a27;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+  }
+
+  .tile-2048[data-v="2"]    { background: #f5f3ec; color: #141414; }
+  .tile-2048[data-v="4"]    { background: #eae5d7; color: #141414; }
+  .tile-2048[data-v="8"]    { background: #f3b27a; color: #141414; }
+  .tile-2048[data-v="16"]   { background: #ee8b54; color: #ffffff; }
+  .tile-2048[data-v="32"]   { background: #e55934; color: #ffffff; }
+  .tile-2048[data-v="64"]   { background: #d63213; color: #ffffff; }
+  .tile-2048[data-v="128"]  { background: #e6c655; color: #141414; font-size: 19px; }
+  .tile-2048[data-v="256"]  { background: #dfb834; color: #141414; font-size: 19px; }
+  .tile-2048[data-v="512"]  { background: #204ecf; color: #ffffff; font-size: 19px; }
+  .tile-2048[data-v="1024"] { background: #173899; color: #ffffff; font-size: 16px; }
+  .tile-2048[data-v="2048"] { background: #227c4a; color: #ffffff; font-size: 16px; }
+
+  /* ==================== 舱位 C：科研与 HCI 灵感闪卡机 ==================== */
+  .deck-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .flashcard {
+    width: 100%;
+    max-width: 650px;
+    min-height: 255px;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink);
+    padding: 24px 28px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+
+  .flashcard.flip-anim {
+    transform: translateY(3px) scale(0.985);
+  }
+
+  .fc-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+
+  .fc-cat {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    background: var(--braun-orange);
+    color: #fff;
+    padding: 2px 8px;
+  }
+
+  .fc-cat.ai { background: var(--cobalt); }
+  .fc-cat.paper { background: var(--braun-green); }
+
+  .fc-index {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .fc-title {
+    margin: 0 0 10px;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .fc-title.en-phrase {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  .fc-body {
+    font-size: 14px;
+    line-height: 1.72;
+    color: var(--ink-2);
+    flex: 1;
+  }
+
+  .fc-foot {
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* ==================== 舱位 D：20秒护眼微律动 ==================== */
+  .eye-sanctuary {
+    position: relative;
+    flex: 1;
+    border: 1.5px solid var(--ink);
+    background: #101413;
+    color: #e6efe9;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  canvas#eyeCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .eye-overlay-top,
+  .eye-overlay-bot {
+    position: relative;
+    z-index: 5;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .breath-cue {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #9be3be;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 20px;
+    background: var(--ink);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--braun-orange);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* ==================== 舱位 E：舒尔特方格与成绩档案 ==================== */
+  .schulte-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) 330px;
+    gap: 18px;
+    min-height: 330px;
+  }
+
+  .schulte-arena {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .schulte-hud {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 9px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .schulte-target-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #fff;
+    padding: 3px 10px;
+    font-weight: 800;
+  }
+
+  .schulte-target-pill strong {
+    color: #ff7759;
+    font-size: 15px;
+  }
+
+  .schulte-clock {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schulte-grid {
+    display: grid;
+    gap: 6px;
+    width: min(356px, 66vw);
+    height: min(356px, 66vw);
+    margin: 12px auto;
+    background: var(--ink);
+    padding: 6px;
+    position: relative;
+  }
+
+  /* 中心视觉锚点十字微标 */
+  .schulte-cell {
+    background: #faf9f5;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 22px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.08s ease, color 0.08s ease, transform 0.06s ease;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .schulte-grid[data-size="6"] .schulte-cell {
+    font-size: 17.5px;
+  }
+
+  .schulte-grid[data-size="3"] .schulte-cell {
+    font-size: 28px;
+  }
+
+  .schulte-cell:hover {
+    background: #efede4;
+  }
+
+  .schulte-cell.hit-flash {
+    background: var(--braun-orange) !important;
+    color: #ffffff !important;
+  }
+
+  .schulte-cell.dimmed {
+    background: #e6e3d8;
+    color: #a8a498;
+  }
+
+  .schulte-cell.wrong-shake {
+    background: #fde2dd;
+    animation: cellWrong 0.22s ease;
+  }
+
+  @keyframes cellWrong {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-4px); }
+    70% { transform: translateX(4px); }
+  }
+
+  /* 右侧个人成绩档案面板 */
+  .schulte-ledger {
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .ledger-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 7px;
+  }
+
+  .ledger-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .rank-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    background: var(--braun-orange);
+    color: #fff;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .kpi-card {
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    padding: 7px 9px;
+  }
+
+  .kpi-k {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .kpi-v {
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kpi-v.pb {
+    color: var(--braun-orange);
+  }
+
+  /* 近 12 局趋势柱状图 */
+  .trend-box {
+    border: 1px solid var(--rule);
+    background: #faf9f5;
+    padding: 8px 10px 6px;
+  }
+
+  .trend-bars {
+    height: 46px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    margin-top: 5px;
+  }
+
+  .t-bar {
+    flex: 1;
+    background: var(--ink);
+    min-height: 4px;
+    opacity: 0.78;
+    transition: height 0.2s ease;
+  }
+
+  .t-bar.is-pb {
+    background: var(--braun-orange);
+    opacity: 1;
+  }
+
+  .rec-list-wrap {
+    flex: 1;
+    min-height: 110px;
+    max-height: 210px;
+    overflow-y: auto;
+    border-top: 1px solid var(--rule);
+  }
+
+  .rec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 2px;
+    border-bottom: 1px dashed var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  .rec-time-val {
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .rec-pb-badge {
+    background: var(--braun-orange);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 4px;
+    margin-left: 5px;
+  }
+
+  kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    border: 1px solid var(--rule-strong);
+    padding: 1px 5px;
+    background: var(--bg);
+  }
+
+  @media (max-width: 860px) {
+    .braun-board,
+    .schulte-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- 顶部常驻：防失忆锚点 + 等待秒表 -->
+  <header class="anchor-bar">
+    <div class="anchor-left">
+      <span class="anchor-tag">回神锚点</span>
+      <input
+        id="anchorInput"
+        class="anchor-input"
+        type="text"
+        maxlength="80"
+        placeholder="随手记一句等下 AI 跑完要干嘛（如：检查消融实验表2 / 验证边界用例）…"
+      />
+      <button id="anchorClearBtn" class="anchor-clear" type="button" title="完成并清空备忘">✓ 清空</button>
+    </div>
+
+    <div class="anchor-right">
+      <div id="timerPill" class="timer-pill" title="本次等待 AI 已耗时">
+        <span style="color:#aaa69b;font-size:10.5px">等待计时</span>
+        <span id="waitClock" class="timer-digits">00:00</span>
+      </div>
+      <button id="timerResetBtn" class="tiny-dark-btn" type="button" title="重新从 00:00 计时">归零</button>
+      <button id="remindCycleBtn" class="tiny-dark-btn" type="button" title="到点敲一声轻柔泛音提醒你看 AI 结果">
+        🔔 提醒：关闭
+      </button>
+      <button id="muteBtn" class="tiny-dark-btn on" type="button" title="开关全部物理拟音 (快捷键 M)">
+        🔊 拟音
+      </button>
+    </div>
+  </header>
+
+  <!-- 四大互动舱 Tab -->
+  <nav class="cabin-nav">
+    <div class="cabin-tabs" role="tablist">
+      <button class="cabin-tab active" data-cabin="fidget" type="button">
+        <span class="c-letter">A</span>
+        <span>指尖物理减压台</span>
+      </button>
+      <button class="cabin-tab" data-cabin="puzzle" type="button">
+        <span class="c-letter">B</span>
+        <span>30秒回合微谜题</span>
+      </button>
+      <button class="cabin-tab" data-cabin="deck" type="button">
+        <span class="c-letter">C</span>
+        <span>灵感与论文闪卡</span>
+      </button>
+      <button class="cabin-tab" data-cabin="eye" type="button">
+        <span class="c-letter">D</span>
+        <span>20秒护眼微律动</span>
+      </button>
+      <button class="cabin-tab" data-cabin="schulte" type="button">
+        <span class="c-letter">E</span>
+        <span>舒尔特方格</span>
+      </button>
+    </div>
+
+    <span id="focusStateLabel" class="pause-indicator">● 运行中 · 切回代码窗口时自动静默挂起</span>
+  </nav>
+
+  <!-- 主舞台 -->
+  <main class="cabin-stage">
+    <!-- ==================== 舱位 A：指尖物理减压台 ==================== -->
+    <section id="cabin-fidget" class="cabin-pane">
+      <div class="submode-bar">
+        <div class="seg-group">
+          <button class="seg-btn active" data-fidget="braun" type="button">博朗机械开关矩阵</button>
+          <button class="seg-btn" data-fidget="particles" type="button">磁力粒子流沙盘</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--muted)">零胜负 · 第 1 秒即解压，AI 一跑完随时切走</span>
+      </div>
+
+      <!-- A1: 博朗机械硬件面板 -->
+      <div id="fidget-braun" class="braun-board">
+        <!-- 模块 1：金属拨杆 -->
+        <div class="hw-module">
+          <div class="hw-label">
+            <span>01 / TOGGLE BANK</span>
+            <span id="rockerCountLabel">2 / 4 ON</span>
+          </div>
+          <div class="rocker-grid" id="rockerGrid">
+            <div class="rocker-unit on" data-led="orange">
+              <span class="led-dot"></span>
+              <div class="switch-slot"><div class="switch-lever"></div></div>
+              <span class="rocker-tag">SW-01</span>
+            </div>
+            <div class="rocker-unit" data-led="green">
+              <span class="led-dot"></span>
+              <div class="switch-slot"><div class="switch-lever"></div></div>
+              <span class="rocker-tag">SW-02</span>
+            </div>
+            <div class="rocker-unit on" data-led="amber">
+              <span class="led-dot"></span>
+              <div class="switch-slot"><div class="switch-lever"></div></div>
+              <span class="rocker-tag">SW-03</span>
+            </div>
+            <div class="rocker-unit" data-led="blue">
+              <span class="led-dot"></span>
+              <div class="switch-slot"><div class="switch-lever"></div></div>
+              <span class="rocker-tag">SW-04</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模块 2：18 键机械轴气泡点阵 -->
+        <div class="hw-module">
+          <div class="hw-label">
+            <span>02 / TACTILE KEY MATRIX（支持按住滑过连按）</span>
+            <button id="popResetBtn" class="swiss-btn" style="padding:2px 8px;font-size:10.5px" type="button">全部弹起 ↺</button>
+          </div>
+          <div id="keycapMatrix" class="keycap-matrix"></div>
+          <div style="font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between">
+            <span>MECHANICAL THOCK SYNTH</span>
+            <span id="totalClicksLabel">累计按压 0 次</span>
+          </div>
+        </div>
+
+        <!-- 模块 3：24 步阻尼步进旋钮 -->
+        <div class="hw-module">
+          <div class="hw-label">
+            <span>03 / DETENT DIAL</span>
+            <span>24 STEPS</span>
+          </div>
+          <div class="dial-center">
+            <div id="rotaryKnob" class="rotary-knob" title="点击、上下拖动或滚动鼠标滚轮感受棘轮咔哒阻尼">
+              <div class="knob-marker"></div>
+            </div>
+            <div id="dialReadout" class="dial-readout">STEP 00 / 000°</div>
+            <span style="font-size:11px;color:var(--muted);text-align:center">滚轮或拖拽旋转棘轮</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- A2: 磁力粒子流沙盘 -->
+      <div id="fidget-particles" class="sandbox-wrap" hidden>
+        <canvas id="particleCanvas"></canvas>
+        <div class="sandbox-hud">
+          <button id="fieldModeBtn" class="swiss-btn primary" type="button">力场：磁力漩涡</button>
+          <button id="burstBtn" class="swiss-btn" type="button">脉冲震荡 ✦</button>
+          <span class="hud-tip">移动鼠标牵引微粒 · 按住左键产生斥力冲击波</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 舱位 B：30秒回合微谜题 ==================== -->
+    <section id="cabin-puzzle" class="cabin-pane" hidden>
+      <div class="submode-bar">
+        <div class="seg-group">
+          <button class="seg-btn active" data-puz="color" type="button">色彩微差眼力挑战</button>
+          <button class="seg-btn" data-puz="g2048" type="button">瑞士网格 2048（自动存档）</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--muted)">纯回合制不倒计时 · 随时搁置绝不判定失败</span>
+      </div>
+
+      <!-- B1: 色彩微差测试 -->
+      <div id="puz-color" class="puzzle-box">
+        <div class="puzzle-stats">
+          <span>当前关数：<strong id="colorLevel" style="color:var(--braun-orange)">Lv.1</strong></span>
+          <span id="colorDeltaInfo">色差 ΔL = 14.0%</span>
+          <span>最高纪录：<strong id="colorBest">Lv.1</strong></span>
+        </div>
+
+        <div id="colorGrid" class="color-grid"></div>
+
+        <div style="display:flex;gap:10px;align-items:center">
+          <span style="font-size:12px;color:var(--muted)">找出网格中唯一存在微弱明度/色相偏移的一格</span>
+          <button id="colorRestartBtn" class="swiss-btn" style="padding:4px 10px;font-size:11px" type="button">重置从 Lv.1 开始</button>
+        </div>
+      </div>
+
+      <!-- B2: 瑞士网格 2048 -->
+      <div id="puz-g2048" class="puzzle-box" hidden>
+        <div class="puzzle-stats">
+          <span>SCORE: <strong id="score2048" style="color:var(--braun-orange)">0</strong></span>
+          <span>BEST: <strong id="best2048">0</strong></span>
+          <div style="display:flex;gap:6px">
+            <button id="undo2048Btn" class="swiss-btn" style="padding:3px 9px;font-size:11px" type="button">悔棋一步 ↶</button>
+            <button id="new2048Btn" class="swiss-btn" style="padding:3px 9px;font-size:11px" type="button">新开一局</button>
+          </div>
+        </div>
+
+        <div id="board2048" class="grid-2048"></div>
+
+        <div style="font-size:11.5px;color:var(--muted)">
+          使用方向键 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 或 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动 · 棋盘自动保存，下次等 AI 可继续推
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 舱位 C：灵感与论文闪卡机 ==================== -->
+    <section id="cabin-deck" class="cabin-pane" hidden>
+      <div class="submode-bar">
+        <div class="seg-group" id="deckCatSeg">
+          <button class="seg-btn active" data-dcat="all" type="button">全部卡组 (45)</button>
+          <button class="seg-btn" data-dcat="hci" type="button">HCI 交互与认知法则</button>
+          <button class="seg-btn" data-dcat="ai" type="button">AI 与系统思维模型</button>
+          <button class="seg-btn" data-dcat="paper" type="button">顶会论文高阶英文句式</button>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button id="copyCardBtn" class="swiss-btn" type="button">复制当前卡片</button>
+          <button id="nextCardBtn" class="swiss-btn primary" type="button">抽下一张 <kbd style="background:rgba(255,255,255,0.2);color:#fff;border:0">Space</kbd></button>
+        </div>
+      </div>
+
+      <div class="deck-stage">
+        <article id="flashcardEl" class="flashcard" title="点击卡片或按空格键随机翻下一张">
+          <div>
+            <div class="fc-top">
+              <span id="fcCatBadge" class="fc-cat">HCI · 交互法则</span>
+              <span id="fcIndexLabel" class="fc-index">CARD 01 / 45</span>
+            </div>
+            <h2 id="fcTitle" class="fc-title"></h2>
+            <div id="fcBody" class="fc-body"></div>
+          </div>
+          <div class="fc-foot">
+            <span id="fcNote"></span>
+            <span>点击卡片翻下一张 →</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 舱位 D：20秒护眼微律动 ==================== -->
+    <section id="cabin-eye" class="cabin-pane" hidden>
+      <div class="eye-sanctuary">
+        <canvas id="eyeCanvas"></canvas>
+
+        <div class="eye-overlay-top">
+          <div>
+            <div style="font-family:var(--mono);font-size:10.5px;color:#789c8a;letter-spacing:0.1em">OCULAR &amp; BREATH RESET</div>
+            <div style="font-size:14px;font-weight:700;margin-top:2px">莫比乌斯 ∞ 字眼球追踪 + 4-4-4 等长呼吸环</div>
+          </div>
+          <div id="breathCueText" class="breath-cue">吸气 4s · 沉肩展背</div>
+        </div>
+
+        <div class="eye-overlay-bot">
+          <span style="font-size:12px;color:rgba(230,239,233,0.68)">头部保持不动，仅让视线轻柔追随暖光球沿 ∞ 轨迹滑行，舒缓睫状肌紧绷</span>
+          <button id="eyeSpeedBtn" class="tiny-dark-btn" type="button">速度：舒缓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 舱位 E：舒尔特方格 (Schulte Grid & Records) ==================== -->
+    <section id="cabin-schulte" class="cabin-pane" hidden>
+      <div class="submode-bar">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <div class="seg-group" id="schulteSizeSeg">
+            <button class="seg-btn" data-ssize="3" type="button">3×3 热身</button>
+            <button class="seg-btn" data-ssize="4" type="button">4×4 进阶</button>
+            <button class="seg-btn active" data-ssize="5" type="button">5×5 标准 (1–25)</button>
+            <button class="seg-btn" data-ssize="6" type="button">6×6 挑战</button>
+          </div>
+
+          <button id="schulteTraceBtn" class="swiss-btn" type="button" title="标准净视模式不隐藏已点数字，锻炼周边视野广度">
+            模式：标准净视（不消隐）
+          </button>
+        </div>
+
+        <button id="schulteNewBtn" class="swiss-btn primary" type="button">
+          重新洗牌 <kbd style="background:rgba(255,255,255,0.2);color:#fff;border:0">R</kbd>
+        </button>
+      </div>
+
+      <div class="schulte-layout">
+        <!-- 左侧矩阵区 -->
+        <div class="schulte-arena">
+          <div class="schulte-hud">
+            <span class="schulte-target-pill">
+              <span>下一目标</span>
+              <strong id="schulteNextNum">1</strong>
+            </span>
+            <span id="schulteTimerText" class="schulte-clock">00.00s</span>
+            <span style="color:var(--muted);font-size:11.5px">失误：<strong id="schulteMistakes" style="color:var(--ink)">0</strong></span>
+          </div>
+
+          <div id="schulteGrid" class="schulte-grid" data-size="5"></div>
+
+          <div id="schulteFootHint" style="font-size:11.5px;color:var(--muted);text-align:center">
+            点击数字 <strong>1</strong> 自动开表计时 · 视线注视中心，用余光扫视全盘（中途切走不计入慢速成绩）
+          </div>
+        </div>
+
+        <!-- 右侧个人成绩档案册 -->
+        <aside class="schulte-ledger">
+          <div class="ledger-head">
+            <span id="ledgerSizeTitle" class="ledger-title">5×5 个人成绩档案</span>
+            <span id="schulteRankTag" class="rank-tag">待首局定级</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-k">🏆 最佳纪录 (PB)</div>
+              <div id="kpiPb" class="kpi-v pb">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-k">⚡ 近 5 局均值 (Ao5)</div>
+              <div id="kpiAo5" class="kpi-v">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-k">📊 历史总均值</div>
+              <div id="kpiMean" class="kpi-v">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-k">🎯 累计完成局数</div>
+              <div id="kpiRuns" class="kpi-v">0</div>
+            </div>
+          </div>
+
+          <div class="trend-box">
+            <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:var(--muted)">
+              <span>近 12 局耗时趋势（越低越快）</span>
+              <span>橙色 = PB</span>
+            </div>
+            <div id="schulteTrendBars" class="trend-bars"></div>
+          </div>
+
+          <div class="rec-list-wrap" id="schulteRecList"></div>
+
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <button id="exportSchulteBtn" class="swiss-btn" style="flex:1;padding:5px 8px;font-size:11px" type="button">复制成绩单</button>
+            <button id="clearSchulteBtn" class="swiss-btn" style="padding:5px 10px;font-size:11px;color:var(--muted)" type="button">清空本组</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   安全持久化存储（兼容 Wallet 同源存储）
+   ================================================================ */
+function getStorage() {
+  try { window.localStorage.getItem('__wl'); return window.localStorage; } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window && window.parent.localStorage) {
+      window.parent.localStorage.getItem('__wl');
+      return window.parent.localStorage;
+    }
+  } catch (_) {}
+  return null;
+}
+const storeObj = getStorage();
+function loadSaved(k, fallback) {
+  try {
+    const r = storeObj ? storeObj.getItem(k) : null;
+    return r !== null ? JSON.parse(r) : fallback;
+  } catch (_) { return fallback; }
+}
+function writeSaved(k, v) {
+  try { if (storeObj) storeObj.setItem(k, JSON.stringify(v)); } catch (_) {}
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+/* ================================================================
+   离线物理拟音引擎（Web Audio API）
+   ================================================================ */
+class LoungeAudio {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  ensure() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+
+  /* 机械轴按键 Thock */
+  playKeyThock(down = true, pitchOffset = 0) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    const startF = (down ? 310 : 420) + pitchOffset;
+    osc.frequency.setValueAtTime(startF, t);
+    osc.frequency.exponentialRampToValueAtTime(95, t + 0.032);
+    g.gain.setValueAtTime(0.18, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.04);
+  }
+
+  /* 金属拨杆清脆双响 Clack */
+  playToggleSwitch(on) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [0, 0.018].forEach((off, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime((on ? 980 : 760) + idx * 240, t + off);
+      osc.frequency.exponentialRampToValueAtTime(240, t + off + 0.018);
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 2200;
+
+      g.gain.setValueAtTime(0.08, t + off);
+      g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.02);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t + off);
+      osc.stop(t + off + 0.024);
+    });
+  }
+
+  /* 棘轮旋钮细微机械刻度声 */
+  playDetentClick() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(1250, t);
+    osc.frequency.exponentialRampToValueAtTime(360, t + 0.012);
+    g.gain.setValueAtTime(0.09, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.014);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.016);
+  }
+
+  /* 提醒或过关柔和双泛音 */
+  playGentleChime() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    [528, 792].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t + i * 0.11);
+      g.gain.setValueAtTime(0.001, t + i * 0.11);
+      g.gain.linearRampToValueAtTime(0.11, t + i * 0.11 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0005, t + i * 0.11 + 1.1);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t + i * 0.11);
+      osc.stop(t + i * 0.11 + 1.15);
+    });
+  }
+}
+
+const audio = new LoungeAudio();
+
+/* ================================================================
+   顶部防失忆锚点 + 等待计时器 + 窗口失焦自动静默
+   ================================================================ */
+let windowActive = true;
+let activeCabin = 'fidget';
+let activeFidget = 'braun';
+
+function setWindowActiveState(active) {
+  windowActive = active;
+  $('#focusStateLabel').textContent = active
+    ? '● 运行中 · 切回代码窗口时自动静默挂起'
+    : '⏸ 已静默挂起（不占后台算力）';
+}
+
+window.addEventListener('blur', () => setWindowActiveState(false));
+window.addEventListener('focus', () => setWindowActiveState(true));
+document.addEventListener('visibilitychange', () => {
+  setWindowActiveState(!document.hidden);
+});
+
+const anchorInput = $('#anchorInput');
+anchorInput.value = loadSaved('wl_context_anchor', '');
+anchorInput.addEventListener('input', () => {
+  writeSaved('wl_context_anchor', anchorInput.value);
+});
+$('#anchorClearBtn').addEventListener('click', () => {
+  anchorInput.value = '';
+  writeSaved('wl_context_anchor', '');
+  showToast('已清空回神锚点');
+});
+
+// 等待秒表与定时轻提醒（无论窗口焦点如何，等待秒表按真实时钟计算）
+let waitStartMs = Date.now();
+const REMIND_OPTIONS = [0, 45, 60, 120];
+let remindIdx = 0;
+let remindedThisCycle = false;
+
+setInterval(() => {
+  const elapsedSec = Math.floor((Date.now() - waitStartMs) / 1000);
+  const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
+  const ss = String(elapsedSec % 60).padStart(2, '0');
+  $('#waitClock').textContent = `${mm}:${ss}`;
+
+  const targetSec = REMIND_OPTIONS[remindIdx];
+  if (targetSec > 0 && elapsedSec >= targetSec && !remindedThisCycle) {
+    remindedThisCycle = true;
+    $('#timerPill').classList.add('alerting');
+    audio.playGentleChime();
+    showToast(`⏰ 已等待 ${targetSec} 秒，可以看看 AI 跑完没！`);
+  }
+}, 500);
+
+$('#timerResetBtn').addEventListener('click', () => {
+  waitStartMs = Date.now();
+  remindedThisCycle = false;
+  $('#timerPill').classList.remove('alerting');
+  $('#waitClock').textContent = '00:00';
+});
+
+$('#remindCycleBtn').addEventListener('click', () => {
+  remindIdx = (remindIdx + 1) % REMIND_OPTIONS.length;
+  const sec = REMIND_OPTIONS[remindIdx];
+  remindedThisCycle = false;
+  $('#timerPill').classList.remove('alerting');
+  $('#remindCycleBtn').classList.toggle('on', sec > 0);
+  $('#remindCycleBtn').textContent = sec > 0 ? `🔔 提醒：${sec}s` : '🔔 提醒：关闭';
+});
+
+$('#muteBtn').addEventListener('click', () => {
+  audio.enabled = !audio.enabled;
+  $('#muteBtn').classList.toggle('on', audio.enabled);
+  $('#muteBtn').textContent = audio.enabled ? '🔊 拟音' : '🔇 静音';
+});
+
+/* 舱位切换 */
+document.querySelectorAll('.cabin-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    activeCabin = tab.dataset.cabin;
+    document.querySelectorAll('.cabin-tab').forEach((b) => b.classList.toggle('active', b === tab));
+    ['fidget', 'puzzle', 'deck', 'eye', 'schulte'].forEach((c) => {
+      $(`#cabin-${c}`).hidden = c !== activeCabin;
+    });
+    if (activeCabin === 'fidget' && activeFidget === 'particles') resizeParticleCanvas();
+    if (activeCabin === 'eye') resizeEyeCanvas();
+  });
+});
+
+/* ================================================================
+   舱位 A：指尖物理减压台 (Braun Switchboard + Magnetic Particles)
+   ================================================================ */
+document.querySelectorAll('[data-fidget]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activeFidget = btn.dataset.fidget;
+    document.querySelectorAll('[data-fidget]').forEach((b) => b.classList.toggle('active', b === btn));
+    $('#fidget-braun').hidden = activeFidget !== 'braun';
+    $('#fidget-particles').hidden = activeFidget !== 'particles';
+    if (activeFidget === 'particles') resizeParticleCanvas();
+  });
+});
+
+// A1-1: 金属拨杆
+$('#rockerGrid').addEventListener('click', (e) => {
+  const unit = e.target.closest('.rocker-unit');
+  if (!unit) return;
+  const nowOn = !unit.classList.contains('on');
+  unit.classList.toggle('on', nowOn);
+  audio.playToggleSwitch(nowOn);
+  const onCount = document.querySelectorAll('#rockerGrid .rocker-unit.on').length;
+  $('#rockerCountLabel').textContent = `${onCount} / 4 ON`;
+});
+
+// A1-2: 18 键机械轴气泡点阵（支持滑过连按）
+let totalKeyPresses = 0;
+let isPointerDraggingKeys = false;
+const keySymbols = ['⌘', '⌥', '⇧', '⌃', 'λ', '∑', '∆', '∇', '⊕', '⊗', '◈', '◉', '▤', '▥', '▦', '▧', '▨', '▩'];
+
+const matrixEl = $('#keycapMatrix');
+matrixEl.innerHTML = keySymbols
+  .map((sym, idx) => `<div class="mech-key" data-kidx="${idx}">${sym}</div>`)
+  .join('');
+
+function toggleMechKey(el, forceState = null) {
+  const next = forceState !== null ? forceState : !el.classList.contains('popped');
+  if (el.classList.contains('popped') === next) return;
+  el.classList.toggle('popped', next);
+  totalKeyPresses++;
+  $('#totalClicksLabel').textContent = `累计按压 ${totalKeyPresses} 次`;
+  const idx = Number(el.dataset.kidx) || 0;
+  audio.playKeyThock(next, (idx % 6) * 22);
+}
+
+matrixEl.addEventListener('pointerdown', (e) => {
+  const key = e.target.closest('.mech-key');
+  if (!key) return;
+  isPointerDraggingKeys = true;
+  toggleMechKey(key);
+});
+matrixEl.addEventListener('pointerover', (e) => {
+  if (!isPointerDraggingKeys) return;
+  const key = e.target.closest('.mech-key');
+  if (key) toggleMechKey(key, true);
+});
+window.addEventListener('pointerup', () => { isPointerDraggingKeys = false; });
+
+$('#popResetBtn').addEventListener('click', () => {
+  const popped = document.querySelectorAll('.mech-key.popped');
+  popped.forEach((el, i) => {
+    setTimeout(() => {
+      el.classList.remove('popped');
+      if (i % 3 === 0) audio.playKeyThock(false, i * 15);
+    }, i * 20);
+  });
+});
+
+// A1-3: 24 步棘轮旋钮
+let dialStep = 0;
+const knobEl = $('#rotaryKnob');
+function stepDial(delta) {
+  dialStep = (dialStep + delta + 24) % 24;
+  const deg = dialStep * 15;
+  knobEl.style.transform = `rotate(${deg}deg)`;
+  $('#dialReadout').textContent = `STEP ${String(dialStep).padStart(2, '0')} / ${String(deg).padStart(3, '0')}°`;
+  audio.playDetentClick();
+}
+
+knobEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  stepDial(e.deltaY > 0 ? 1 : -1);
+}, { passive: false });
+
+knobEl.addEventListener('click', () => stepDial(1));
+
+let knobDragY = null;
+knobEl.addEventListener('pointerdown', (e) => {
+  knobDragY = e.clientY;
+  knobEl.setPointerCapture(e.pointerId);
+});
+knobEl.addEventListener('pointermove', (e) => {
+  if (knobDragY === null) return;
+  const dy = knobDragY - e.clientY;
+  if (Math.abs(dy) >= 14) {
+    stepDial(dy > 0 ? 1 : -1);
+    knobDragY = e.clientY;
+  }
+});
+knobEl.addEventListener('pointerup', () => { knobDragY = null; });
+
+// A2: 磁力粒子流沙盘
+const pCanvas = $('#particleCanvas');
+const pCtx = pCanvas.getContext('2d');
+let pW = 0, pH = 0;
+const particles = [];
+const PARTICLE_COUNT = 720;
+const pMouse = { x: -9999, y: -9999, down: false };
+let fieldMode = 0; // 0: 磁力漩涡, 1: 零重力星云, 2: 重力流沙
+const FIELD_NAMES = ['磁力漩涡', '零重力星云', '重力流沙'];
+
+function resizeParticleCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  pW = pCanvas.clientWidth;
+  pH = pCanvas.clientHeight;
+  if (pW === 0 || pH === 0) return;
+  pCanvas.width = Math.round(pW * dpr);
+  pCanvas.height = Math.round(pH * dpr);
+  pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (particles.length === 0) {
+    const palette = ['#e53f19', '#f4f2eb', '#f0b95b', '#6699ff', '#8be0b0'];
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      particles.push({
+        x: Math.random() * pW,
+        y: Math.random() * pH,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: (Math.random() - 0.5) * 1.5,
+        r: 1.5 + Math.random() * 2.1,
+        color: palette[i % palette.length],
+      });
+    }
+  }
+}
+window.addEventListener('resize', () => {
+  if (activeCabin === 'fidget' && activeFidget === 'particles') resizeParticleCanvas();
+  if (activeCabin === 'eye') resizeEyeCanvas();
+});
+
+pCanvas.addEventListener('pointermove', (e) => {
+  const rect = pCanvas.getBoundingClientRect();
+  pMouse.x = e.clientX - rect.left;
+  pMouse.y = e.clientY - rect.top;
+});
+pCanvas.addEventListener('pointerleave', () => { pMouse.x = -9999; pMouse.y = -9999; pMouse.down = false; });
+pCanvas.addEventListener('pointerdown', () => { pMouse.down = true; audio.playKeyThock(true, -80); });
+window.addEventListener('pointerup', () => { pMouse.down = false; });
+
+$('#fieldModeBtn').addEventListener('click', () => {
+  fieldMode = (fieldMode + 1) % FIELD_NAMES.length;
+  $('#fieldModeBtn').textContent = `力场：${FIELD_NAMES[fieldMode]}`;
+  audio.playToggleSwitch(true);
+});
+
+$('#burstBtn').addEventListener('click', () => {
+  const cx = pW * 0.5, cy = pH * 0.5;
+  for (const p of particles) {
+    const dx = p.x - cx, dy = p.y - cy;
+    const dist = Math.hypot(dx, dy) || 1;
+    p.vx += (dx / dist) * (5 + Math.random() * 6);
+    p.vy += (dy / dist) * (5 + Math.random() * 6);
+  }
+  audio.playKeyThock(true, -110);
+});
+
+function stepParticles() {
+  if (windowActive && activeCabin === 'fidget' && activeFidget === 'particles' && pW > 0) {
+    pCtx.fillStyle = 'rgba(18, 19, 22, 0.24)';
+    pCtx.fillRect(0, 0, pW, pH);
+
+    for (const p of particles) {
+      if (fieldMode === 2) {
+        p.vy += 0.09; // 重力流沙
+      } else if (fieldMode === 0) {
+        // 中心微弱向心流
+        p.vx += (pW * 0.5 - p.x) * 0.00018;
+        p.vy += (pH * 0.5 - p.y) * 0.00018;
+      }
+
+      if (pMouse.x > -1000) {
+        const dx = pMouse.x - p.x;
+        const dy = pMouse.y - p.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 32000 && d2 > 4) {
+          const d = Math.sqrt(d2);
+          if (pMouse.down) {
+            // 按下产生斥力震荡波
+            const f = (1 - d / 180) * 1.65;
+            p.vx -= (dx / d) * f;
+            p.vy -= (dy / d) * f;
+          } else {
+            // 悬停产生磁力漩涡牵引
+            const f = (1 - d / 180) * 0.48;
+            p.vx += (dx / d) * f - (dy / d) * f * 0.72;
+            p.vy += (dy / d) * f + (dx / d) * f * 0.72;
+          }
+        }
+      }
+
+      p.vx *= 0.955;
+      p.vy *= 0.955;
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.x < p.r) { p.x = p.r; p.vx *= -0.75; }
+      else if (p.x > pW - p.r) { p.x = pW - p.r; p.vx *= -0.75; }
+      if (p.y < p.r) { p.y = p.r; p.vy *= -0.75; }
+      else if (p.y > pH - p.r) { p.y = pH - p.r; p.vy *= -0.72; }
+
+      pCtx.fillStyle = p.color;
+      pCtx.beginPath();
+      pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+  }
+  requestAnimationFrame(stepParticles);
+}
+requestAnimationFrame(stepParticles);
+
+/* ================================================================
+   舱位 B：30秒回合微谜题 (B1 色彩微差眼力 + B2 自动存档 2048)
+   ================================================================ */
+let activePuzzle = 'color';
+document.querySelectorAll('[data-puz]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    activePuzzle = btn.dataset.puz;
+    document.querySelectorAll('[data-puz]').forEach((b) => b.classList.toggle('active', b === btn));
+    $('#puz-color').hidden = activePuzzle !== 'color';
+    $('#puz-g2048').hidden = activePuzzle !== 'g2048';
+  });
+});
+
+// B1: 色彩微差眼力测试
+let colorLv = 1;
+let colorBestLv = loadSaved('wl_color_best', 1);
+
+function buildColorRound() {
+  const n = Math.min(7, 2 + Math.floor((colorLv + 1) / 2)); // 3x3 -> 7x7
+  const delta = Math.max(2.0, 15.5 * Math.pow(0.88, colorLv - 1));
+  const h = Math.floor(Math.random() * 360);
+  const s = 48 + Math.floor(Math.random() * 30);
+  const l = 38 + Math.floor(Math.random() * 24);
+  const oddL = l + (l > 52 ? -delta : delta);
+  const targetIdx = Math.floor(Math.random() * (n * n));
+
+  const grid = $('#colorGrid');
+  grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+  const cells = [];
+  for (let i = 0; i < n * n; i++) {
+    const cl = i === targetIdx ? oddL : l;
+    cells.push(`<div class="color-cell" data-odd="${i === targetIdx ? '1' : '0'}" style="background:hsl(${h}, ${s}%, ${cl.toFixed(2)}%)"></div>`);
+  }
+  grid.innerHTML = cells.join('');
+
+  $('#colorLevel').textContent = `Lv.${colorLv}`;
+  $('#colorBest').textContent = `Lv.${colorBestLv}`;
+  $('#colorDeltaInfo').textContent = `${n}×${n} 矩阵 · 色差 ΔL = ${delta.toFixed(1)}%`;
+}
+
+$('#colorGrid').addEventListener('click', (e) => {
+  const cell = e.target.closest('.color-cell');
+  if (!cell) return;
+  if (cell.dataset.odd === '1') {
+    colorLv++;
+    if (colorLv > colorBestLv) {
+      colorBestLv = colorLv;
+      writeSaved('wl_color_best', colorBestLv);
+    }
+    audio.playDetentClick();
+    buildColorRound();
+  } else {
+    cell.style.outline = '2px solid #141414';
+    audio.playKeyThock(false, -140);
+  }
+});
+
+$('#colorRestartBtn').addEventListener('click', () => {
+  colorLv = 1;
+  buildColorRound();
+});
+buildColorRound();
+
+// B2: 瑞士网格 2048（自动存档 + 悔棋一步）
+let state2048 = loadSaved('wl_2048_state', null);
+let prev2048 = null;
+
+function initNew2048() {
+  const board = new Array(16).fill(0);
+  spawnTile(board);
+  spawnTile(board);
+  state2048 = {
+    board,
+    score: 0,
+    best: Math.max(state2048?.best || 0, loadSaved('wl_2048_best', 0)),
+  };
+  prev2048 = null;
+  saveAndRender2048();
+}
+
+function spawnTile(board) {
+  const empties = [];
+  board.forEach((v, i) => { if (v === 0) empties.push(i); });
+  if (!empties.length) return;
+  const pick = empties[Math.floor(Math.random() * empties.length)];
+  board[pick] = Math.random() < 0.9 ? 2 : 4;
+}
+
+function slideLine(line) {
+  const nonZero = line.filter((v) => v !== 0);
+  const out = [];
+  let gained = 0;
+  for (let i = 0; i < nonZero.length; i++) {
+    if (i + 1 < nonZero.length && nonZero[i] === nonZero[i + 1]) {
+      const merged = nonZero[i] * 2;
+      out.push(merged);
+      gained += merged;
+      i++;
+    } else {
+      out.push(nonZero[i]);
+    }
+  }
+  while (out.length < 4) out.push(0);
+  return { out, gained };
+}
+
+function move2048(dir) {
+  if (!state2048) return;
+  const oldBoard = [...state2048.board];
+  const oldScore = state2048.score;
+  const nextBoard = [...oldBoard];
+  let totalGain = 0;
+
+  for (let r = 0; r < 4; r++) {
+    let indices;
+    if (dir === 'left')  indices = [r * 4, r * 4 + 1, r * 4 + 2, r * 4 + 3];
+    if (dir === 'right') indices = [r * 4 + 3, r * 4 + 2, r * 4 + 1, r * 4];
+    if (dir === 'up')    indices = [r, r + 4, r + 8, r + 12];
+    if (dir === 'down')  indices = [r + 12, r + 8, r + 4, r];
+
+    const line = indices.map((idx) => nextBoard[idx]);
+    const { out, gained } = slideLine(line);
+    totalGain += gained;
+    indices.forEach((idx, k) => { nextBoard[idx] = out[k]; });
+  }
+
+  const changed = nextBoard.some((v, i) => v !== oldBoard[i]);
+  if (!changed) return;
+
+  prev2048 = { board: oldBoard, score: oldScore };
+  spawnTile(nextBoard);
+  state2048.board = nextBoard;
+  state2048.score += totalGain;
+  if (state2048.score > state2048.best) {
+    state2048.best = state2048.score;
+    writeSaved('wl_2048_best', state2048.best);
+  }
+  audio.playKeyThock(true, totalGain > 0 ? 90 : 0);
+  saveAndRender2048();
+}
+
+function saveAndRender2048() {
+  writeSaved('wl_2048_state', state2048);
+  $('#score2048').textContent = String(state2048.score);
+  $('#best2048').textContent = String(state2048.best);
+  $('#board2048').innerHTML = state2048.board
+    .map((v) => `<div class="tile-2048"${v ? ` data-v="${v}"` : ''}>${v || ''}</div>`)
+    .join('');
+}
+
+if (!state2048 || !Array.isArray(state2048.board) || state2048.board.length !== 16) {
+  initNew2048();
+} else {
+  saveAndRender2048();
+}
+
+$('#new2048Btn').addEventListener('click', initNew2048);
+$('#undo2048Btn').addEventListener('click', () => {
+  if (!prev2048) { showToast('当前无可悔棋步数'); return; }
+  state2048.board = prev2048.board;
+  state2048.score = prev2048.score;
+  prev2048 = null;
+  saveAndRender2048();
+});
+
+/* ================================================================
+   舱位 C：科研 · HCI · 顶会论文句式灵感闪卡库 (45 张高密度离线卡片)
+   ================================================================ */
+const FLASHCARDS = [
+  // --- HCI 交互与认知法则 (15) ---
+  { cat: 'hci', badge: 'HCI · 交互经典', title: 'Mixed-Initiative Interaction（混合主动权交互）', body: 'Eric Horvitz (CHI 1999) 提出：当智能体对用户意图的置信度处于中间灰区时，不应盲目越权自动执行，而应通过轻量对话或可撤销预览与人类共享控制权——这至今仍是 GUI Agent 与人机协同工具的核心设计准则。', note: 'Horvitz, CHI 1999 · Principles of Mixed-Initiative UIs' },
+  { cat: 'hci', badge: 'HCI · 交互经典', title: 'Calm Technology（平静技术）', body: 'Mark Weiser 提出：最优秀的计算系统应当能够在人类注意力的“中心（Center）”与“边缘（Periphery）”之间平滑退居。它在后台安静运行，只在关键决策点轻柔浮现，而非用弹窗持续劫持注意力。', note: 'Weiser & Brown, 1996 · Designing Calm Technology' },
+  { cat: 'hci', badge: 'HCI · 认知工学', title: 'Doherty Threshold（多尔蒂 400ms 阈值）', body: '当系统响应延迟低于 400ms 时，人机互动可维持在连续心流状态；而当等待跨越数秒至数分钟（如大模型推理）时，界面必须提供明确的“预期锚点”或低负荷缓冲任务，避免工作记忆瓦解。', note: 'Doherty & Thadani, IBM Systems Journal 1982' },
+  { cat: 'hci', badge: 'HCI · 认知框架', title: 'Gulf of Execution & Evaluation（执行与评估鸿沟）', body: 'Don Norman 指出用户在交互中面临两道鸿沟：我该如何把意图转化为系统接受的输入（如 Prompt 难写）？我又该如何看懂并核验系统生成的状态（如 Agent 轨迹难审）？优秀的 AI×HCI 本质都是在架桥填平这两道鸿沟。', note: 'Don Norman · The Design of Everyday Things' },
+  { cat: 'hci', badge: 'HCI · 定量定律', title: 'Fitts’s Law（菲茨定律）', body: '移动到目标所需时间 T = a + b·log₂(1 + D/W)。不仅决定了屏幕边缘和角落拥有“无限宽度”的最高可触达性，在设计智能体确认/中止（Kill-Switch）按钮时也提示高频安全控件必须具备足够投影面积。', note: 'Paul Fitts, 1954 · Motor Control & Target Acquisition' },
+  { cat: 'hci', badge: 'HCI · 决策心理', title: 'Hick–Hyman Law（希克定律与渐进披露）', body: '反应时间随选项熵（log₂(n+1)）对数增长。面对大模型可生成的数十种发散分支，一次性铺开会引发选择瘫痪；采用“渐进式披露（Progressive Disclosure）”先给 3 个正交方向原比堆砌列表更有效。', note: 'Hick 1952 · Progressive Disclosure in AI Canvas' },
+  { cat: 'hci', badge: 'HCI · 记忆心理', title: 'Zeigarnik Effect（蔡格尼克记忆效应）', body: '人类大脑对“尚未完成的任务”具有显著更高的记忆驻留与后台紧迫感。把一句极简的下一步行动写进外部锚点（Externalizing Working Memory），能瞬间释放大脑在等待期间的后台焦虑。', note: 'Bluma Zeigarnik, 1927 · Cognitive Offloading' },
+  { cat: 'hci', badge: 'HCI · 交互范式', title: 'Direct Manipulation vs. Interface Agents', body: 'Shneiderman 与 Pattie Maes 著名的 1997 大辩论：直接操纵给予用户确定性与空间掌控感，而自主智能体擅长委托处理高维繁琐任务。当代最具突破的 AI 系统往往将二者合一（可随时直接拖拽干预的智能体画布）。', note: 'IUI / CHI 1997 Debate · Shneiderman & Maes' },
+  { cat: 'hci', badge: 'HCI · 评测视角', title: 'Automation Bias & Over-Reliance（自动化偏见）', body: '当 AI 输出排版精美、语气笃定时，人类审阅者极易放弃独立核验而直接采信错误结论。引入“认知迫使函数（Cognitive Forcing Functions）”与不确定性可视化是智能体安全与 HCI 交叉的热点议题。', note: 'Buçinca et al., CSCW 2021 · Trust & Reliance' },
+  { cat: 'hci', badge: 'HCI · 体验感知', title: 'Peak–End Rule（峰终定律）', body: '用户对一段人机协作流程的整体评价，几乎完全由过程中的“最高光/最崩溃瞬间（Peak）”与“收尾体验（End）”决定，而非总时长均值。', note: 'Daniel Kahneman · Hedonic Psychology' },
+  { cat: 'hci', badge: 'HCI · 工具理论', title: 'Instrumental Interaction（工具化交互）', body: 'Michel Beaudouin-Lafon 提出将数字工具设计为可跨对象复用的“一等公民工具（Instruments）”，而非锁死在单一文档里的菜单——正如你的单文件 HTML 工具荚理念。', note: 'Beaudouin-Lafon, CHI 2000' },
+  { cat: 'hci', badge: 'HCI · 意义建构', title: 'Sensemaking Loop（信息意义建构双环）', body: 'Pirolli & Card 揭示人类处理复杂文献与情报包含“搜集循环（Foraging）”与“建构图式循环（Sensemaking）”。AI 擅长加速前半程搜集，但后半程的认知图式重组仍需保留给人类的主动空间操作。', note: 'Pirolli & Card, 2005 · Sensemaking Theory' },
+  { cat: 'hci', badge: 'HCI · 纠错设计', title: 'Forgiving UI & Reversible Actions（可逆性原则）', body: '在自主智能体执行文件修改或外部工具调用时，“低成本的一键回滚（Undo / Checkpoint）”往往比“事前弹十次繁琐确认框”更能兼顾安全感与交互流畅度。', note: 'Reversibility in Autonomous Agent Sandboxes' },
+  { cat: 'hci', badge: 'HCI · 空间隐喻', title: 'Spatial Memory in Interfaces（空间位置记忆）', body: '人类海马体对二维空间相对位置的记忆远强于对抽象文本菜单的记忆。固定区域与可视小地图（Minimap）能大幅降低长文档和复杂多智能体状态图的导航负荷。', note: 'Spatial Cognition in Desktop Workspaces' },
+  { cat: 'hci', badge: 'HCI · 创作协同', title: 'Fixation vs. Divergence（设计固着与发散）', body: '过早看 AI 生成的完整成品容易导致人类陷入“设计固着（Design Fixation）”。研究发现先呈现抽象草图或反例提问（Provocations），反而更能激发人类的原创突破。', note: 'Co-Creative AI & Design Fixation Studies' },
+
+  // --- AI / 架构 / 智能体与系统思维模型 (15) ---
+  { cat: 'ai', badge: 'AI · 核心洞见', title: 'The Bitter Lesson（苦涩的教训）', body: 'Rich Sutton (2019)：七十年 AI 史反复证明，能够随算力平滑扩展的通用机制（搜索与学习 / Scaling & Test-Time Compute），终将在长期击败人类精心手工硬编码的领域启发式规则。', note: 'Richard Sutton, 2019 · Scaling & Search' },
+  { cat: 'ai', badge: 'AI · 能力悖论', title: 'Moravec’s Paradox（莫拉维克悖论）', body: '高级抽象逻辑推理（证明定理、下棋、写代码）只需相对较少的计算资源模拟，而三岁孩童习以为常的物理直觉、常识边界与细腻多模态环境感知，却是十亿年进化沉淀的深水区。', note: 'Hans Moravec, 1988 · Embodied & GUI Agents' },
+  { cat: 'ai', badge: 'AI · 评测陷阱', title: 'Goodhart’s Law（古德哈特定律）', body: '“当一项指标变成追逐的目标时，它就不再是一个好指标。”无论刷榜 Benchmark 还是用单一 Reward Model 做强化学习（Reward Hacking），过拟合代理指标都是对齐与评测失真的根源。', note: 'Marilyn Strathern / Charles Goodhart · Alignment' },
+  { cat: 'ai', badge: 'AI · 智能体安全', title: 'Lethal Trifecta of Agent Security（智能体安全致命三角）', body: 'Simon Willison 总结的间接提示注入高危组合：① 接触私有敏感数据 + ② 暴露于不可信外部输入（网页/邮件） + ③ 具备对外通信或执行副作用的工具权限。三者同时满足时极易发生数据外泄，必须从架构级做权限解耦。', note: 'Agent Security & Indirect Prompt Injection' },
+  { cat: 'ai', badge: 'AI · 记忆架构', title: 'Complementary Learning Systems（互补学习系统理论）', body: '生物大脑由“海马体（快速记录单次情景记忆 Episodic）”与“新皮层（缓慢整合结构化参数知识 Semantic）”协同工作——正直接启发新一代智能体将键值外存记忆与轻量持续微调/睡眠巩固相结合。', note: 'McClelland et al., 1995 · Agent Memory Inspiration' },
+  { cat: 'ai', badge: 'AI · 注意力架构', title: 'Softmax Bottleneck & Attention Sink', body: '自注意力归一化强制所有权重之和为 1，导致模型在无实质关注目标时将冗余注意力倾倒在句首 Token（Attention Sink）。理解这一几何性质催生了流式长上下文窗口与门控稀疏注意力的新设计。', note: 'Xiao et al. · Long-Context Architecture' },
+  { cat: 'ai', badge: 'AI · 系统演化', title: 'Gall’s Law（盖尔系统演化定律）', body: '“任何一个运转良好的复杂系统，无一例外都是从一个运转良好的简单系统演化而来的。从零直接设计的庞大复杂系统几乎注定崩溃。”做多智能体架构亦然：先跑通极简闭环，再按瓶颈增殖模块。', note: 'John Gall, 1975 · Systemantics' },
+  { cat: 'ai', badge: 'AI · 推理扩展', title: 'System 1 vs. System 2 Test-Time Scaling', body: '预训练赋予大模型直觉式的快思考（分布内模式补全），而推理期计算（树搜索、自我批判验证、强化学习思维链）本质是在潜空间或符号空间用额外算力换取分布外组合泛化。', note: 'Kahneman Dual-Process & Test-Time Compute' },
+  { cat: 'ai', badge: 'AI · 泛化理论', title: 'Grokking（顿悟现象与表征相变）', body: '神经网络在训练集早已 100% 过拟合之后继续训练数万步，测试集准确率会突然从随机猜测跃迁至完美泛化——揭示了权重衰减正在缓慢将“死记硬背查找表”压缩重组为低秩几何电路。', note: 'Power et al., 2022 · Mechanistic Interpretability' },
+  { cat: 'ai', badge: 'AI · 博弈悖论', title: 'Braess’s Paradox（布雷斯悖论）', body: '在交通网或多智能体路由网络中，盲目增加一条看似捷径的新连接通道，有时反而会导致所有智能体陷入纳什均衡拥堵，使全局吞吐效率下降。更多通信链路不等于更高多智能体协作质量。', note: 'Dietrich Braess, 1968 · Multi-Agent Routing' },
+  { cat: 'ai', badge: 'AI · 上下文工程', title: 'Lost in the Middle（长上下文中段坍缩）', body: '即使模型支持百万级上下文窗口，信息检索召回率仍常呈 U 型曲线（首尾敏锐、中段钝化）。精炼的状态摘要压缩（State Compaction）与结构化检索往往优于粗暴堆满全部历史日志。', note: 'Liu et al., TACL · Context Engineering' },
+  { cat: 'ai', badge: 'AI · 沙盒原理', title: 'Principle of Least Privilege（最小权限与能力令牌）', body: '与其寄希望于大模型在概率层面“百分之百不被越狱”，不如在系统层用确定性的微内核沙盒与单次作用域令牌（Capability-based Security）约束工具边界——把概率风险关进确定性笼子里。', note: 'Deterministic Systems Security for Agents' },
+  { cat: 'ai', badge: 'AI · 信息论直觉', title: 'Compression Is Prediction（压缩即预测）', body: '根据算术编码与香农信息论，一个能对下一个符号赋予更准概率分布的模型，天然对应更短的平均编码长度（交叉熵损失即压缩率）。理解世界规律的本质就是寻找数据的最短程序描述（柯尔莫哥洛夫复杂度）。', note: 'Shannon & Solomonoff Induction' },
+  { cat: 'ai', badge: 'AI · 组织映射', title: 'Conway’s Law（康威定律在多智能体中的映射）', body: '在多智能体系统里，你划分的子智能体角色拓扑与消息传递协议边界，会直接决定并限制它们最终产出的代码架构或研究方案形态。', note: 'Melvin Conway, 1967 · Agent Topology' },
+  { cat: 'ai', badge: 'AI · 稀疏激活', title: 'Conditional Computation（条件计算与 MoE 权衡）', body: '混合专家模型（MoE）解耦了“总参数容量（知识存储）”与“单 Token 激活 FLOPs（推理延迟）”，其核心架构挑战始终在于无辅助损失负载均衡与跨节点 All-to-All 通信带宽瓶颈。', note: 'Sparse Mixture-of-Experts Architecture' },
+
+  // --- 顶会论文高阶英文句式 Nature / CHI / NeurIPS (15) ---
+  { cat: 'paper', badge: '论文句式 · 切入痛点', title: '“While prior approaches excel at X, they implicitly assume Y—an assumption that breaks down when…”', body: '【用法】Introduction 黄金转折句：先优雅肯定前人工作在 X 场景的贡献，随即精准刺破其背后隐藏的前提假设 Y 在真实复杂场景下不成立，自然引出你的核心问题。', note: '点此或点右上角「复制当前卡片」可直接粘入 LaTeX' },
+  { cat: 'paper', badge: '论文句式 · 核心洞见', title: '“Our key insight is to reformulate X not as a static Y problem, but as an interactive Z process.”', body: '【用法】最受 CHI / UIST / NeurIPS 审稿人青睐的“问题重定义（Problem Reformulation）”句式：凸显你的工作不是简单调参刷分，而是升维重构了问题范式。', note: 'Framing Conceptual Novelty' },
+  { cat: 'paper', badge: '论文句式 · 架构解耦', title: '“By decoupling [representation/memory] from [execution/policy], our architecture achieves X without sacrificing Y.”', body: '【用法】描述系统或模型架构设计精髓：强调通过解耦两个原本纠缠的模块，打破了传统权衡（Trade-off），兼顾了两方面指标。', note: 'Architectural Trade-off Resolution' },
+  { cat: 'paper', badge: '论文句式 · 实验归因', title: '“Crucially, the performance gain stems primarily from X rather than mere parameter scaling, as evidenced by our ablation in Table 2.”', body: '【用法】回应审稿人最常质疑的“涨点到底是不是因为模型更大/算力更多”：用消融实验强有力地锁定因果归因。', note: 'Ablation & Causal Attribution' },
+  { cat: 'paper', badge: '论文句式 · 反直觉发现', title: '“Counterintuitively, we observe that increasing X beyond a critical threshold degrades Y due to…”', body: '【用法】展示有深度的实验现象分析（Analysis Section）：指出非单调变化或反直觉临界点并给出机理解释，瞬间拉开与普通实验报告的差距。', note: 'Reporting Non-trivial Empirical Findings' },
+  { cat: 'paper', badge: '论文句式 · HCI 设计启示', title: '“These findings suggest a broader design implication: effective human–agent interfaces should prioritize X over full automation.”', body: '【用法】CHI / CSCW Discussion 章节升华设计启示（Design Implications）：从具体实验结果提炼出可迁移到整类人机协同系统的通用设计原则。', note: 'CHI / UIST Discussion Synthesis' },
+  { cat: 'paper', badge: '论文句式 · 得体局限性', title: '“One limitation of our current formulation lies in X, opening a promising avenue for integrating Y in future work.”', body: '【用法】坦诚且不伤大雅地交代 Limitations：准确划定方法适用边界，同时把局限自然转化为极具吸引力的后续研究方向。', note: 'Principled Limitations Section' },
+  { cat: 'paper', badge: '论文句式 · 摘要收尾', title: '“Extensive evaluations across N benchmarks and a user study (N = 24) demonstrate that [System] reduces X by 38% while preserving Y.”', body: '【用法】Abstract 压轴定量收尾句：算法基准测试 + 真人用户实验双管齐下（AI × HCI 交叉顶会王牌论证结构）。', note: 'Abstract Quantitative Closing' },
+  { cat: 'paper', badge: '论文句式 · 安全边界', title: '“Even under adaptive white-box adversarial perturbations, [Method] bounds worst-case violation rates below X%.”', body: '【用法】智能体安全与鲁棒性论文：强调在知晓防御机制的自适应白盒攻击（Adaptive Attacks）下依然保持可证明或经验上界。', note: 'Security & Robustness Evaluation' },
+  { cat: 'paper', badge: '论文句式 · 方法过渡', title: '“To bridge this gap, we introduce [Name], a lightweight mechanism that seamlessly integrates into existing X pipelines.”', body: '【用法】从痛点丝滑过渡到方法命名，并强调即插即用（Plug-and-play）的低侵入性与通用价值。', note: 'Introducing the Proposed Method' },
+  { cat: 'paper', badge: '论文句式 · 定性观察', title: '“Qualitative inspection of interaction trajectories reveals three recurring failure modes in baseline agents: (i)…, (ii)…, and (iii)…”', body: '【用法】将定性案例分析（Case Study / Error Analysis）结构化为清晰的分类学（Taxonomy），极具学术说服力。', note: 'Structured Error Taxonomy' },
+  { cat: 'paper', badge: '论文句式 · 效率优势', title: '“Notably, [Method] matches the accuracy of full-context baselines at a fraction (18%) of the memory footprint and latency.”', body: '【用法】突出架构或记忆压缩机制的帕累托前沿（Pareto-optimal）效率优势。', note: 'Efficiency & Pareto Frontier' },
+  { cat: 'paper', badge: '论文句式 · 相关工作对比', title: '“Orthogonal to weight-level compression techniques, our approach operates at the interaction protocol layer, making the two complementary.”', body: '【用法】Related Work 高情商定位法：不贬低邻近方向，而是指出“正交且互补（Orthogonal and complementary）”，避免撞车审稿人后院。', note: 'Positioning Against Related Work' },
+  { cat: 'paper', badge: '论文句式 · Nature 导语风', title: '“Understanding how autonomous agents maintain coherent long-horizon memory remains a central challenge in artificial intelligence.”', body: '【用法】Nature / Science 风格宏大而克制的开篇第一句：零行话直指学科核心科学问题。', note: 'Nature / Science Opening Sentence' },
+  { cat: 'paper', badge: '论文句式 · 图表导读', title: '“As illustrated in Fig. 1, the workflow unfolds across three tightly coupled stages: perception, episodic consolidation, and mixed-initiative verification.”', body: '【用法】引导读者阅读架构总览图（Teaser / Overview Figure），用三个平行名词短语建立全文心智地图。', note: 'Guiding the Architecture Figure' },
+];
+
+let deckFilter = 'all';
+let currentCardObj = FLASHCARDS[0];
+
+function getFilteredDeck() {
+  return deckFilter === 'all' ? FLASHCARDS : FLASHCARDS.filter((c) => c.cat === deckFilter);
+}
+
+function drawNextCard() {
+  const pool = getFilteredDeck();
+  if (!pool.length) return;
+  let next = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && next === currentCardObj) {
+    next = pool[(pool.indexOf(next) + 1) % pool.length];
+  }
+  currentCardObj = next;
+
+  const cardEl = $('#flashcardEl');
+  cardEl.classList.add('flip-anim');
+  setTimeout(() => cardEl.classList.remove('flip-anim'), 140);
+  audio.playDetentClick();
+
+  const badgeEl = $('#fcCatBadge');
+  badgeEl.className = `fc-cat ${next.cat}`;
+  badgeEl.textContent = next.badge;
+
+  const idxInPool = pool.indexOf(next) + 1;
+  $('#fcIndexLabel').textContent = `CARD ${String(idxInPool).padStart(2, '0')} / ${String(pool.length).padStart(2, '0')}`;
+
+  const titleEl = $('#fcTitle');
+  titleEl.className = next.cat === 'paper' ? 'fc-title en-phrase' : 'fc-title';
+  titleEl.textContent = next.title;
+
+  $('#fcBody').textContent = next.body;
+  $('#fcNote').textContent = next.note;
+}
+
+$('#deckCatSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-dcat]');
+  if (!btn) return;
+  deckFilter = btn.dataset.dcat;
+  document.querySelectorAll('#deckCatSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  drawNextCard();
+});
+
+$('#flashcardEl').addEventListener('click', drawNextCard);
+$('#nextCardBtn').addEventListener('click', drawNextCard);
+$('#copyCardBtn').addEventListener('click', async () => {
+  const txt = currentCardObj.cat === 'paper'
+    ? currentCardObj.title.replace(/^[“"]|[”"]$/g, '')
+    : `${currentCardObj.title}\n${currentCardObj.body}`;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('已复制到剪贴板');
+  } catch (_) {}
+});
+drawNextCard();
+
+/* ================================================================
+   舱位 D：20秒护眼微律动（伯努利 ∞ 双纽线眼球追踪 + 4-4-4 呼吸环）
+   ================================================================ */
+const eCanvas = $('#eyeCanvas');
+const eCtx = eCanvas.getContext('2d');
+let eW = 0, eH = 0;
+let eyeFast = false;
+
+function resizeEyeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  eW = eCanvas.clientWidth;
+  eH = eCanvas.clientHeight;
+  if (eW === 0 || eH === 0) return;
+  eCanvas.width = Math.round(eW * dpr);
+  eCanvas.height = Math.round(eH * dpr);
+  eCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+$('#eyeSpeedBtn').addEventListener('click', () => {
+  eyeFast = !eyeFast;
+  $('#eyeSpeedBtn').textContent = eyeFast ? '速度：轻快' : '速度：舒缓';
+});
+
+function drawEyeReset(nowMs) {
+  if (windowActive && activeCabin === 'eye' && eW > 0) {
+    eCtx.clearRect(0, 0, eW, eH);
+    const cx = eW * 0.5;
+    const cy = eH * 0.52;
+    const scaleA = Math.min(eW * 0.34, eH * 0.38, 250);
+
+    // 1. 4-4-4 等长呼吸节拍圆环（12 秒一周期）
+    const cycleSec = (nowMs / 1000) % 12;
+    let breathRatio = 0;
+    let cue = '';
+    if (cycleSec < 4) {
+      breathRatio = cycleSec / 4;
+      cue = `鼻吸气 ${Math.ceil(4 - cycleSec)}s · 缓慢充盈`;
+    } else if (cycleSec < 8) {
+      breathRatio = 1;
+      cue = `轻屏息 ${Math.ceil(8 - cycleSec)}s · 放松双肩与眉心`;
+    } else {
+      breathRatio = 1 - (cycleSec - 8) / 4;
+      cue = `慢呼气 ${Math.ceil(12 - cycleSec)}s · 释放眼周紧绷`;
+    }
+    $('#breathCueText').textContent = cue;
+
+    const ringR = 54 + breathRatio * 48;
+    eCtx.beginPath();
+    eCtx.arc(cx, cy, ringR, 0, Math.PI * 2);
+    eCtx.strokeStyle = 'rgba(130, 214, 172, 0.16)';
+    eCtx.lineWidth = 2;
+    eCtx.stroke();
+
+    // 2. 绘制 ∞ 伯努利双纽线柔光轨道
+    eCtx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const th = (i / 140) * Math.PI * 2;
+      const denom = 1 + Math.sin(th) * Math.sin(th);
+      const px = cx + (scaleA * Math.cos(th)) / denom;
+      const py = cy + (scaleA * Math.sin(th) * Math.cos(th)) / denom;
+      if (i === 0) eCtx.moveTo(px, py);
+      else eCtx.lineTo(px, py);
+    }
+    eCtx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    eCtx.lineWidth = 1.6;
+    eCtx.stroke();
+
+    // 3. 运动护眼暖绿柔光点
+    const t = nowMs * (eyeFast ? 0.00145 : 0.00088);
+    const den = 1 + Math.sin(t) * Math.sin(t);
+    const ox = cx + (scaleA * Math.cos(t)) / den;
+    const oy = cy + (scaleA * Math.sin(t) * Math.cos(t)) / den;
+
+    const halo = eCtx.createRadialGradient(ox, oy, 1, ox, oy, 34);
+    halo.addColorStop(0, 'rgba(162, 245, 202, 0.85)');
+    halo.addColorStop(0.35, 'rgba(110, 212, 162, 0.25)');
+    halo.addColorStop(1, 'rgba(110, 212, 162, 0)');
+    eCtx.fillStyle = halo;
+    eCtx.beginPath();
+    eCtx.arc(ox, oy, 34, 0, Math.PI * 2);
+    eCtx.fill();
+
+    eCtx.fillStyle = '#eafff3';
+    eCtx.beginPath();
+    eCtx.arc(ox, oy, 6.8, 0, Math.PI * 2);
+    eCtx.fill();
+  }
+  requestAnimationFrame(drawEyeReset);
+}
+requestAnimationFrame(drawEyeReset);
+
+/* ================================================================
+   舱位 E：舒尔特方格 (Schulte Matrix + 按规格独立持久化个人成绩档案)
+   ================================================================ */
+const SCHULTE_STORE_KEY = 'wl_schulte_records_v1';
+let schulteRecordsBySize = loadSaved(SCHULTE_STORE_KEY, { '3': [], '4': [], '5': [], '6': [] });
+if (!schulteRecordsBySize || typeof schulteRecordsBySize !== 'object') {
+  schulteRecordsBySize = { '3': [], '4': [], '5': [], '6': [] };
+}
+
+const schulteState = {
+  size: 5,
+  dimClicked: false, // false: 标准净视不消隐; true: 已点变淡标记
+  numbers: [],
+  nextTarget: 1,
+  phase: 'ready', // 'ready' | 'running' | 'done'
+  startPerfMs: 0,
+  elapsedMs: 0,
+  mistakes: 0,
+  rafId: null,
+  clearConfirmArmed: false,
+};
+
+function schulteShuffle(n) {
+  const arr = Array.from({ length: n * n }, (_, i) => i + 1);
+  const buf = new Uint32Array(1);
+  for (let i = arr.length - 1; i > 0; i--) {
+    window.crypto.getRandomValues(buf);
+    const j = buf[0] % (i + 1);
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+function evaluateSchulteRank(size, bestSec) {
+  if (!Number.isFinite(bestSec)) return '待首局定级';
+  // 以 5x5 国际标准为基准按格数平方缩放参考线
+  const scale = (size * size) / 25;
+  const norm = bestSec / scale;
+  if (norm < 12.0) return '★ 大师级视野';
+  if (norm < 16.5) return '极佳专注度';
+  if (norm < 23.0) return '优良稳定';
+  return '稳步进阶中';
+}
+
+function resetSchulteBoard() {
+  if (schulteState.rafId) {
+    cancelAnimationFrame(schulteState.rafId);
+    schulteState.rafId = null;
+  }
+  const sz = schulteState.size;
+  schulteState.numbers = schulteShuffle(sz);
+  schulteState.nextTarget = 1;
+  schulteState.phase = 'ready';
+  schulteState.elapsedMs = 0;
+  schulteState.mistakes = 0;
+
+  $('#schulteNextNum').textContent = '1';
+  $('#schulteTimerText').textContent = '00.00s';
+  $('#schulteMistakes').textContent = '0';
+  $('#schulteFootHint').innerHTML = `点击数字 <strong>1</strong> 自动开表计时 · 视线注视中心，用余光扫视全盘`;
+
+  const gridEl = $('#schulteGrid');
+  gridEl.dataset.size = String(sz);
+  gridEl.style.gridTemplateColumns = `repeat(${sz}, 1fr)`;
+  gridEl.style.gridTemplateRows = `repeat(${sz}, 1fr)`;
+  gridEl.innerHTML = schulteState.numbers
+    .map((num) => `<div class="schulte-cell" data-num="${num}">${num}</div>`)
+    .join('');
+
+  renderSchulteLedger();
+}
+
+function tickSchulteClock() {
+  if (schulteState.phase !== 'running') return;
+  schulteState.elapsedMs = performance.now() - schulteState.startPerfMs;
+  $('#schulteTimerText').textContent = `${(schulteState.elapsedMs / 1000).toFixed(2)}s`;
+  schulteState.rafId = requestAnimationFrame(tickSchulteClock);
+}
+
+function recordSchulteFinish(durationMs) {
+  const key = String(schulteState.size);
+  if (!Array.isArray(schulteRecordsBySize[key])) {
+    schulteRecordsBySize[key] = [];
+  }
+  const list = schulteRecordsBySize[key];
+  const sec = Number((durationMs / 1000).toFixed(2));
+  const prevBest = list.length ? Math.min(...list.map((r) => r.sec)) : Infinity;
+  const isNewPb = sec < prevBest;
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  list.unshift({
+    sec,
+    mistakes: schulteState.mistakes,
+    mode: schulteState.dimClicked ? '标记' : '净视',
+    at: stamp,
+  });
+  if (list.length > 60) list.pop();
+  writeSaved(SCHULTE_STORE_KEY, schulteRecordsBySize);
+
+  renderSchulteLedger();
+
+  if (isNewPb) {
+    audio.playGentleChime();
+    $('#schulteFootHint').innerHTML = `<strong style="color:var(--braun-orange)">🏆 刷新 ${schulteState.size}×${schulteState.size} 个人最佳纪录：${sec.toFixed(2)}s！</strong> 按 R 或点击上方重新洗牌再战`;
+    showToast(`🏆 新纪录！${schulteState.size}×${schulteState.size} 用时 ${sec.toFixed(2)}s`);
+  } else {
+    audio.playGentleChime();
+    $('#schulteFootHint').innerHTML = `✓ 完成本局：<strong>${sec.toFixed(2)}s</strong>（距最佳纪录差 ${(sec - prevBest).toFixed(2)}s）· 按 R 再来一局`;
+  }
+}
+
+function renderSchulteLedger() {
+  const sz = schulteState.size;
+  const key = String(sz);
+  const list = Array.isArray(schulteRecordsBySize[key]) ? schulteRecordsBySize[key] : [];
+
+  $('#ledgerSizeTitle').textContent = `${sz}×${sz} 个人成绩档案`;
+  $('#kpiRuns').textContent = String(list.length);
+
+  if (list.length === 0) {
+    $('#kpiPb').textContent = '--';
+    $('#kpiAo5').textContent = '--';
+    $('#kpiMean').textContent = '--';
+    $('#schulteRankTag').textContent = '待首局定级';
+    $('#schulteTrendBars').innerHTML = `<span style="font-size:11px;color:var(--muted)">完成第一局后自动绘制趋势图</span>`;
+    $('#schulteRecList').innerHTML = `<div style="padding:18px 4px;font-size:11.5px;color:var(--muted);text-align:center">暂无 ${sz}×${sz} 历史成绩，点按左侧数字 1 开始第一局！</div>`;
+    return;
+  }
+
+  const secs = list.map((r) => r.sec);
+  const pb = Math.min(...secs);
+  const mean = secs.reduce((a, b) => a + b, 0) / secs.length;
+  const recent5 = secs.slice(0, 5);
+  const ao5 = recent5.reduce((a, b) => a + b, 0) / recent5.length;
+
+  $('#kpiPb').textContent = `${pb.toFixed(2)}s`;
+  $('#kpiAo5').textContent = list.length >= 2 ? `${ao5.toFixed(2)}s` : `${secs[0].toFixed(2)}s`;
+  $('#kpiMean').textContent = `${mean.toFixed(2)}s`;
+  $('#schulteRankTag').textContent = evaluateSchulteRank(sz, pb);
+
+  // 近 12 局柱状趋势（从旧到新排列）
+  const last12 = list.slice(0, 12).reverse();
+  const maxS = Math.max(...last12.map((r) => r.sec), pb + 0.5);
+  const minS = Math.max(0, pb * 0.75);
+  $('#schulteTrendBars').innerHTML = last12
+    .map((r) => {
+      const ratio = (r.sec - minS) / Math.max(0.2, maxS - minS);
+      const hPct = Math.round(22 + Math.min(1, Math.max(0, ratio)) * 78);
+      const pbCls = r.sec === pb ? ' is-pb' : '';
+      return `<div class="t-bar${pbCls}" style="height:${hPct}%" title="${r.at} · ${r.sec.toFixed(2)}s (${r.mode})"></div>`;
+    })
+    .join('');
+
+  // 历史记录明细列表
+  $('#schulteRecList').innerHTML = list
+    .map((r, idx) => {
+      const isPb = r.sec === pb;
+      const errTxt = r.mistakes === 0 ? '零失误' : `失误${r.mistakes}`;
+      return `
+        <div class="rec-row">
+          <span>
+            <span style="color:var(--muted)">#${list.length - idx}</span>
+            <span class="rec-time-val">${r.sec.toFixed(2)}s</span>
+            ${isPb ? `<span class="rec-pb-badge">PB</span>` : ''}
+          </span>
+          <span style="color:var(--muted);font-size:10px">${r.mode} · ${errTxt} · ${r.at}</span>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+$('#schulteGrid').addEventListener('pointerdown', (e) => {
+  const cell = e.target.closest('.schulte-cell');
+  if (!cell || schulteState.phase === 'done') return;
+  e.preventDefault();
+
+  const num = Number(cell.dataset.num);
+  const maxNum = schulteState.size * schulteState.size;
+
+  if (num === schulteState.nextTarget) {
+    if (num === 1 && schulteState.phase === 'ready') {
+      schulteState.phase = 'running';
+      schulteState.startPerfMs = performance.now();
+      schulteState.rafId = requestAnimationFrame(tickSchulteClock);
+    }
+
+    audio.playDetentClick();
+    cell.classList.add('hit-flash');
+    setTimeout(() => cell.classList.remove('hit-flash'), 110);
+    if (schulteState.dimClicked) {
+      cell.classList.add('dimmed');
+    }
+
+    if (num >= maxNum) {
+      const finalMs = performance.now() - schulteState.startPerfMs;
+      schulteState.phase = 'done';
+      if (schulteState.rafId) cancelAnimationFrame(schulteState.rafId);
+      $('#schulteTimerText').textContent = `${(finalMs / 1000).toFixed(2)}s`;
+      $('#schulteNextNum').textContent = '✓';
+      recordSchulteFinish(finalMs);
+    } else {
+      schulteState.nextTarget = num + 1;
+      $('#schulteNextNum').textContent = String(schulteState.nextTarget);
+    }
+  } else if (schulteState.phase === 'running') {
+    schulteState.mistakes += 1;
+    $('#schulteMistakes').textContent = String(schulteState.mistakes);
+    cell.classList.remove('wrong-shake');
+    void cell.offsetWidth;
+    cell.classList.add('wrong-shake');
+    audio.playKeyThock(false, -160);
+  }
+});
+
+$('#schulteSizeSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-ssize]');
+  if (!btn) return;
+  schulteState.size = Number(btn.dataset.ssize);
+  document.querySelectorAll('#schulteSizeSeg .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  resetSchulteBoard();
+});
+
+$('#schulteTraceBtn').addEventListener('click', () => {
+  schulteState.dimClicked = !schulteState.dimClicked;
+  $('#schulteTraceBtn').textContent = schulteState.dimClicked
+    ? '模式：轨迹标记（已点变淡）'
+    : '模式：标准净视（不消隐）';
+  resetSchulteBoard();
+});
+
+$('#schulteNewBtn').addEventListener('click', resetSchulteBoard);
+
+$('#exportSchulteBtn').addEventListener('click', async () => {
+  const sz = schulteState.size;
+  const list = schulteRecordsBySize[String(sz)] || [];
+  if (!list.length) { showToast('当前规格暂无记录可复制'); return; }
+  const pb = Math.min(...list.map((r) => r.sec));
+  const lines = [
+    `【舒尔特方格 ${sz}×${sz} 成绩单】最佳 PB: ${pb.toFixed(2)}s（共 ${list.length} 局）`,
+    ...list.slice(0, 15).map((r, i) => `${i + 1}. ${r.sec.toFixed(2)}s (${r.mode}, 失误${r.mistakes}) - ${r.at}`),
+  ];
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'));
+    showToast('已复制成绩单到剪贴板');
+  } catch (_) {}
+});
+
+$('#clearSchulteBtn').addEventListener('click', () => {
+  const sz = schulteState.size;
+  if (!schulteState.clearConfirmArmed) {
+    schulteState.clearConfirmArmed = true;
+    $('#clearSchulteBtn').textContent = '再点确认清空';
+    setTimeout(() => {
+      schulteState.clearConfirmArmed = false;
+      $('#clearSchulteBtn').textContent = '清空本组';
+    }, 2500);
+    return;
+  }
+  schulteState.clearConfirmArmed = false;
+  $('#clearSchulteBtn').textContent = '清空本组';
+  schulteRecordsBySize[String(sz)] = [];
+  writeSaved(SCHULTE_STORE_KEY, schulteRecordsBySize);
+  renderSchulteLedger();
+  showToast(`已清空 ${sz}×${sz} 历史成绩`);
+});
+
+resetSchulteBoard();
+
+/* ================================================================
+   全局键盘控制（2048 方向键 / 闪卡空格 / 舒尔特 R 洗牌 / 静音 M）
+   ================================================================ */
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    $('#muteBtn').click();
+    return;
+  }
+
+  if (activeCabin === 'puzzle' && activePuzzle === 'g2048') {
+    const map = {
+      ArrowLeft: 'left', a: 'left', A: 'left',
+      ArrowRight: 'right', d: 'right', D: 'right',
+      ArrowUp: 'up', w: 'up', W: 'up',
+      ArrowDown: 'down', s: 'down', S: 'down',
+    };
+    if (map[e.key]) {
+      e.preventDefault();
+      move2048(map[e.key]);
+    }
+  } else if (activeCabin === 'deck' && e.code === 'Space') {
+    e.preventDefault();
+    drawNextCard();
+  } else if (activeCabin === 'schulte' && (e.key === 'r' || e.key === 'R' || e.code === 'Space')) {
+    e.preventDefault();
+    resetSchulteBoard();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wallet</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- ==================== 左侧瑞士网格索引栏 ==================== -->
+    <aside id="sidebar" class="sidebar">
+      <!-- 顶部系统控制行（预留 macOS 交通灯按钮 + 瑞士网格编号） -->
+      <div class="sb-windowbar" data-tauri-drag-region="deep">
+        <span class="sys-code">SYS / CH—01</span>
+        <button id="collapseBtn" class="grid-icon-btn" title="收起索引栏 (⌘B)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1.5" y="2" width="13" height="12" />
+            <line x1="6" y1="2" x2="6" y2="14" />
+            <polyline points="10.8 6 8.8 8 10.8 10" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 瑞士国际主义报头（Masthead + 几何构造 Logo） -->
+      <div class="sb-masthead" data-tauri-drag-region="deep">
+        <div class="mast-top">
+          <div class="swiss-logo" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" fill="#111111" />
+              <!-- 几何构造主义 W -->
+              <rect x="5" y="6" width="4.5" height="20" fill="#F6F5F0" />
+              <rect x="13.75" y="13" width="4.5" height="13" fill="#F6F5F0" />
+              <rect x="22.5" y="16" width="4.5" height="10" fill="#F6F5F0" />
+              <rect x="5" y="21.5" width="22" height="4.5" fill="#F6F5F0" />
+              <!-- 右上角瑞士朱红十字模块 (+) -->
+              <rect x="23.6" y="6" width="2.3" height="7.2" fill="#E52817" />
+              <rect x="21.15" y="8.45" width="7.2" height="2.3" fill="#E52817" />
+            </svg>
+          </div>
+          <div class="mast-count-box">
+            <span class="mast-count-label">NO.</span>
+            <span id="toolCount" class="mast-count-num">00</span>
+          </div>
+        </div>
+        <div class="mast-title-row">
+          <h1 class="brand-wordmark">Wallet<span class="red-dot">.</span></h1>
+        </div>
+        <div class="mast-caption">
+          <span>HTML UTILITY INDEX</span>
+          <span>单文件工具集</span>
+        </div>
+      </div>
+
+      <!-- 操作与检索区 -->
+      <div class="sb-controls">
+        <button id="importBtn" class="swiss-cta" title="导入单文件 HTML 小工具 (⌘O)">
+          <span class="cta-text">导入 HTML 工具</span>
+          <span class="cta-plus">+</span>
+        </button>
+
+        <div class="search-row">
+          <span class="search-prefix">/</span>
+          <input id="searchInput" type="text" class="search-input" placeholder="检索名称或文件名…" spellcheck="false" />
+          <kbd id="searchKbd" class="search-kbd">⌘K</kbd>
+          <button id="searchClearBtn" class="search-clear" title="清空检索" hidden>×</button>
+        </div>
+      </div>
+
+      <!-- 列表表头 -->
+      <div class="index-header">
+        <span class="col-no">IDX</span>
+        <span class="col-name">MODULE / 工具</span>
+        <span class="col-tag">HTML</span>
+      </div>
+
+      <!-- 编号工具索引列表 -->
+      <nav id="toolList" class="tool-list" aria-label="工具索引"></nav>
+
+      <!-- 底部双栏分割坞 -->
+      <div class="sb-colophon">
+        <button id="openDirBtn" class="colophon-btn" title="在 Finder 中打开 HTML 存放目录">
+          <span class="c-code">DIR</span>
+          <span class="c-label">工具目录 ↗</span>
+        </button>
+        <button id="refreshBtn" class="colophon-btn" title="重新扫描目录并刷新当前工具">
+          <span class="c-code">SYNC</span>
+          <span class="c-label">刷新索引 ↻</span>
+        </button>
+      </div>
+
+      <!-- 瑞士海报风拖拽导入蒙层 -->
+      <div id="dropOverlay" class="drop-overlay" hidden>
+        <div class="drop-poster">
+          <div class="drop-cross">+</div>
+          <div class="drop-headline">IMPORT<br/>HTML</div>
+          <div class="drop-rule"></div>
+          <div class="drop-note">松开即可写入本地工具索引<br/>无需重新生成 DMG</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== 右侧工作区画布 ==================== -->
+    <main class="stage">
+      <!-- 侧边栏展开时的顶部极窄窗口拖拽边 -->
+      <div id="stageDragStrip" class="stage-drag-strip" data-tauri-drag-region="deep"></div>
+
+      <!-- 专注模式（侧边栏收起时）瑞士网格顶栏 -->
+      <header id="focusTopbar" class="focus-topbar" data-tauri-drag-region="deep" hidden>
+        <button id="expandBtn" class="grid-icon-btn" title="展开索引栏 (⌘B)">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="1.5" y="2" width="13" height="12" />
+            <line x1="6" y1="2" x2="6" y2="14" />
+            <polyline points="8.8 6 10.8 8 8.8 10" />
+          </svg>
+        </button>
+
+        <span class="focus-brand">Wallet<span class="red-dot">.</span></span>
+        <span class="focus-sep">/</span>
+
+        <button id="focusToolPill" class="focus-tool-chip" title="点击展开工具索引">
+          <span id="focusToolIdx" class="focus-idx">01</span>
+          <span id="focusToolName" class="focus-name">未选择</span>
+        </button>
+
+        <div class="focus-spacer"></div>
+
+        <div class="focus-actions">
+          <button id="focusReloadBtn" class="focus-btn" title="重新加载当前工具">↻ 刷新</button>
+          <button id="focusImportBtn" class="focus-btn primary" title="导入 HTML 工具 (⌘O)">+ 导入</button>
+        </div>
+      </header>
+
+      <!-- 主内容区 -->
+      <div class="stage-viewport">
+        <!-- 瑞士展览海报风空白状态 -->
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="poster-sheet" id="emptyDropCard">
+            <div class="poster-grid-top">
+              <span class="p-meta">WALLET — SYSTEM 01</span>
+              <span class="p-meta">MACOS DESKTOP ARCHIVE</span>
+            </div>
+
+            <div class="poster-hero">
+              <div class="poster-big-cross">+</div>
+              <div class="poster-copy">
+                <h2>单文件 HTML<br/>模块化桌面工具箱</h2>
+                <p>将任意独立 <code>.html</code> 文件拖入此区域，或点击下方按钮载入。系统自动解析文档标题与图标，即刻归档运行，无需重复编译打包 DMG。</p>
+              </div>
+            </div>
+
+            <div class="poster-specs">
+              <div class="spec-cell">
+                <span class="spec-k">01 / FORMAT</span>
+                <span class="spec-v">Single-file .HTML</span>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">02 / METADATA</span>
+                <span class="spec-v">Auto &lt;title&gt; &amp; Icon</span>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">03 / DEPLOYMENT</span>
+                <span class="spec-v">Zero DMG Rebuild</span>
+              </div>
+            </div>
+
+            <div class="poster-actions">
+              <button id="emptyImportBtn" class="swiss-btn-primary">
+                <span>选择 HTML 文件导入</span>
+                <span>+</span>
+              </button>
+              <button id="emptyOpenDirBtn" class="swiss-btn-outline">打开本地工具目录 ↗</button>
+            </div>
+          </div>
+        </div>
+
+        <iframe
+          id="toolFrame"
+          class="tool-frame"
+          allow="clipboard-read; clipboard-write"
+          title="HTML Tool View"
+        ></iframe>
+      </div>
+
+      <!-- 瑞士几何通知条 -->
+      <div id="toast" class="toast" hidden>
+        <span class="toast-sq"></span>
+        <span id="toastText"></span>
+      </div>
+    </main>
+
+    <!-- ==================== 瑞士风格确认对话框 ==================== -->
+    <div id="confirmModal" class="modal-backdrop" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-top-bar">
+          <span>CONFIRMATION / 确认操作</span>
+          <span>!</span>
+        </div>
+        <div class="modal-body">
+          <h3 id="modalTitle" class="modal-title">移除工具条目</h3>
+          <p id="modalDesc" class="modal-desc"></p>
+        </div>
+        <div class="modal-actions">
+          <button id="modalCancelBtn" class="modal-btn cancel">取消 (ESC)</button>
+          <button id="modalConfirmBtn" class="modal-btn danger">确认移除 ×</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

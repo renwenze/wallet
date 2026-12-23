@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新安晚报 — 每日早六点定版新闻纸</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23f3ede0' stroke='%23191816' stroke-width='1.5'/%3E%3Crect x='4' y='5' width='24' height='6' fill='%23b92218'/%3E%3Crect x='4' y='13.5' width='14' height='3' fill='%23191816'/%3E%3Crect x='4' y='18.5' width='14' height='1.6' fill='%235c5850'/%3E%3Crect x='4' y='21.8' width='14' height='1.6' fill='%235c5850'/%3E%3Crect x='4' y='25.1' width='10' height='1.6' fill='%235c5850'/%3E%3Cline x1='20.2' y1='13.5' x2='20.2' y2='27' stroke='%23191816' stroke-width='1'/%3E%3Crect x='22' y='13.5' width='6' height='6' fill='none' stroke='%23191816' stroke-width='1.2'/%3E%3Crect x='22' y='21.8' width='6' height='1.6' fill='%235c5850'/%3E%3Crect x='22' y='25.1' width='6' height='1.6' fill='%235c5850'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --paper: #f3ede0;
+    --paper-dark: #e8e0cf;
+    --paper-card: #ece5d5;
+    --ink: #191816;
+    --ink-2: #33302b;
+    --muted: #6b665c;
+    --rule: #bfb7a6;
+    --rule-dark: #201e1b;
+    --crimson: #b92218;
+    --serif-title: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+    --serif-callig: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", serif;
+    --sans-head: "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: #d9d2c3;
+    color: var(--ink);
+    font-family: var(--serif-title);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font-family: var(--sans-head);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ==================== 顶部细窄工具条（屏幕可见，打印自动隐藏） ==================== */
+  .press-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 7px 20px;
+    background: #1b1916;
+    color: #f3ede0;
+    border-bottom: 2px solid var(--crimson);
+    font-family: var(--sans-head);
+    font-size: 12px;
+  }
+
+  .press-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .press-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 9px;
+    background: var(--crimson);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .press-badge.locked {
+    background: #2b5d3b;
+  }
+
+  .press-badge.offline {
+    background: #8a5618;
+  }
+
+  .press-msg {
+    color: #d6cfc0;
+    font-size: 12px;
+  }
+
+  .press-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .p-btn {
+    appearance: none;
+    border: 1px solid rgba(243, 237, 224, 0.28);
+    background: rgba(255, 255, 255, 0.07);
+    color: #f3ede0;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+
+  .p-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(243, 237, 224, 0.55);
+  }
+
+  .p-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .p-btn.primary {
+    background: var(--crimson);
+    border-color: var(--crimson);
+    color: #fff;
+  }
+
+  .p-btn.primary:hover:not(:disabled) {
+    background: #cf281d;
+  }
+
+  .p-btn.ds-on {
+    border-color: rgba(124, 212, 152, 0.48);
+    color: #b7f0c7;
+  }
+
+  /* ==================== 报纸大开张纸面 ==================== */
+  .broadsheet-wrap {
+    padding: 22px 18px 44px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .newspaper {
+    position: relative;
+    width: 100%;
+    max-width: 1140px;
+    background:
+      radial-gradient(ellipse at 18% 12%, rgba(255, 252, 245, 0.55), transparent 58%),
+      radial-gradient(ellipse at 86% 88%, rgba(196, 182, 154, 0.22), transparent 60%),
+      var(--paper);
+    padding: 28px 34px 30px;
+    box-shadow:
+      0 18px 48px rgba(20, 16, 10, 0.28),
+      0 1px 3px rgba(20, 16, 10, 0.18),
+      inset 0 0 0 1px rgba(25, 24, 22, 0.14);
+  }
+
+  .newspaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.036;
+    background-image: radial-gradient(#191816 0.65px, transparent 0.65px);
+    background-size: 7px 7px;
+  }
+
+  /* ==================== 报头区 Masthead ==================== */
+  .masthead {
+    display: grid;
+    grid-template-columns: 215px 1fr 215px;
+    gap: 18px;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 4px double var(--rule-dark);
+  }
+
+  .ear-box {
+    border: 1.5px solid var(--rule-dark);
+    padding: 8px 11px;
+    background: rgba(255, 255, 255, 0.22);
+    min-height: 84px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .ear-tag {
+    font-family: var(--sans-head);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--crimson);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .ear-body {
+    font-size: 12px;
+    line-height: 1.56;
+    color: var(--ink-2);
+  }
+
+  .mast-center {
+    text-align: center;
+    padding: 0 8px;
+  }
+
+  .mast-title {
+    margin: 0;
+    font-family: var(--serif-callig);
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+    line-height: 1.02;
+    color: var(--crimson);
+    text-shadow: 1px 1px 0 rgba(25, 24, 22, 0.08);
+  }
+
+  .mast-latin {
+    margin-top: 4px;
+    font-family: var(--sans-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.28em;
+    color: var(--ink);
+  }
+
+  .mast-sub {
+    margin-top: 3px;
+    font-family: var(--sans-head);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.14em;
+  }
+
+  .edition-stamp-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .page-num-big {
+    font-family: var(--sans-head);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .red-seal {
+    border: 2px solid var(--crimson);
+    color: var(--crimson);
+    padding: 2px 6px;
+    font-family: var(--sans-head);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    transform: rotate(-3deg);
+  }
+
+  /* 报眉日期栏 */
+  .dateline-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 6px 4px;
+    border-bottom: 1.5px solid var(--rule-dark);
+    font-family: var(--sans-head);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .window-highlight {
+    color: var(--crimson);
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+
+  /* ==================== 主版面分栏网格 ==================== */
+  .frontpage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 22px;
+    padding-top: 18px;
+  }
+
+  .main-well {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* 1. 头版头条区 */
+  .lead-article {
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--rule-dark);
+  }
+
+  .kicker-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .section-pill {
+    background: var(--crimson);
+    color: #fff;
+    font-family: var(--sans-head);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 2px 8px;
+  }
+
+  .section-pill.ink {
+    background: var(--ink);
+  }
+
+  .kicker-sub {
+    font-family: var(--sans-head);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .lead-headline {
+    margin: 4px 0 12px;
+    font-family: var(--serif-title);
+    font-size: 33px;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .lead-summary-box {
+    border-top: 1.5px solid var(--rule-dark);
+    border-bottom: 1.5px solid var(--rule-dark);
+    background: rgba(25, 24, 22, 0.035);
+    padding: 8px 13px;
+    margin-bottom: 13px;
+    font-family: var(--serif-callig);
+    font-size: 15px;
+    line-height: 1.64;
+    color: var(--ink);
+  }
+
+  .lead-headline a,
+  .sub-headline a,
+  .col-headline a,
+  .brief-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lead-headline a:hover,
+  .sub-headline a:hover,
+  .col-headline a:hover,
+  .brief-title a:hover {
+    color: var(--crimson);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .lead-body-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .lead-body-wrap.has-photo {
+    grid-template-columns: minmax(0, 1.35fr) 248px;
+  }
+
+  .press-photo-frame {
+    border: 1.5px solid var(--rule-dark);
+    padding: 6px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .press-photo-box {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #cfc7b6;
+    border: 1px solid var(--rule);
+  }
+
+  .press-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(78%) sepia(18%) contrast(1.08);
+    transition: filter 0.25s ease;
+  }
+
+  .press-photo-frame:hover .press-photo-box img {
+    filter: grayscale(10%) sepia(5%) contrast(1.03);
+  }
+
+  .press-photo-cap {
+    margin-top: 5px;
+    font-family: var(--sans-head);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .lead-text-col {
+    font-size: 14.6px;
+    line-height: 1.84;
+    text-align: justify;
+    color: var(--ink-2);
+  }
+
+  .lead-text-col p {
+    margin: 0 0 10px;
+    text-indent: 2em;
+  }
+
+  .lead-text-col p:first-child {
+    text-indent: 0;
+  }
+
+  .dropcap {
+    float: left;
+    font-size: 40px;
+    line-height: 0.88;
+    font-weight: 900;
+    padding: 3px 7px 0 0;
+    color: var(--crimson);
+  }
+
+  .dateline-tag {
+    font-family: var(--sans-head);
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .article-meta {
+    margin-top: 8px;
+    font-family: var(--sans-head);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .article-meta a {
+    color: var(--crimson);
+    text-decoration: none;
+  }
+  .article-meta a:hover {
+    text-decoration: underline;
+  }
+
+  /* 2. 二条双栏重点区 */
+  .second-deck {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid var(--rule-dark);
+  }
+
+  .sub-article {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sub-article + .sub-article {
+    border-left: 1px solid var(--rule);
+    padding-left: 20px;
+  }
+
+  .sub-headline {
+    margin: 5px 0 8px;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.34;
+    color: var(--ink);
+  }
+
+  .sub-body {
+    font-size: 13.8px;
+    line-height: 1.78;
+    color: var(--ink-2);
+    text-align: justify;
+    flex: 1;
+  }
+
+  .sub-body p {
+    margin: 0 0 8px;
+    text-indent: 2em;
+  }
+  .sub-body p:first-child {
+    text-indent: 0;
+  }
+
+  /* 3. 中缝三栏报道区 */
+  .three-col-deck {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid var(--rule-dark);
+  }
+
+  .col-story {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-story + .col-story {
+    border-left: 1px solid var(--rule);
+    padding-left: 18px;
+  }
+
+  .col-headline {
+    margin: 5px 0 7px;
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.36;
+    color: var(--ink);
+  }
+
+  .col-body {
+    font-size: 13px;
+    line-height: 1.74;
+    color: var(--ink-2);
+    text-align: justify;
+    flex: 1;
+  }
+
+  /* 4. 下方四则短电讯方格 */
+  .quad-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 20px;
+    padding-bottom: 16px;
+    border-bottom: 1.5px solid var(--rule-dark);
+  }
+
+  .quad-item {
+    border-left: 3px solid var(--rule-dark);
+    padding-left: 10px;
+  }
+
+  .quad-title {
+    margin: 0 0 4px;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .quad-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .quad-title a:hover {
+    color: var(--crimson);
+    text-decoration: underline;
+  }
+
+  .quad-desc {
+    font-size: 12.5px;
+    line-height: 1.62;
+    color: var(--ink-2);
+  }
+
+  /* 5. 报底《新安时评》社评框 */
+  .commentary-strip {
+    border: 1.5px solid var(--rule-dark);
+    padding: 12px 16px;
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(25, 24, 22, 0.022),
+        rgba(25, 24, 22, 0.022) 6px,
+        transparent 6px,
+        transparent 12px
+      );
+    display: grid;
+    grid-template-columns: 98px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .comm-badge {
+    border-right: 1.5px solid var(--rule-dark);
+    padding-right: 12px;
+    text-align: center;
+  }
+
+  .comm-badge .t1 {
+    display: block;
+    font-family: var(--sans-head);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--crimson);
+  }
+
+  .comm-badge .t2 {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--serif-callig);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .comm-text {
+    font-size: 13.5px;
+    line-height: 1.72;
+    color: var(--ink-2);
+    text-align: justify;
+  }
+
+  /* ==================== 右侧通天简讯栏 & 副刊晨间小札 ==================== */
+  .right-rail {
+    border-left: 1.5px solid var(--rule-dark);
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .rail-box {
+    border: 1.5px solid var(--rule-dark);
+    background: var(--paper-card);
+    padding: 12px 13px;
+  }
+
+  .rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 5px 9px;
+    margin: -12px -13px 12px;
+    font-family: var(--sans-head);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
+  .brief-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .brief-item {
+    padding-bottom: 9px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .brief-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .brief-time {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--crimson);
+    margin-bottom: 2px;
+  }
+
+  .brief-title {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.38;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+
+  .brief-desc {
+    font-size: 11.8px;
+    line-height: 1.56;
+    color: var(--ink-2);
+  }
+
+  /* 传统副刊小札与报社版记（无任何技术说明词） */
+  .literary-box {
+    border-top: 3px double var(--rule-dark);
+    border-bottom: 1.5px solid var(--rule-dark);
+    padding: 10px 2px;
+  }
+
+  .lit-title {
+    font-family: var(--serif-callig);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--crimson);
+    letter-spacing: 0.1em;
+    margin-bottom: 5px;
+  }
+
+  .lit-body {
+    font-family: var(--serif-callig);
+    font-size: 13.5px;
+    line-height: 1.72;
+    color: var(--ink-2);
+    text-align: justify;
+  }
+
+  .imprint-meta {
+    font-family: var(--sans-head);
+    font-size: 10.5px;
+    line-height: 1.7;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+
+  .paper-footer {
+    margin-top: 20px;
+    padding-top: 9px;
+    border-top: 3px double var(--rule-dark);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--sans-head);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* 排版加载遮罩 */
+  .printing-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(24, 21, 17, 0.72);
+    backdrop-filter: blur(3px);
+    display: grid;
+    place-items: center;
+  }
+
+  .printing-card {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 26px 34px;
+    text-align: center;
+    max-width: 390px;
+    box-shadow: 10px 10px 0 var(--ink);
+  }
+
+  .printing-spinner {
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 12px;
+    border: 3px solid var(--rule);
+    border-top-color: var(--crimson);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* 极简 DeepSeek 密钥弹窗 */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(16, 14, 12, 0.65);
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+
+  .ds-modal {
+    width: 100%;
+    max-width: 440px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    box-shadow: 10px 10px 0 rgba(18, 16, 14, 0.92);
+    font-family: var(--sans-head);
+  }
+
+  .ds-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .ds-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ds-desc {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .ds-input {
+    width: 100%;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: var(--mono);
+    outline: none;
+  }
+
+  .ds-input:focus {
+    box-shadow: inset 3px 0 0 var(--crimson);
+  }
+
+  .ds-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--rule-dark);
+    background: var(--paper-dark);
+  }
+
+  @media (max-width: 920px) {
+    .masthead,
+    .frontpage-grid,
+    .lead-body-wrap.has-photo,
+    .second-deck,
+    .three-col-deck,
+    .quad-grid {
+      grid-template-columns: 1fr;
+    }
+    .right-rail {
+      border-left: 0;
+      border-top: 2px solid var(--rule-dark);
+      padding-left: 0;
+      padding-top: 18px;
+    }
+    .sub-article + .sub-article,
+    .col-story + .col-story {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+      padding-left: 0;
+      padding-top: 14px;
+    }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .press-bar, .printing-overlay, .modal-backdrop { display: none !important; }
+    .broadsheet-wrap { padding: 0; }
+    .newspaper { box-shadow: none; max-width: none; padding: 12px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部印务栏（仅屏幕操作，不属于报纸纸面） -->
+<div class="press-bar">
+  <div class="press-status">
+    <span id="pressBadge" class="press-badge">检校版期</span>
+    <span id="pressMsg" class="press-msg">每日早 06:00 截稿出刊</span>
+  </div>
+  <div class="press-actions">
+    <button id="refreshEditionBtn" class="p-btn primary" type="button">
+      ↻ 刷新版面
+    </button>
+    <button id="dsKeyBtn" class="p-btn" type="button" title="直接接入 DeepSeek API 作为本报总编润色撰稿（无需其他新闻 API）">
+      DeepSeek 总编
+    </button>
+    <button id="printBtn" class="p-btn" type="button">
+      🖨 印制 PDF
+    </button>
+  </div>
+</div>
+
+<!-- 纯粹纸媒报纸纸面（无任何软件/API说明文字） -->
+<div class="broadsheet-wrap">
+  <article class="newspaper">
+    <!-- 报头 -->
+    <header class="masthead">
+      <div class="ear-box">
+        <div class="ear-tag">
+          <span>今日导读</span>
+          <span id="earSeasonTag">晨刊要览</span>
+        </div>
+        <div id="leftEarText" class="ear-body">
+          立足江淮大地，纵览天下风云。汇聚破晓前二十四小时民生热点、经济脉动与时代新声。
+        </div>
+      </div>
+
+      <div class="mast-center">
+        <h1 class="mast-title">新安晚报</h1>
+        <div class="mast-latin">XIN'AN EVENING NEWS</div>
+        <div class="mast-sub">立足江淮 · 面向全国 · 服务民生</div>
+      </div>
+
+      <div class="ear-box">
+        <div class="ear-tag">
+          <span>今日版次</span>
+          <span id="editionKeyTag">第 01 版</span>
+        </div>
+        <div class="edition-stamp-row">
+          <div>
+            <div class="page-num-big">01 版</div>
+            <div style="font-family:var(--sans-head);font-size:11px;color:var(--muted);margin-top:2px">要闻 · 民生 · 天下</div>
+          </div>
+          <div id="sealText" class="red-seal">晨刊定版</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 报眉 -->
+    <div class="dateline-bar">
+      <span id="pubDateLabel">----年--月--日</span>
+      <span>本版采编时段：<span id="windowRangeLabel" class="window-highlight">昨日 06:00 — 今日 06:00</span></span>
+      <span>今日共一版</span>
+    </div>
+
+    <!-- 主版面 -->
+    <div class="frontpage-grid">
+      <div class="main-well">
+        <section class="lead-article" id="leadSection"></section>
+        <section class="second-deck" id="secondDeck"></section>
+        <section class="three-col-deck" id="threeColDeck"></section>
+        <section class="quad-grid" id="quadGrid"></section>
+        <section class="commentary-strip" id="commentaryStrip"></section>
+      </div>
+
+      <!-- 右侧廿四小时简讯 & 副刊晨间小札 -->
+      <aside class="right-rail">
+        <div class="rail-box">
+          <div class="rail-head">
+            <span>廿四小时简讯</span>
+            <span>06:00—06:00</span>
+          </div>
+          <ul class="brief-list" id="briefList"></ul>
+        </div>
+
+        <div class="literary-box">
+          <div class="lit-title">新安副刊 · 晨间小札</div>
+          <div id="morningNoteText" class="lit-body">
+            破晓微光穿过薄雾，街巷早点铺的热气与早班车声一道苏醒。翻开一纸晨刊，把昨日的喧嚣沉淀为今日前行的笃定。
+          </div>
+        </div>
+
+        <div class="imprint-meta">
+          本版编辑：要闻编务组　版式校对：清风<br/>
+          截稿时间：<span id="imprintCutoffLabel">今日清晨六时整</span>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="paper-footer">
+      <span id="footerEditionInfo">新安晚报 · 第 01 版（要闻综合）</span>
+      <span>每日早六时准点出刊</span>
+    </footer>
+  </article>
+</div>
+
+<!-- 排字付印遮罩 -->
+<div id="printingOverlay" class="printing-overlay" hidden>
+  <div class="printing-card">
+    <div class="printing-spinner"></div>
+    <div style="font-family:var(--serif-title);font-size:20px;font-weight:900;margin-bottom:6px">本报正在排字付印</div>
+    <div id="printingStepText" style="font-family:var(--sans-head);font-size:12px;color:var(--muted);line-height:1.6">
+      正在汇集昨日 06:00 至今日 06:00 新闻电讯…
+    </div>
+  </div>
+</div>
+
+<!-- DeepSeek API Key 极简接入框 -->
+<div id="dsModal" class="modal-backdrop" hidden>
+  <div class="ds-modal" role="dialog" aria-modal="true">
+    <div class="ds-head">
+      <span>DeepSeek 报社总编接入</span>
+      <button id="dsCloseBtn" class="p-btn" style="padding:1px 7px" type="button">✕</button>
+    </div>
+    <div class="ds-body">
+      <div class="ds-desc">
+        无需任何额外新闻 API！本报已内置昨日 06:00—今日 06:00 实时新闻直连采集；填入你原有的 <strong>DeepSeek API Key</strong> 后，将自动调用 <code>deepseek-chat</code> 把采集到的真实电讯精编为纯正《新安晚报》头条、专栏、新安时评与副刊小札。
+      </div>
+      <input id="dsKeyInput" class="ds-input" type="password" placeholder="sk-..." spellcheck="false" />
+    </div>
+    <div class="ds-foot">
+      <button id="dsClearBtn" class="p-btn" style="color:var(--ink);border-color:var(--rule-dark);margin-right:auto" type="button">清除密钥</button>
+      <button id="dsCancelBtn" class="p-btn" style="color:var(--ink);border-color:var(--rule-dark)" type="button">取消</button>
+      <button id="dsSaveBtn" class="p-btn primary" type="button">保存并排印今日版</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   跨刷新持久化存储
+   ================================================================ */
+const memFallback = new Map();
+function resolveStorage() {
+  try {
+    const s = window.localStorage;
+    s.getItem('__xinan_probe');
+    return s;
+  } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window && window.parent.localStorage) {
+      window.parent.localStorage.getItem('__xinan_probe');
+      return window.parent.localStorage;
+    }
+  } catch (_) {}
+  return null;
+}
+
+const storeBackend = resolveStorage();
+const Store = {
+  get(key) {
+    try {
+      const raw = storeBackend ? storeBackend.getItem(key) : memFallback.get(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  },
+  set(key, val) {
+    const str = JSON.stringify(val);
+    try {
+      if (storeBackend) storeBackend.setItem(key, str);
+      else memFallback.set(key, str);
+    } catch (_) {
+      memFallback.set(key, str);
+    }
+  },
+};
+
+const DS_KEY_STORAGE = 'wallet_xinan_deepseek_key_v1';
+const EDITION_CACHE_KEY = 'wallet_xinan_pure_edition_v3';
+
+function getDeepSeekKey() {
+  // 同时兼容若用户曾在旧版配置过 sk- 密钥的自动迁移
+  const direct = Store.get(DS_KEY_STORAGE);
+  if (typeof direct === 'string') return direct.trim();
+  const legacy = Store.get('wallet_xinan_config_v1');
+  if (legacy && legacy.llmApiKey) {
+    Store.set(DS_KEY_STORAGE, legacy.llmApiKey.trim());
+    return legacy.llmApiKey.trim();
+  }
+  return '';
+}
+
+function updateDsButtonState() {
+  const hasKey = Boolean(getDeepSeekKey());
+  const btn = $('#dsKeyBtn');
+  btn.classList.toggle('ds-on', hasKey);
+  btn.textContent = hasKey ? '✓ DeepSeek 总编已启用' : 'DeepSeek 总编';
+}
+
+/* ================================================================
+   计算「昨天早上 06:00 → 今天早上 06:00」版期时间窗
+   ================================================================ */
+function computeDailyWindow(now = new Date()) {
+  const todaySix = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 6, 0, 0, 0);
+  let end;
+  let beforeSixNotice = false;
+
+  if (now.getTime() >= todaySix.getTime()) {
+    end = todaySix;
+  } else {
+    end = new Date(todaySix.getTime() - 24 * 3600 * 1000);
+    beforeSixNotice = true;
+  }
+  const start = new Date(end.getTime() - 24 * 3600 * 1000);
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fmtZhTime = (d) => `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+  return {
+    editionId: fmtDate(end),
+    start,
+    end,
+    startMs: start.getTime(),
+    endMs: end.getTime(),
+    startSec: Math.floor(start.getTime() / 1000),
+    endSec: Math.floor(end.getTime() / 1000),
+    beforeSixNotice,
+    pubDateZh: `${end.getFullYear()}年${end.getMonth() + 1}月${end.getDate()}日 ${weekdays[end.getDay()]}`,
+    cutoffZh: `${end.getMonth() + 1}月${end.getDate()}日 06:00`,
+    rangeZh: `${fmtZhTime(start)} — ${fmtZhTime(end)}`,
+  };
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+}
+
+function cleanText(s) {
+  return String(s || '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function fmtClockLabel(tsMs, win) {
+  if (!tsMs || !Number.isFinite(tsMs)) return '昨夜今晨';
+  const d = new Date(tsMs);
+  const pad = (n) => String(n).padStart(2, '0');
+  const isEndDay = d.getDate() === win.end.getDate() && d.getMonth() === win.end.getMonth();
+  return `${isEndDay ? '今日' : '昨日'} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/* ================================================================
+   免新闻 API 实时采集层（新浪精确时间窗 + 央视多频道 JSONP）
+   ================================================================ */
+function loadJsonpDynamic(url, callbackParam = 'callback', timeoutMs = 6500) {
+  return new Promise((resolve, reject) => {
+    const cbName = '__xinan_cb_' + Math.random().toString(36).slice(2, 10);
+    const script = document.createElement('script');
+    let settled = false;
+
+    const cleanup = () => {
+      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    };
+
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(new Error('timeout'));
+    }, timeoutMs);
+
+    window[cbName] = (data) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      cleanup();
+      reject(new Error('network error'));
+    };
+
+    const sep = url.includes('?') ? '&' : '?';
+    script.src = `${url}${sep}${callbackParam}=${cbName}`;
+    document.head.appendChild(script);
+  });
+}
+
+function loadCctvFixedCallback(channelName, pages = [1, 2], timeoutMs = 5500) {
+  return (async () => {
+    const collected = [];
+    for (const pg of pages) {
+      try {
+        const payload = await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          let done = false;
+          const prev = window[channelName];
+
+          const finish = (err, res) => {
+            if (done) return;
+            done = true;
+            clearTimeout(t);
+            if (prev !== undefined) window[channelName] = prev;
+            else {
+              try { delete window[channelName]; } catch (_) { window[channelName] = undefined; }
+            }
+            if (script.parentNode) script.parentNode.removeChild(script);
+            if (err) reject(err);
+            else resolve(res);
+          };
+
+          const t = setTimeout(() => finish(new Error('timeout')), timeoutMs);
+          window[channelName] = (data) => finish(null, data);
+          script.onerror = () => finish(new Error('error'));
+          script.src = `https://news.cctv.com/2019/07/gaiban/cmsdatainterface/page/${channelName}_${pg}.jsonp?cb=${channelName}`;
+          document.head.appendChild(script);
+        });
+
+        const list = payload?.data?.list;
+        if (Array.isArray(list)) collected.push(...list);
+      } catch (_) {}
+    }
+    return collected;
+  })();
+}
+
+function parseSinaIntroAndSource(introRaw, fallbackMedia) {
+  let text = cleanText(introRaw);
+  let source = cleanText(fallbackMedia) || '本报综合';
+  if (source === '滚动播报') source = '本报综合';
+
+  const m = text.match(/^(?:来源|原标题)[：:]\s*([^\s　]{2,14})\s+/);
+  if (m) {
+    if (m[1] && !m[1].includes('：')) {
+      source = m[1];
+    }
+    text = text.slice(m[0].length).trim();
+  }
+  return { text, source };
+}
+
+function inferCategory(title, summary, url = '') {
+  const blob = `${title} ${summary}`;
+  if (/安徽|合肥|芜湖|蚌埠|黄山|徽|江淮|新安|大皖|长三角/.test(blob)) return '江淮民生';
+  if (/科技|芯片|AI|人工智能|航天|卫星|量子|科研|大模型|机器人|新能源/.test(blob) || url.includes('tech.')) return '科教新知';
+  if (/经济|金融|央行|股市|A股|消费|贸易|外贸|产业|制造业|GDP|企业|市场|财政/.test(blob) || url.includes('finance.')) return '财经观察';
+  if (/美国|欧洲|俄罗斯|日本|联合国|外交部|国际|海外|欧盟|中东/.test(blob) || url.includes('world.')) return '天下纵览';
+  if (/教育|医疗|社保|交通|铁路|天气|市民|社区|旅游|文化|警方|安全/.test(blob)) return '社会纵横';
+  return '要闻聚焦';
+}
+
+async function harvest24hNews(win) {
+  const sinaPages = [1, 2, 3].map((page) => {
+    const u = `https://feed.mix.sina.com.cn/api/roll/get?pageid=153&lid=2509&etime=${win.startSec}&stime=${win.endSec}&ctime=${win.endSec}&num=50&page=${page}`;
+    return loadJsonpDynamic(u, 'callback').catch(() => null);
+  });
+
+  const cctvChannels = [
+    { key: 'news',    cat: '要闻聚焦', pages: [1, 2, 3] },
+    { key: 'china',   cat: '要闻聚焦', pages: [1, 2] },
+    { key: 'society', cat: '社会纵横', pages: [1, 2] },
+    { key: 'economy', cat: '财经观察', pages: [1] },
+    { key: 'tech',    cat: '科教新知', pages: [1] },
+    { key: 'world',   cat: '天下纵览', pages: [1] },
+  ];
+  const cctvTasks = cctvChannels.map(async (ch) => ({
+    cat: ch.cat,
+    items: await loadCctvFixedCallback(ch.key, ch.pages),
+  }));
+
+  const [sinaResults, cctvResults] = await Promise.all([
+    Promise.all(sinaPages),
+    Promise.all(cctvTasks),
+  ]);
+
+  const rawPool = [];
+
+  for (const group of cctvResults) {
+    for (const it of group.items) {
+      const title = cleanText(it.title);
+      const brief = cleanText(it.brief);
+      if (!title || title.length < 6) continue;
+      const ts = Date.parse(String(it.focus_date || '').replace(/-/g, '/'));
+      if (!Number.isFinite(ts)) continue;
+      const img = (it.image || '').replace(/^http:\/\//, 'https://');
+      const cat = /安徽|合肥|江淮|黄山|芜湖/.test(title + brief) ? '江淮民生' : group.cat;
+
+      rawPool.push({
+        title,
+        summary: brief,
+        source: '央视新闻',
+        category: cat,
+        url: it.url || '',
+        image: img,
+        ts,
+        heat: 35 + (brief.length > 60 ? 20 : 0) + (img ? 10 : 0),
+      });
+    }
+  }
+
+  for (const res of sinaResults) {
+    const list = res?.result?.data;
+    if (!Array.isArray(list)) continue;
+    for (const it of list) {
+      const title = cleanText(it.title);
+      if (!title || title.length < 6) continue;
+      const ts = Number(it.ctime) * 1000;
+      if (!Number.isFinite(ts)) continue;
+
+      const { text: summary, source } = parseSinaIntroAndSource(it.intro || it.summary, it.media_name);
+      const firstImg = Array.isArray(it.images) && it.images[0]?.u
+        ? String(it.images[0].u).replace(/^http:\/\//, 'https://')
+        : '';
+      const comments = Number(it.comment_total) || 0;
+      const cat = inferCategory(title, summary, it.url || '');
+
+      rawPool.push({
+        title,
+        summary,
+        source,
+        category: cat,
+        url: it.url || '',
+        image: firstImg,
+        ts,
+        heat: Math.min(80, comments) + (summary.length > 70 ? 22 : 0) + (cat === '江淮民生' ? 32 : 0),
+      });
+    }
+  }
+
+  const inWindow = rawPool.filter((a) => a.ts >= win.startMs && a.ts <= win.endMs);
+  const poolToUse = inWindow.length >= 12
+    ? inWindow
+    : rawPool.filter((a) => a.ts <= win.endMs);
+
+  poolToUse.sort((a, b) => (b.summary.length + b.heat) - (a.summary.length + a.heat));
+  const deduped = [];
+  const fingerprints = [];
+
+  for (const item of poolToUse) {
+    const norm = item.title.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '');
+    if (norm.length < 5) continue;
+    const prefix = norm.slice(0, 10);
+    if (fingerprints.some((fp) => fp.includes(prefix) || prefix.includes(fp))) continue;
+    fingerprints.push(prefix);
+    deduped.push(item);
+  }
+
+  return deduped;
+}
+
+/* ================================================================
+   DeepSeek 总编撰稿引擎（基于真实采集电讯润色成纯粹传统报纸文风）
+   ================================================================ */
+async function typesetWithDeepSeek(articles, win, apiKey) {
+  const candidates = articles.slice(0, 20);
+  const digestList = candidates
+    .map((a, idx) => `[#${idx}] (${a.category} | ${fmtClockLabel(a.ts, win)} | ${a.source}${a.image ? ' | 有现场图' : ''}) 标题：${a.title}\n摘要：${(a.summary || '').slice(0, 200)}`)
+    .join('\n\n');
+
+  const sysPrompt = `你是《新安晚报》资深总编辑。请将电讯室采集到的真实新闻素材编排为一张纯粹、地道的中国传统都市报纸头版。
+严禁在报纸任何位置提及“API、模型、电讯库、JSON、刷新、缓存、系统”等任何软件或技术字眼，所有文字必须像真实印刷出版的纸质《新安晚报》一样自然、庄重、有纸媒温度。仅输出合法 JSON 对象。`;
+
+  const userPrompt = `本版日期：${win.pubDateZh}（采编时段：${win.rangeZh}）。
+以下是该时段内的真实新闻素材（编号 #0 至 #${candidates.length - 1}）：
+
+${digestList}
+
+请从中挑选最具价值的报道（避免重复题材），严格按以下 JSON 结构输出今日第 01 版内容（refIndex 填写对应素材编号以继承原文链接与现场照片）：
+{
+  "earNote": "左报耳今日导读（32~45字，概括今日版面民生与天下看点，纯正报刊语感）",
+  "lead": {
+    "refIndex": 0,
+    "kicker": "头版头条引题/肩题（10~20字）",
+    "headline": "头版头条主标题（14~24字，大气有力）",
+    "summary": "头条核心导读提要（50~80字）",
+    "paragraphs": ["第一段正文（勿带【本报讯】前缀，110~150字）", "第二段正文（100~140字）"]
+  },
+  "seconds": [
+    { "refIndex": 1, "category": "栏目名(4字)", "headline": "二条左栏标题", "paragraphs": ["正文段1（90~130字）", "正文段2（70~110字）"] },
+    { "refIndex": 2, "category": "栏目名(4字)", "headline": "二条右栏标题", "paragraphs": ["正文段1（90~130字）", "正文段2（70~110字）"] }
+  ],
+  "columns": [
+    { "refIndex": 3, "category": "栏目名(4字)", "headline": "三栏左标题", "body": "正文（100~135字）" },
+    { "refIndex": 4, "category": "栏目名(4字)", "headline": "三栏中标题", "body": "正文（100~135字）" },
+    { "refIndex": 5, "category": "栏目名(4字)", "headline": "三栏右标题", "body": "正文（100~135字）" }
+  ],
+  "quads": [
+    { "refIndex": 6, "title": "短讯标题1", "desc": "45~65字简明报道" },
+    { "refIndex": 7, "title": "短讯标题2", "desc": "45~65字简明报道" },
+    { "refIndex": 8, "title": "短讯标题3", "desc": "45~65字简明报道" },
+    { "refIndex": 9, "title": "短讯标题4", "desc": "45~65字简明报道" }
+  ],
+  "briefs": [
+    { "refIndex": 10, "title": "简讯标题", "desc": "36~54字快讯" },
+    { "refIndex": 11, "title": "简讯标题", "desc": "36~54字快讯" },
+    { "refIndex": 12, "title": "简讯标题", "desc": "36~54字快讯" },
+    { "refIndex": 13, "title": "简讯标题", "desc": "36~54字快讯" },
+    { "refIndex": 14, "title": "简讯标题", "desc": "36~54字快讯" },
+    { "refIndex": 15, "title": "简讯标题", "desc": "36~54字快讯" },
+    { "refIndex": 16, "title": "简讯标题", "desc": "36~54字快讯" }
+  ],
+  "commentary": "报底《新安时评》短评：针对今日头版头条或核心民生议题撰写90~130字晚报社评，观点平实深刻、有鲁迅与晚报杂文余韵或民生关怀",
+  "morningNote": "右栏《新安副刊·晨间小札》：55~80字江淮时令与人间烟火晨读短句，温润雅致"
+}`;
+
+  const resp = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      temperature: 0.45,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: sysPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+  });
+
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(`DeepSeek 接口错误 (${resp.status}): ${errText.slice(0, 100)}`);
+  }
+
+  const data = await resp.json();
+  const rawJson = data?.choices?.[0]?.message?.content || '{}';
+  const parsed = JSON.parse(rawJson);
+
+  const attachRef = (obj, fallbackIdx) => {
+    if (!obj) return null;
+    const idx = Number.isInteger(obj.refIndex) && candidates[obj.refIndex] ? obj.refIndex : fallbackIdx;
+    const ref = candidates[idx] || {};
+    return Object.assign({}, obj, {
+      url: ref.url || '',
+      image: ref.image || '',
+      source: ref.source || '本报综合',
+      ts: ref.ts || win.endMs,
+    });
+  };
+
+  const briefsWithMeta = (Array.isArray(parsed.briefs) ? parsed.briefs : [])
+    .map((b, i) => attachRef(b, Math.min(candidates.length - 1, 10 + i)))
+    .filter(Boolean)
+    .sort((a, b) => a.ts - b.ts);
+
+  return {
+    composedByDeepSeek: true,
+    earNote: parsed.earNote,
+    lead: attachRef(parsed.lead, 0),
+    seconds: (parsed.seconds || []).slice(0, 2).map((s, i) => attachRef(s, i + 1)),
+    columns: (parsed.columns || []).slice(0, 3).map((c, i) => attachRef(c, i + 3)),
+    quads: (parsed.quads || []).slice(0, 4).map((q, i) => attachRef(q, i + 6)),
+    briefs: briefsWithMeta,
+    commentary: parsed.commentary,
+    morningNote: parsed.morningNote,
+  };
+}
+
+/* ================================================================
+   未填密钥时的纯净纸媒直排引擎（同样零技术说明词、100% 传统报纸语感）
+   ================================================================ */
+function expandParagraphs(item, win) {
+  const raw = (item.summary || '').trim();
+  const sentences = raw.split(/(?<=[。！？；])/).map((s) => s.trim()).filter(Boolean);
+  if (sentences.length >= 3) {
+    const mid = Math.ceil(sentences.length / 2);
+    return [sentences.slice(0, mid).join(''), sentences.slice(mid).join('')];
+  }
+  if (raw.length >= 35) return [raw];
+  return [`${raw ? raw + ' ' : ''}据${item.source}${fmtClockLabel(item.ts, win)}消息，「${item.title}」引起社会各界广泛关注。`];
+}
+
+function layoutPureBroadsheet(articles, win) {
+  const used = new Set();
+  const take = (pred) => {
+    const idx = articles.findIndex((a, i) => !used.has(i) && pred(a));
+    if (idx >= 0) { used.add(idx); return articles[idx]; }
+    const anyIdx = articles.findIndex((_, i) => !used.has(i));
+    if (anyIdx >= 0) { used.add(anyIdx); return articles[anyIdx]; }
+    return null;
+  };
+
+  const leadRaw =
+    take((a) => a.summary.length >= 65 && a.category !== '天下纵览' && a.image) ||
+    take((a) => a.summary.length >= 55) ||
+    take(() => true);
+
+  const s1 = take((a) => a.category === '江淮民生' && a.summary.length >= 30) || take((a) => a.category === '社会纵横' && a.summary.length >= 40) || take(() => true);
+  const s2 = take((a) => a.category === '财经观察' && a.summary.length >= 40) || take(() => true);
+
+  const c1 = take((a) => (a.category === '要闻聚焦' || a.category === '社会纵横') && a.summary.length >= 28) || take(() => true);
+  const c2 = take((a) => a.category === '科教新知' && a.summary.length >= 24) || take(() => true);
+  const c3 = take((a) => a.category === '天下纵览' && a.summary.length >= 24) || take(() => true);
+
+  const quads = [];
+  for (let i = 0; i < 4; i++) {
+    const q = take((a) => a.summary.length >= 18) || take(() => true);
+    if (q) quads.push({ title: q.title, desc: (q.summary || '').slice(0, 74), url: q.url, source: q.source, ts: q.ts });
+  }
+
+  const briefs = [];
+  for (let i = 0; i < 7; i++) {
+    const b = take(() => true);
+    if (b) briefs.push({ title: b.title, desc: (b.summary || '').slice(0, 56), url: b.url, source: b.source, ts: b.ts });
+  }
+  briefs.sort((a, b) => a.ts - b.ts);
+
+  return {
+    composedByDeepSeek: false,
+    earNote: leadRaw
+      ? `今日头版重点关注「${leadRaw.title.slice(0, 18)}${leadRaw.title.length > 18 ? '…' : ''}」等多项民生与经济社会要闻。`
+      : '立足江淮大地，纵览天下风云。汇聚破晓前二十四小时民生热点与时代新声。',
+    lead: leadRaw
+      ? {
+          kicker: `${leadRaw.category} · 重点报道`,
+          headline: leadRaw.title,
+          summary: (leadRaw.summary || '').slice(0, 96) + ((leadRaw.summary || '').length > 96 ? '……' : ''),
+          paragraphs: expandParagraphs(leadRaw, win),
+          url: leadRaw.url,
+          image: leadRaw.image,
+          source: leadRaw.source,
+          ts: leadRaw.ts,
+        }
+      : null,
+    seconds: [s1, s2].filter(Boolean).map((s) => ({
+      category: s.category,
+      headline: s.title,
+      paragraphs: expandParagraphs(s, win),
+      url: s.url,
+      source: s.source,
+      ts: s.ts,
+    })),
+    columns: [c1, c2, c3].filter(Boolean).map((c) => ({
+      category: c.category,
+      headline: c.title,
+      body: (c.summary || `据${c.source}报道，${c.title}。`).slice(0, 165),
+      url: c.url,
+      source: c.source,
+      ts: c.ts,
+    })),
+    quads,
+    briefs,
+    commentary: leadRaw
+      ? `围绕「${leadRaw.title}」及近期一系列民生经济新动向，不难看出政策落点正愈发贴近百姓日常冷暖与实体经济根基。唯有把每一桩关乎民生的细微之事办实办妥，方能凝聚起稳健前行的社会信心。`
+      : '民生无小事，枝叶总关情。每一天的城乡脉动与点滴变革，终将汇聚成时代稳步前行的坚实印记。',
+    morningNote: '晨光微熹，巢湖水面泛起薄雾，街巷早点铺的蒸笼热气与早班公交声一道苏醒。展读一纸晨刊，在字里行间安顿新一日的从容心境。',
+  };
+}
+
+/* ================================================================
+   渲染纯粹报纸 DOM
+   ================================================================ */
+function renderNewspaper(record, win, fromCache) {
+  const sheet = record.sheet;
+
+  $('#pubDateLabel').textContent = win.pubDateZh;
+  $('#windowRangeLabel').textContent = win.rangeZh;
+  $('#imprintCutoffLabel').textContent = `${win.cutoffZh} 准点截稿`;
+  $('#editionKeyTag').textContent = record.editionId;
+  $('#earSeasonTag').textContent = sheet.composedByDeepSeek ? '总编精编' : '晨刊要览';
+  $('#leftEarText').textContent = sheet.earNote || '';
+  $('#morningNoteText').textContent = sheet.morningNote || '';
+  $('#footerEditionInfo').textContent = `新安晚报 · ${win.pubDateZh} · 第 01 版（要闻综合）`;
+
+  const badge = $('#pressBadge');
+  const msg = $('#pressMsg');
+  if (sheet.isOfflineNotice) {
+    badge.className = 'press-badge offline';
+    badge.textContent = '待联电讯';
+    msg.textContent = '网络暂未连通，联网后点击「刷新版面」即可出刊';
+    $('#sealText').textContent = '待印';
+  } else if (fromCache) {
+    badge.className = 'press-badge locked';
+    badge.textContent = '✓ 今日已定版';
+    msg.textContent = `当前已是最新定版（${record.editionId}，每天最多一版，明日 06:00 解锁新刊）`;
+    $('#sealText').textContent = '晨刊定版';
+  } else {
+    badge.className = 'press-badge locked';
+    badge.textContent = '✓ 今日新刊已印成';
+    msg.textContent = `已完成 ${win.rangeZh} 新闻排印（定版时刻 ${record.printedTimeStr}）`;
+    $('#sealText').textContent = '今日首发';
+  }
+
+  // 1. 头版头条
+  const lead = sheet.lead;
+  if (lead) {
+    const paras = Array.isArray(lead.paragraphs) && lead.paragraphs.length ? lead.paragraphs : [lead.summary || ''];
+    const firstRaw = (paras[0] || lead.headline || '').replace(/^【[^】]+】/, '');
+    const firstChar = [...firstRaw][0] || '昨';
+    const restFirst = [...firstRaw].slice(1).join('');
+    const extraHtml = paras.slice(1).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    const hasPhoto = Boolean(lead.image);
+    const titleHtml = lead.url
+      ? `<a href="${escapeHtml(lead.url)}" target="_blank" rel="noopener">${escapeHtml(lead.headline)}</a>`
+      : escapeHtml(lead.headline);
+
+    const summaryBoxHtml = lead.summary
+      ? `<div class="lead-summary-box"><strong>【导读】</strong>${escapeHtml(lead.summary)}</div>`
+      : '';
+
+    const photoHtml = hasPhoto
+      ? `<figure class="press-photo-frame" style="margin:0">
+           <div class="press-photo-box">
+             <img src="${escapeHtml(lead.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.press-photo-frame').style.display='none';this.closest('.lead-body-wrap').classList.remove('has-photo');" />
+           </div>
+           <figcaption class="press-photo-cap">▲ 本版头条相关新闻现场画面。（${escapeHtml(lead.source || '资料')}图片）</figcaption>
+         </figure>`
+      : '';
+
+    $('#leadSection').innerHTML = `
+      <div class="kicker-row">
+        <span class="section-pill">头版头条</span>
+        <span class="kicker-sub">${escapeHtml(lead.kicker || '重点关注')}</span>
+      </div>
+      <h2 class="lead-headline">${titleHtml}</h2>
+      ${summaryBoxHtml}
+      <div class="lead-body-wrap${hasPhoto ? ' has-photo' : ''}">
+        <div class="lead-text-col">
+          <p><span class="dropcap">${escapeHtml(firstChar)}</span><span class="dateline-tag">【本报综合讯】</span>${escapeHtml(restFirst)}</p>
+          ${extraHtml}
+          <div class="article-meta">
+            <span>${escapeHtml(fmtClockLabel(lead.ts, win))}</span>
+            <span>据${escapeHtml(lead.source || '公开电讯')}</span>
+            ${lead.url ? `<a href="${escapeHtml(lead.url)}" target="_blank" rel="noopener">详讯 ↗</a>` : ''}
+          </div>
+        </div>
+        ${photoHtml}
+      </div>
+    `;
+  }
+
+  // 2. 二条双栏
+  $('#secondDeck').innerHTML = (sheet.seconds || [])
+    .map((s) => {
+      const ps = (Array.isArray(s.paragraphs) ? s.paragraphs : [s.body || ''])
+        .map((p) => `<p>${escapeHtml(p)}</p>`)
+        .join('');
+      const tHtml = s.url
+        ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.headline)}</a>`
+        : escapeHtml(s.headline);
+      return `
+        <article class="sub-article">
+          <div class="kicker-row">
+            <span class="section-pill ink">${escapeHtml(s.category || '要闻')}</span>
+          </div>
+          <h3 class="sub-headline">${tHtml}</h3>
+          <div class="sub-body">${ps}</div>
+          <div class="article-meta">
+            <span>${escapeHtml(fmtClockLabel(s.ts, win))} · ${escapeHtml(s.source || '综合')}</span>
+            ${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">详讯 ↗</a>` : ''}
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  // 3. 中缝三栏
+  $('#threeColDeck').innerHTML = (sheet.columns || [])
+    .map((c) => {
+      const tHtml = c.url
+        ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.headline)}</a>`
+        : escapeHtml(c.headline);
+      return `
+        <article class="col-story">
+          <div class="kicker-row">
+            <span class="section-pill ink">${escapeHtml(c.category || '专栏')}</span>
+          </div>
+          <h4 class="col-headline">${tHtml}</h4>
+          <div class="col-body">${escapeHtml(c.body || '')}</div>
+          <div class="article-meta">
+            <span>${escapeHtml(fmtClockLabel(c.ts, win))}</span>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  // 4. 四格短电讯
+  const quads = sheet.quads || [];
+  $('#quadGrid').hidden = quads.length === 0;
+  $('#quadGrid').innerHTML = quads
+    .map((q) => {
+      const tHtml = q.url
+        ? `<a href="${escapeHtml(q.url)}" target="_blank" rel="noopener">${escapeHtml(q.title)}</a>`
+        : escapeHtml(q.title);
+      return `
+        <div class="quad-item">
+          <h5 class="quad-title">${tHtml}</h5>
+          <div class="quad-desc">${escapeHtml(q.desc || '')}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  // 5. 右侧时间轴简讯
+  $('#briefList').innerHTML = (sheet.briefs || [])
+    .map((b) => {
+      const tHtml = b.url
+        ? `<a href="${escapeHtml(b.url)}" target="_blank" rel="noopener">${escapeHtml(b.title)}</a>`
+        : escapeHtml(b.title);
+      return `
+        <li class="brief-item">
+          <span class="brief-time">■ ${escapeHtml(fmtClockLabel(b.ts, win))}</span>
+          <div class="brief-title">${tHtml}</div>
+          ${b.desc ? `<div class="brief-desc">${escapeHtml(b.desc)}</div>` : ''}
+        </li>
+      `;
+    })
+    .join('');
+
+  // 6. 报底《新安时评》
+  $('#commentaryStrip').innerHTML = `
+    <div class="comm-badge">
+      <span class="t1">COMMENTARY</span>
+      <span class="t2">新安时评</span>
+    </div>
+    <div class="comm-text">${escapeHtml(sheet.commentary || '')}</div>
+  `;
+}
+
+function buildOfflineNoticeSheet(win) {
+  return {
+    isOfflineNotice: true,
+    earNote: '早间版面待排印，恢复网络连接后点击上方刷新即可出刊。',
+    lead: {
+      kicker: '本报讯',
+      headline: '网络连接尚未就绪　恢复联网后刷新即可出刊',
+      summary: '',
+      paragraphs: ['当前设备暂未连通网络，今日早六时截稿新闻尚未拉取。恢复网络后点击顶部「刷新版面」即可排印出刊。'],
+      source: '本报编务室',
+      ts: win.endMs,
+    },
+    seconds: [],
+    columns: [],
+    quads: [],
+    briefs: [],
+    commentary: '静候新刊排印。',
+    morningNote: '晨光熹微，静候佳音。',
+  };
+}
+
+/* ================================================================
+   主出刊控制器（严格遵守每天最多一版；仅在首次填入/更新 DeepSeek 密钥时升级当日版）
+   ================================================================ */
+let busy = false;
+
+async function ensureDailyEdition(forceReprintForNewKey = false) {
+  if (busy) return;
+  updateDsButtonState();
+
+  const win = computeDailyWindow(new Date());
+  const dsKey = getDeepSeekKey();
+  const cached = Store.get(EDITION_CACHE_KEY);
+
+  // 若当日已有定版，且不是刚填入新 DeepSeek Key 要求精编升级，则直接秒开定版（每天最多一版）
+  if (
+    !forceReprintForNewKey &&
+    cached &&
+    cached.editionId === win.editionId &&
+    !cached.sheet?.isOfflineNotice &&
+    !(dsKey && !cached.sheet?.composedByDeepSeek)
+  ) {
+    renderNewspaper(cached, win, true);
+    return;
+  }
+
+  busy = true;
+  $('#refreshEditionBtn').disabled = true;
+  $('#printingOverlay').hidden = false;
+  $('#printingStepText').textContent = `正在采集 ${win.rangeZh} 实时新闻…`;
+
+  let sheet;
+  try {
+    const articles = await harvest24hNews(win);
+    if (!articles || articles.length === 0) {
+      throw new Error('empty');
+    }
+
+    if (dsKey) {
+      $('#printingStepText').textContent = 'DeepSeek 总编正在撰写头版头条、专栏与《新安时评》…';
+      try {
+        sheet = await typesetWithDeepSeek(articles, win, dsKey);
+      } catch (dsErr) {
+        console.warn('[DeepSeek 撰稿回退至直排]', dsErr);
+        sheet = layoutPureBroadsheet(articles, win);
+        $('#pressMsg').textContent = `DeepSeek 调用失败（${dsErr.message}），已使用实时新闻直排`;
+      }
+    } else {
+      sheet = layoutPureBroadsheet(articles, win);
+    }
+  } catch (err) {
+    if (cached && cached.editionId === win.editionId && !cached.sheet?.isOfflineNotice) {
+      busy = false;
+      $('#refreshEditionBtn').disabled = false;
+      $('#printingOverlay').hidden = true;
+      renderNewspaper(cached, win, true);
+      return;
+    }
+    sheet = buildOfflineNoticeSheet(win);
+  }
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const record = {
+    editionId: win.editionId,
+    printedAtMs: now.getTime(),
+    printedTimeStr: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    sheet,
+  };
+
+  if (!sheet.isOfflineNotice) {
+    Store.set(EDITION_CACHE_KEY, record);
+  }
+
+  busy = false;
+  $('#refreshEditionBtn').disabled = false;
+  $('#printingOverlay').hidden = true;
+  renderNewspaper(record, win, false);
+}
+
+/* DeepSeek 密钥弹窗交互 */
+$('#dsKeyBtn').addEventListener('click', () => {
+  $('#dsKeyInput').value = getDeepSeekKey();
+  $('#dsModal').hidden = false;
+  setTimeout(() => $('#dsKeyInput').focus(), 30);
+});
+
+function closeDsModal() {
+  $('#dsModal').hidden = true;
+}
+
+$('#dsCloseBtn').addEventListener('click', closeDsModal);
+$('#dsCancelBtn').addEventListener('click', closeDsModal);
+$('#dsModal').addEventListener('click', (e) => {
+  if (e.target === $('#dsModal')) closeDsModal();
+});
+
+$('#dsClearBtn').addEventListener('click', () => {
+  Store.set(DS_KEY_STORAGE, '');
+  $('#dsKeyInput').value = '';
+  updateDsButtonState();
+});
+
+$('#dsSaveBtn').addEventListener('click', () => {
+  const val = $('#dsKeyInput').value.trim();
+  Store.set(DS_KEY_STORAGE, val);
+  closeDsModal();
+  ensureDailyEdition(true);
+});
+
+$('#refreshEditionBtn').addEventListener('click', () => ensureDailyEdition(false));
+$('#printBtn').addEventListener('click', () => window.print());
+
+/* 启动核验今日版 */
+ensureDailyEdition(false);
+</script>
+</body>
+</html>

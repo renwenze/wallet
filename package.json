@@ -1,0 +1,10 @@
+{
+  "name": "wallet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "macOS single-file HTML mini-tools container",
+  "scripts": {
+    "dev": "cd src-tauri && cargo run",
+    "build:dmg": "bash scripts/build-dmg.sh"
+  }
+}

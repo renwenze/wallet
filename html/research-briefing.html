@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>科研早报 — 大模型·智能体·人机交互专刊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23fcfbf8' stroke='%23141518' stroke-width='1.5'/%3E%3Crect x='3' y='3' width='26' height='5.5' fill='%239e1b1e'/%3E%3Ctext x='16' y='24.5' font-size='16.5' font-weight='700' font-family='Georgia,Times,serif' fill='%23141518' text-anchor='middle'%3E%CE%A6%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --canvas-bg: #e5e4df;
+    --journal-paper: #fcfbf8;
+    --journal-tint: #f5f3ee;
+    --journal-box: #f2f0ea;
+    --ink: #121316;
+    --ink-2: #2f3237;
+    --muted: #656972;
+    --rule: #d8d5cc;
+    --rule-strong: #18191c;
+    --nature-red: #9e1b1e;
+    --nature-red-soft: rgba(158, 27, 30, 0.09);
+    --science-navy: #1b3b5f;
+    --hci-teal: #185c57;
+    --app-amber: #7c4a12;
+    --serif: Georgia, "Times New Roman", "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+    --sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--canvas-bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font-family: var(--sans);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ==================== 顶部学术编辑部控制条（打印自动隐藏） ==================== */
+  .utility-bar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 7px 22px;
+    background: #141518;
+    color: #f4f3ef;
+    border-bottom: 2px solid var(--nature-red);
+    font-family: var(--sans);
+    font-size: 12px;
+  }
+
+  .u-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .u-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: var(--nature-red);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .u-badge.locked {
+    background: #23533a;
+  }
+
+  .u-badge.warn {
+    background: #805117;
+  }
+
+  .u-status {
+    color: #cfd2d8;
+    font-size: 12px;
+  }
+
+  .u-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .u-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f3ef;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+
+  .u-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+
+  .u-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .u-btn.primary {
+    background: var(--nature-red);
+    border-color: var(--nature-red);
+    color: #fff;
+  }
+
+  .u-btn.primary:hover:not(:disabled) {
+    background: #b82226;
+  }
+
+  .u-btn.ds-ready {
+    border-color: rgba(126, 214, 158, 0.48);
+    color: #bcefd0;
+  }
+
+  /* ==================== 期刊正文页容器 ==================== */
+  .journal-outer {
+    padding: 24px 18px 48px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .journal-sheet {
+    width: 100%;
+    max-width: 1160px;
+    background: var(--journal-paper);
+    padding: 30px 40px 36px;
+    box-shadow:
+      0 16px 44px rgba(15, 18, 24, 0.16),
+      0 1px 3px rgba(15, 18, 24, 0.1),
+      inset 0 0 0 1px rgba(18, 19, 22, 0.1);
+  }
+
+  /* ==================== Nature / Science 风格学术刊头 ==================== */
+  .journal-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 4px solid var(--nature-red);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .journal-masthead {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: end;
+    padding: 16px 0 15px;
+    border-bottom: 1.5px solid var(--rule-strong);
+  }
+
+  .jm-brand-kicker {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--nature-red);
+    margin-bottom: 4px;
+  }
+
+  .jm-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    color: var(--ink);
+  }
+
+  .jm-title span.zh {
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    margin-left: 12px;
+    vertical-align: 3px;
+  }
+
+  .jm-scopes {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+    border-left: 2px solid var(--nature-red);
+    padding-left: 12px;
+    font-family: var(--sans);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .jm-scopes strong {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--nature-red);
+    margin-right: 4px;
+  }
+
+  /* 刊期数据与学科过滤栏 */
+  .issue-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule-strong);
+    font-family: var(--sans);
+    font-size: 11.5px;
+  }
+
+  .window-spec {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .window-spec code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--nature-red);
+    font-weight: 700;
+  }
+
+  .filter-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .filter-tab {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.12s, border-color 0.12s, background 0.12s;
+  }
+
+  .filter-tab:hover {
+    color: var(--ink);
+  }
+
+  .filter-tab.active {
+    border-color: var(--rule-strong);
+    background: var(--ink);
+    color: #fff;
+  }
+
+  /* ==================== 通用学术标签与排版原子 ==================== */
+  .sec-banner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 7px 0 6px;
+    margin-bottom: 16px;
+  }
+
+  .sec-banner.first {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .sec-title-en {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--nature-red);
+  }
+
+  .sec-title-zh {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-left: 8px;
+  }
+
+  .sec-subnote {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .domain-tag {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 6.5px;
+    border: 1px solid currentColor;
+  }
+
+  .domain-tag.llm {
+    color: var(--nature-red);
+    background: rgba(158, 27, 30, 0.05);
+  }
+
+  .domain-tag.agent {
+    color: var(--science-navy);
+    background: rgba(27, 59, 95, 0.05);
+  }
+
+  .domain-tag.hci {
+    color: var(--hci-teal);
+    background: rgba(24, 92, 87, 0.06);
+  }
+
+  .domain-tag.app {
+    color: var(--app-amber);
+    background: rgba(124, 74, 18, 0.07);
+  }
+
+  /* ==================== 主版双栏结构 ==================== */
+  .journal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 28px;
+    padding-top: 18px;
+  }
+
+  .primary-column {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  /* 1. Cover Perspective / 头条重点论文解读 */
+  .cover-feature {
+    padding-bottom: 6px;
+  }
+
+  .cf-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+
+  .cite-id {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .cf-headline {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .cf-headline a,
+  .paper-title a,
+  .app-title a,
+  .repo-name a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cf-headline a:hover,
+  .paper-title a:hover,
+  .app-title a:hover,
+  .repo-name a:hover {
+    color: var(--nature-red);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .cf-orig-title {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+
+  .cf-authors {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-2);
+    margin-bottom: 13px;
+  }
+
+  /* Nature "At a Glance" 学术要点提炼框 */
+  .significance-box {
+    border-left: 3.5px solid var(--nature-red);
+    background: var(--journal-box);
+    padding: 11px 15px;
+    margin-bottom: 14px;
+  }
+
+  .sig-label {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--nature-red);
+    margin-bottom: 4px;
+  }
+
+  .sig-text {
+    font-size: 14px;
+    line-height: 1.66;
+    color: var(--ink);
+  }
+
+  .cf-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .cf-body-grid.with-fig {
+    grid-template-columns: minmax(0, 1.35fr) 236px;
+  }
+
+  .cf-prose {
+    font-size: 14.4px;
+    line-height: 1.8;
+    color: var(--ink-2);
+    text-align: justify;
+  }
+
+  .cf-prose p {
+    margin: 0 0 10px;
+  }
+
+  .dropcap-sci {
+    float: left;
+    font-family: var(--serif);
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 0.86;
+    padding: 3px 8px 0 0;
+    color: var(--nature-red);
+  }
+
+  .fig-box {
+    border: 1px solid var(--rule);
+    background: #fff;
+    padding: 7px;
+    margin: 0;
+  }
+
+  .fig-img-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    overflow: hidden;
+    background: var(--journal-tint);
+    border: 1px solid #e6e3da;
+  }
+
+  .fig-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .fig-caption {
+    margin-top: 6px;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    line-height: 1.48;
+    color: var(--muted);
+  }
+
+  .fig-caption strong {
+    color: var(--ink);
+  }
+
+  .scholar-links {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .s-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--nature-red);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(158, 27, 30, 0.3);
+    padding-bottom: 1px;
+  }
+
+  .s-link:hover {
+    border-bottom-color: var(--nature-red);
+  }
+
+  .s-link.navy {
+    color: var(--science-navy);
+    border-bottom-color: rgba(27, 59, 95, 0.3);
+  }
+
+  /* 2. Research Briefings · arXiv 论文双栏矩阵 */
+  .papers-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 22px;
+  }
+
+  .paper-card {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .paper-title {
+    margin: 7px 0 4px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.34;
+    color: var(--ink);
+  }
+
+  .paper-sub-en {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    line-height: 1.38;
+  }
+
+  .paper-authors {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  .paper-abstract {
+    font-size: 13.2px;
+    line-height: 1.72;
+    color: var(--ink-2);
+    text-align: justify;
+    flex: 1;
+  }
+
+  /* 3. Shipped Applications & Interactive Systems（正式发布应用与系统专栏） */
+  .apps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .app-card {
+    border: 1px solid var(--rule-strong);
+    background: var(--journal-tint);
+    padding: 13px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .app-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .release-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1.5px 6px;
+    background: var(--ink);
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  .app-title {
+    margin: 2px 0;
+    font-family: var(--sans);
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+
+  .app-desc {
+    font-size: 13px;
+    line-height: 1.66;
+    color: var(--ink-2);
+    flex: 1;
+  }
+
+  .app-paradigm {
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--hci-teal);
+    font-weight: 600;
+    border-top: 1px dashed var(--rule);
+    padding-top: 6px;
+  }
+
+  /* ==================== 右侧栏：GitHub 活跃仓库 & 交叉研判 ==================== */
+  .side-column {
+    border-left: 1px solid var(--rule-strong);
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .repo-panel {
+    border-top: 3px solid var(--science-navy);
+    background: var(--journal-tint);
+    padding: 13px 14px;
+  }
+
+  .rp-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .rp-title {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--science-navy);
+  }
+
+  .rp-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .repo-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .repo-item {
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .repo-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .repo-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+
+  .repo-name {
+    font-family: var(--mono);
+    font-size: 12.2px;
+    font-weight: 700;
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  .repo-stars {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--nature-red);
+    white-space: nowrap;
+  }
+
+  .repo-desc {
+    font-size: 12.2px;
+    line-height: 1.58;
+    color: var(--ink-2);
+    margin: 4px 0 5px;
+  }
+
+  .repo-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  /* 学科交叉趋势研判专栏 (Nature Synthesis) */
+  .synthesis-box {
+    border: 1px solid var(--rule-strong);
+    background: #fff;
+    padding: 14px 15px;
+  }
+
+  .syn-kicker {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--nature-red);
+    margin-bottom: 4px;
+  }
+
+  .syn-title {
+    margin: 0 0 8px;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .syn-body {
+    font-size: 13px;
+    line-height: 1.72;
+    color: var(--ink-2);
+    text-align: justify;
+  }
+
+  /* 雷达指标小表 */
+  .metrics-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 11px;
+  }
+
+  .metrics-table th,
+  .metrics-table td {
+    padding: 5px 4px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+
+  .metrics-table th {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  .metrics-table td.num {
+    font-family: var(--mono);
+    font-weight: 700;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  /* 刊尾学术版权栏 */
+  .journal-footer {
+    margin-top: 26px;
+    padding-top: 10px;
+    border-top: 2px solid var(--rule-strong);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    color: var(--muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* 加载与弹窗 */
+  .loading-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(18, 19, 22, 0.72);
+    backdrop-filter: blur(3px);
+    display: grid;
+    place-items: center;
+  }
+
+  .loading-box {
+    background: var(--journal-paper);
+    border: 2px solid var(--ink);
+    padding: 26px 34px;
+    max-width: 410px;
+    text-align: center;
+    box-shadow: 10px 10px 0 var(--ink);
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    margin: 0 auto 12px;
+    border: 3px solid var(--rule);
+    border-top-color: var(--nature-red);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(15, 16, 19, 0.65);
+    display: grid;
+    place-items: center;
+    padding: 18px;
+  }
+
+  .ds-modal {
+    width: 100%;
+    max-width: 450px;
+    background: var(--journal-paper);
+    border: 2px solid var(--ink);
+    box-shadow: 10px 10px 0 rgba(18, 19, 22, 0.92);
+    font-family: var(--sans);
+  }
+
+  .ds-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .ds-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ds-desc {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+
+  .ds-input {
+    width: 100%;
+    border: 1.5px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-family: var(--mono);
+    outline: none;
+  }
+
+  .ds-input:focus {
+    box-shadow: inset 3px 0 0 var(--nature-red);
+  }
+
+  .ds-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--rule);
+    background: var(--journal-tint);
+  }
+
+  @media (max-width: 960px) {
+    .journal-masthead,
+    .journal-grid,
+    .cf-body-grid.with-fig,
+    .papers-grid,
+    .apps-grid {
+      grid-template-columns: 1fr;
+    }
+    .side-column {
+      border-left: 0;
+      border-top: 2px solid var(--rule-strong);
+      padding-left: 0;
+      padding-top: 20px;
+    }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .utility-bar, .loading-backdrop, .modal-backdrop, .filter-strip { display: none !important; }
+    .journal-outer { padding: 0; }
+    .journal-sheet { box-shadow: none; max-width: none; padding: 12px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部屏幕控制条（打印自动隐藏） -->
+<div class="utility-bar">
+  <div class="u-left">
+    <span id="statusBadge" class="u-badge">Checking Issue</span>
+    <span id="statusText" class="u-status">每日早 06:00 截稿出刊 · 每天最多一版</span>
+  </div>
+  <div class="u-actions">
+    <button id="refreshBtn" class="u-btn primary" type="button">
+      ↻ 刷新 / 核验今日刊
+    </button>
+    <button id="dsBtn" class="u-btn" type="button" title="自动共享或配置 DeepSeek API Key 进行学术深度编译与双语评述">
+      DeepSeek 学术主编
+    </button>
+    <button id="printBtn" class="u-btn" type="button">
+      🖨 导出学术简报 PDF
+    </button>
+  </div>
+</div>
+
+<!-- Nature / Science 风格期刊主体 -->
+<div class="journal-outer">
+  <article class="journal-sheet">
+    <!-- 顶部刊号与学科索引 -->
+    <div class="journal-meta-top">
+      <span id="volMetaLabel">VOL. 01 · ISSUE 2026-12-20 · DAILY BRIEFING</span>
+      <span>ARXIV · GITHUB · SHIPPED AI SYSTEMS</span>
+      <span id="dateEnLabel">20 DECEMBER 2026</span>
+    </div>
+
+    <!-- 学术大刊头 -->
+    <header class="journal-masthead">
+      <div>
+        <div class="jm-brand-kicker">Nature / Science Style · Daily Research Briefing</div>
+        <h1 class="jm-title">Frontier Briefing<span class="zh">前沿科研早报</span></h1>
+      </div>
+      <div class="jm-scopes">
+        <div><strong>Ⅰ</strong> 大模型前沿与架构 (LLM Frontier &amp; Architecture)</div>
+        <div><strong>Ⅱ</strong> 智能体交互 · 记忆 · 安全 (Agent Interaction, Memory &amp; Safety)</div>
+        <div><strong>Ⅲ</strong> 人机交互交叉与正式发布系统 (AI × HCI &amp; Shipped Apps)</div>
+      </div>
+    </header>
+
+    <!-- 截稿窗口与交互筛选 -->
+    <div class="issue-subbar">
+      <div class="window-spec">
+        观测窗口 (24h Cutoff): <code id="windowCodeLabel">昨日 06:00 — 今日 06:00 CST</code>
+      </div>
+      <div class="filter-strip" id="filterStrip">
+        <button class="filter-tab active" data-filter="all" type="button">全部专刊 (All)</button>
+        <button class="filter-tab" data-filter="llm" type="button">大模型架构</button>
+        <button class="filter-tab" data-filter="agent" type="button">智能体 (交互/记忆/安全)</button>
+        <button class="filter-tab" data-filter="hci" type="button">人机交互交叉</button>
+        <button class="filter-tab" data-filter="app" type="button">发布应用 &amp; GitHub</button>
+      </div>
+    </div>
+
+    <!-- 主内容双栏 -->
+    <div class="journal-grid">
+      <div class="primary-column">
+        <!-- 1. Cover Perspective / 头条重点研究深度解读 -->
+        <section id="coverSection" class="cover-feature" data-sec="papers">
+          <div class="sec-banner first">
+            <div>
+              <span class="sec-title-en">News &amp; Views · Cover Highlight</span>
+              <span class="sec-title-zh">封面焦点研究</span>
+            </div>
+            <span id="arxivBatchNote" class="sec-subnote">arXiv Preprint Signal</span>
+          </div>
+          <div id="coverContent"></div>
+        </section>
+
+        <!-- 2. Preprint Digest / arXiv 精选论文 -->
+        <section id="papersSection" data-sec="papers">
+          <div class="sec-banner">
+            <div>
+              <span class="sec-title-en">Research Briefings · Preprints</span>
+              <span class="sec-title-zh">arXiv 前沿论文精选</span>
+            </div>
+            <span class="sec-subnote">cs.CL · cs.AI · cs.HC · cs.CR</span>
+          </div>
+          <div id="papersGrid" class="papers-grid"></div>
+        </section>
+
+        <!-- 3. Shipped Applications & Interactive Systems / 正式发布应用（如 Skydive 类） -->
+        <section id="appsSection" data-sec="apps">
+          <div class="sec-banner">
+            <div>
+              <span class="sec-title-en">Systems &amp; Applications in Practice</span>
+              <span class="sec-title-zh">正式发布应用与交互系统</span>
+            </div>
+            <span class="sec-subnote">Shipped Apps · Launches · v1.0 Releases</span>
+          </div>
+          <div id="appsGrid" class="apps-grid"></div>
+        </section>
+      </div>
+
+      <!-- 右侧栏：GitHub 研究开源仓库 + 交叉趋势研判 + 信号统计 -->
+      <aside class="side-column">
+        <section class="repo-panel" id="reposPanel">
+          <div class="rp-head">
+            <span class="rp-title">GitHub Research &amp; Code</span>
+            <span class="rp-sub">24h Active</span>
+          </div>
+          <ul id="repoList" class="repo-list"></ul>
+        </section>
+
+        <section class="synthesis-box">
+          <div class="syn-kicker">Editorial Perspective</div>
+          <h3 class="syn-title">学科交叉趋势研判</h3>
+          <div id="synthesisText" class="syn-body"></div>
+        </section>
+
+        <section>
+          <div class="sec-banner" style="margin-bottom:8px">
+            <span class="sec-title-en">Signal Telemetry</span>
+            <span class="sec-subnote">24h Corpus</span>
+          </div>
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>方向维度</th>
+                <th style="text-align:right">命中条目</th>
+              </tr>
+            </thead>
+            <tbody id="telemetryBody"></tbody>
+          </table>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="journal-footer">
+      <span id="footerLeft">FRONTIER BRIEFING · COMPUTATIONAL INTELLIGENCE &amp; HUMAN–AI INTERACTION</span>
+      <span>PUBLISHED DAILY AT 06:00 CST · SINGLE-EDITION ARCHIVE</span>
+    </footer>
+  </article>
+</div>
+
+<!-- 加载遮罩 -->
+<div id="loadingOverlay" class="loading-backdrop" hidden>
+  <div class="loading-box">
+    <div class="spinner"></div>
+    <div style="font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:6px">Compiling Daily Research Issue</div>
+    <div id="loadingStepText" style="font-family:var(--sans);font-size:12px;color:var(--muted);line-height:1.6">
+      正在检索 arXiv (cs.CL/AI/HC/CR)、GitHub 与新发布应用动态…
+    </div>
+  </div>
+</div>
+
+<!-- DeepSeek 学术主编密钥弹窗（自动与《新安晚报》共享密钥） -->
+<div id="dsModal" class="modal-backdrop" hidden>
+  <div class="ds-modal" role="dialog" aria-modal="true">
+    <div class="ds-head">
+      <span>DeepSeek 学术主编密钥</span>
+      <button id="dsCloseBtn" class="u-btn" style="padding:1px 7px" type="button">✕</button>
+    </div>
+    <div class="ds-body">
+      <div class="ds-desc">
+        本刊直接免费拉取 arXiv、GitHub 与新发布产品源（无需额外 API）。若你已在《新安晚报》填过 <strong>DeepSeek API Key</strong>，此处会自动共享启用；启用后由 <code>deepseek-chat</code> 以 <em>Nature / Science</em> 学术评述体裁编译中文深度导读与学科交叉研判。
+      </div>
+      <input id="dsKeyInput" class="ds-input" type="password" placeholder="sk-..." spellcheck="false" />
+    </div>
+    <div class="ds-foot">
+      <button id="dsClearBtn" class="u-btn" style="color:var(--ink);border-color:var(--rule-strong);margin-right:auto" type="button">清除</button>
+      <button id="dsCancelBtn" class="u-btn" style="color:var(--ink);border-color:var(--rule-strong)" type="button">取消</button>
+      <button id="dsSaveBtn" class="u-btn primary" type="button">保存并编印今日专刊</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   跨工具同源持久化存储（自动共享 Wallet 内已配置的 DeepSeek Key）
+   ================================================================ */
+const memStore = new Map();
+function resolveStorage() {
+  try {
+    const s = window.localStorage;
+    s.getItem('__rb_probe');
+    return s;
+  } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window && window.parent.localStorage) {
+      window.parent.localStorage.getItem('__rb_probe');
+      return window.parent.localStorage;
+    }
+  } catch (_) {}
+  return null;
+}
+
+const storageBackend = resolveStorage();
+const Store = {
+  get(key) {
+    try {
+      const raw = storageBackend ? storageBackend.getItem(key) : memStore.get(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  },
+  set(key, val) {
+    const str = JSON.stringify(val);
+    try {
+      if (storageBackend) storageBackend.setItem(key, str);
+      else memStore.set(key, str);
+    } catch (_) {
+      memStore.set(key, str);
+    }
+  },
+};
+
+const SHARED_DS_KEYS = ['wallet_shared_deepseek_key_v1', 'wallet_xinan_deepseek_key_v1'];
+const ISSUE_CACHE_KEY = 'wallet_research_briefing_issue_v2';
+
+function getDeepSeekKey() {
+  for (const k of SHARED_DS_KEYS) {
+    const v = Store.get(k);
+    if (typeof v === 'string' && v.trim()) return v.trim();
+  }
+  return '';
+}
+
+function saveDeepSeekKey(val) {
+  const clean = (val || '').trim();
+  for (const k of SHARED_DS_KEYS) {
+    Store.set(k, clean);
+  }
+}
+
+function syncDsBtnUI() {
+  const has = Boolean(getDeepSeekKey());
+  const btn = $('#dsBtn');
+  btn.classList.toggle('ds-ready', has);
+  btn.textContent = has ? '✓ DeepSeek 主编已启用' : 'DeepSeek 学术主编';
+}
+
+/* ================================================================
+   早 06:00 — 早 06:00 版期计算（每天最多一版）
+   ================================================================ */
+function computeIssueWindow(now = new Date()) {
+  const todaySix = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 6, 0, 0, 0);
+  const end = now.getTime() >= todaySix.getTime()
+    ? todaySix
+    : new Date(todaySix.getTime() - 24 * 3600 * 1000);
+  const start = new Date(end.getTime() - 24 * 3600 * 1000);
+
+  const pad = (n) => String(n).padStart(2, '0');
+  const fmtIsoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fmtZh = (d) => `${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const monthsEn = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+
+  // 用于 GitHub / OpenAlex 检索的近期起始日期（兼顾周末 arXiv 休刊批次）
+  const lookback3d = new Date(end.getTime() - 4 * 24 * 3600 * 1000);
+  const lookback7d = new Date(end.getTime() - 7 * 24 * 3600 * 1000);
+
+  return {
+    editionId: fmtIsoDate(end),
+    start,
+    end,
+    startMs: start.getTime(),
+    endMs: end.getTime(),
+    startSec: Math.floor(start.getTime() / 1000),
+    endSec: Math.floor(end.getTime() / 1000),
+    startIsoDate: fmtIsoDate(start),
+    lookback3dIso: fmtIsoDate(lookback3d),
+    lookback7dIso: fmtIsoDate(lookback7d),
+    dateEn: `${end.getDate()} ${monthsEn[end.getMonth()]} ${end.getFullYear()}`,
+    rangeZh: `${fmtZh(start)} — ${fmtZh(end)} CST`,
+  };
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
+}
+
+function cleanText(s) {
+  return String(s || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/* ================================================================
+   研究方向相关性打分与分类模型
+   方向 1 (llm): 大模型（前沿、架构）
+   方向 2 (agent): 智能体（交互、记忆、安全）
+   方向 3 (hci): 人机交互交叉（AI × HCI）
+   ================================================================ */
+const TAXONOMY_RULES = {
+  hci: {
+    tag: 'hci',
+    labelZh: 'AI × 人机交互',
+    labelEn: 'HUMAN–AI INTERACTION',
+    patterns: [
+      /\b(human-ai|human-computer|human-agent|human-in-the-loop|mixed-initiative|hci|cscw|uist)\b/i,
+      /\b(interactive\s+system|user\s+interface|generative\s+ui|canvas|cognitive\s+load|sensemaking|co-?creative|copilot|collaborative\s+interface|proactive\s+assistant|interaction\s+design|visual\s+workspace|skydive|desk\s*dive)\b/i,
+    ],
+    weight: 18,
+  },
+  agent_memory: {
+    tag: 'agent',
+    labelZh: '智能体 · 记忆',
+    labelEn: 'AGENT MEMORY',
+    patterns: [
+      /\b(agent\s+memory|episodic\s+memory|long-term\s+memory|working\s+memory|memory\s+bank|parametric\s+memory|experience\s+replay|context\s+compression|self-evolving|self-improving|personalization\s+memory|lifelong\s+agent)\b/i,
+    ],
+    weight: 20,
+  },
+  agent_safety: {
+    tag: 'agent',
+    labelZh: '智能体 · 安全',
+    labelEn: 'AGENT SAFETY',
+    patterns: [
+      /\b(agent\s+safety|ai\s+safety|safeguards?|prompt\s+injection|indirect\s+injection|jailbreak|guardrails?|zero-network\s+guard|red-?teaming|tool-?use\s+safety|sandboxing|sandbox|agent\s+security|trustworthy\s+agent|alignment|deception|safety\s+evaluation)\b/i,
+    ],
+    weight: 20,
+  },
+  agent_interaction: {
+    tag: 'agent',
+    labelZh: '智能体 · 交互',
+    labelEn: 'AGENT INTERACTION',
+    patterns: [
+      /\b(multi-?agent|computer-?use|gui\s+agent|browser\s+agent|os\s+agent|web\s+agent|mobile\s+agent|tool\s+calling|mcp|model\s+context\s+protocol|agentic|autonomous\s+agents?|agent\s+communication|orchestration|ai\s+agents?|for\s+agents)\b/i,
+    ],
+    weight: 17,
+  },
+  llm_arch: {
+    tag: 'llm',
+    labelZh: '大模型 · 架构与前沿',
+    labelEn: 'LLM ARCHITECTURE',
+    patterns: [
+      /\b(transformer|attention\s+mechanism|sparse\s+attention|linear\s+attention|mixture-?of-?experts|\bmoe\b|state\s+space|\bmamba\b|kv-?cache|hybrid\s+architecture|diffusion\s+llm|autoregressive|tokenization|long-?context|test-?time\s+compute|test-?time\s+scaling|reasoning\s+models?|post-?training|rlvr|open\s+models?|foundation\s+models?|llms?|large\s+language\s+models?|openai|anthropic|claude|deepseek)\b/i,
+    ],
+    weight: 14,
+  },
+};
+
+function scoreAndClassifyResearch(title, text, extraCat = '') {
+  const hay = `${title} ${text} ${extraCat}`;
+  let totalScore = 0;
+  let bestKey = 'llm_arch';
+  let bestHit = 0;
+
+  if (/cs\.HC/i.test(extraCat)) {
+    totalScore += 22;
+    bestKey = 'hci';
+    bestHit = 22;
+  }
+
+  for (const [key, rule] of Object.entries(TAXONOMY_RULES)) {
+    let sub = 0;
+    for (const re of rule.patterns) {
+      if (re.test(hay)) sub += rule.weight;
+    }
+    if (sub > 0) {
+      totalScore += sub;
+      if (sub > bestHit) {
+        bestHit = sub;
+        bestKey = key;
+      }
+    }
+  }
+
+  // 交叉加分：同时命中 Agent/LLM 与 HCI
+  const hitsHci = TAXONOMY_RULES.hci.patterns.some((r) => r.test(hay)) || /cs\.HC/i.test(extraCat);
+  const hitsAgentOrLlm =
+    TAXONOMY_RULES.agent_interaction.patterns.some((r) => r.test(hay)) ||
+    TAXONOMY_RULES.agent_memory.patterns.some((r) => r.test(hay)) ||
+    TAXONOMY_RULES.agent_safety.patterns.some((r) => r.test(hay)) ||
+    TAXONOMY_RULES.llm_arch.patterns.some((r) => r.test(hay));
+
+  if (hitsHci && hitsAgentOrLlm) {
+    totalScore += 25;
+    bestKey = 'hci';
+  }
+
+  const chosen = TAXONOMY_RULES[bestKey];
+  return {
+    score: totalScore,
+    domain: chosen.tag, // 'llm' | 'agent' | 'hci'
+    badgeZh: chosen.labelZh,
+    badgeEn: chosen.labelEn,
+  };
+}
+
+/* OpenAlex 倒排索引摘要还原 */
+function reconstructOpenAlexAbstract(inv) {
+  if (!inv || typeof inv !== 'object') return '';
+  const words = [];
+  for (const [word, positions] of Object.entries(inv)) {
+    if (Array.isArray(positions)) {
+      for (const pos of positions) {
+        words[pos] = word;
+      }
+    }
+  }
+  return words.filter(Boolean).join(' ');
+}
+
+/* ================================================================
+   三路实时学术与应用采集器（全部已验证支持浏览器 CORS 直连，免 API Key）
+   1. arXiv 论文：HuggingFace Daily Papers + arXiv 官方 RSS (cs.HC/AI/CL/CR) + OpenAlex arXiv 索引
+   2. GitHub 活跃研究与开源系统：GitHub Search Repositories API
+   3. 正式发布应用与系统（Skydive 等产品发布 / Show HN / Launch HN / 新版本发布）：HN Algolia + GitHub Releases/Apps
+   ================================================================ */
+async function fetchJsonWithTimeout(url, timeoutMs = 8000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const resp = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { 'Accept': 'application/json' },
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function harvestArxivPapers(win) {
+  const paperMap = new Map();
+
+  const addPaper = (p) => {
+    if (!p.title || p.title.length < 8) return;
+    const cls = scoreAndClassifyResearch(p.title, p.abstract, p.categories || '');
+    if (cls.score <= 0 && !p.fromCuratedDaily) return;
+
+    const normKey = (p.arxivId || p.title.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 32));
+    const inStrict24h = p.ts >= win.startMs && p.ts <= win.endMs + 12 * 3600 * 1000;
+    const rankScore = cls.score + (p.upvotes || 0) * 1.4 + (inStrict24h ? 22 : 0) + (p.githubRepo ? 12 : 0);
+
+    const existing = paperMap.get(normKey);
+    if (!existing || rankScore > existing.rankScore) {
+      paperMap.set(normKey, Object.assign({}, p, cls, {
+        inStrict24h,
+        rankScore,
+      }));
+    }
+  };
+
+  // A. HuggingFace Daily Papers（前沿大模型与智能体社区高信号论文 + 配图 + GitHub 关联）
+  const hfTask = fetchJsonWithTimeout('https://huggingface.co/api/daily_papers?limit=45')
+    .then((list) => {
+      if (!Array.isArray(list)) return;
+      for (const item of list) {
+        const p = item.paper || {};
+        const id = p.id || '';
+        const ts = Date.parse(p.submittedOnDailyAt || item.publishedAt || p.publishedAt || '') || win.endMs;
+        const authors = Array.isArray(p.authors)
+          ? p.authors.slice(0, 5).map((a) => a.name).filter(Boolean).join(', ') + (p.authors.length > 5 ? ' et al.' : '')
+          : 'arXiv Authors';
+        const org = p.organization?.fullname || p.organization?.name || '';
+
+        addPaper({
+          arxivId: id,
+          title: cleanText(p.title || item.title),
+          abstract: cleanText(p.summary || item.summary),
+          authors: org ? `${authors} (${org})` : authors,
+          url: id ? `https://arxiv.org/abs/${id}` : '',
+          pdfUrl: id ? `https://arxiv.org/pdf/${id}` : '',
+          githubRepo: p.githubRepo || '',
+          projectPage: p.projectPage || '',
+          thumbnail: item.thumbnail || '',
+          upvotes: Number(p.upvotes) || 0,
+          ts,
+          fromCuratedDaily: true,
+        });
+      }
+    })
+    .catch(() => {});
+
+  // B. arXiv 官方每日分类 RSS（重点覆盖 cs.HC 人机交互、cs.AI、cs.CL、cs.CR 安全）
+  const rssCats = ['cs.HC', 'cs.AI', 'cs.CL', 'cs.CR'];
+  const rssTasks = rssCats.map((cat) =>
+    fetchJsonWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(`https://rss.arxiv.org/rss/${cat}`)}`)
+      .then((data) => {
+        if (!data || !Array.isArray(data.items)) return;
+        for (const it of data.items) {
+          const link = it.link || '';
+          const m = link.match(/(\d{4}\.\d{4,5})/);
+          const id = m ? m[1] : '';
+          const rawDesc = cleanText(it.description || '').replace(/^arXiv:\S+\s+Announce Type:\s*\w+\s*Abstract:\s*/i, '');
+          const ts = Date.parse(String(it.pubDate || '').replace(/-/g, '/')) || win.endMs;
+          addPaper({
+            arxivId: id,
+            title: cleanText(it.title).replace(/\s*\(arXiv:[^)]+\)\s*$/i, ''),
+            abstract: rawDesc,
+            authors: cleanText(it.author) || `arXiv ${cat}`,
+            categories: cat,
+            url: link || (id ? `https://arxiv.org/abs/${id}` : ''),
+            pdfUrl: id ? `https://arxiv.org/pdf/${id}` : '',
+            ts,
+          });
+        }
+      })
+      .catch(() => {})
+  );
+
+  // C. OpenAlex arXiv 实时文献检索（保障周末 arXiv 休刊时也能精准覆盖最近一批 HCI + Agent + LLM 预印本）
+  const oaUrl = `https://api.openalex.org/works?filter=primary_location.source.id:S4306400194,from_publication_date:${win.lookback3dIso}&search=${encodeURIComponent('agent OR "language model" OR "human-AI" OR attention OR memory OR prompt injection')}&sort=publication_date:desc&per-page=30`;
+  const oaTask = fetchJsonWithTimeout(oaUrl)
+    .then((data) => {
+      if (!data || !Array.isArray(data.results)) return;
+      for (const w of data.results) {
+        const landing = w.primary_location?.landing_page_url || w.id || '';
+        const m = String(landing).match(/(\d{4}\.\d{4,5})/);
+        const id = m ? m[1] : '';
+        const abs = reconstructOpenAlexAbstract(w.abstract_inverted_index);
+        const authors = Array.isArray(w.authorships)
+          ? w.authorships.slice(0, 4).map((a) => a.author?.display_name).filter(Boolean).join(', ') + (w.authorships.length > 4 ? ' et al.' : '')
+          : 'arXiv Preprint';
+        const ts = Date.parse(w.publication_date || '') || win.endMs;
+
+        addPaper({
+          arxivId: id,
+          title: cleanText(w.title || w.display_name),
+          abstract: cleanText(abs),
+          authors,
+          url: id ? `https://arxiv.org/abs/${id}` : landing,
+          pdfUrl: id ? `https://arxiv.org/pdf/${id}` : '',
+          ts,
+        });
+      }
+    })
+    .catch(() => {});
+
+  await Promise.all([hfTask, ...rssTasks, oaTask]);
+
+  const all = [...paperMap.values()].sort((a, b) => b.rankScore - a.rankScore);
+  const strictCount = all.filter((p) => p.inStrict24h).length;
+  return { papers: all, strictCount };
+}
+
+async function harvestGitHubAndApps(win, papersForRepoFallback = []) {
+  const repos = [];
+  const apps = [];
+  const seenRepoNames = new Set();
+
+  // 注意：GitHub REST /search/repositories 旧版语法不支持圆括号 (...) 分组（会把括号当作字面字符导致 0 结果），
+  // 且未认证请求在并发过高时易触发二级限流，因此采用无括号语法并错峰顺序请求。
+  const ghQueryStrings = [
+    // 1. 过去 24h 内全新创建且已获关注的 AI / Agent / LLM / HCI 仓库
+    `agent OR llm OR mcp OR "computer use" created:>=${win.startIsoDate}`,
+    // 2. 近 7 天诞生且在过去 24h 持续推送更新的高星智能体交互 / 记忆 / Skydive 类桌面与交互应用
+    `"agent memory" OR "computer use" OR "multi-agent" OR mcp pushed:>=${win.startIsoDate} created:>=${win.lookback7dIso}`,
+    // 3. 近 7 天诞生且在过去 24h 活跃更新的智能体安全 / 人机交互 / 大模型架构仓库
+    `"agent safety" OR "prompt injection" OR "human-ai" OR "sparse attention" pushed:>=${win.startIsoDate} created:>=${win.lookback7dIso}`,
+  ];
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const ghTask = (async () => {
+    for (let qi = 0; qi < ghQueryStrings.length; qi++) {
+      if (qi > 0) await sleep(320);
+      const u = `https://api.github.com/search/repositories?q=${encodeURIComponent(ghQueryStrings[qi])}&sort=stars&order=desc&per_page=15`;
+      const res = await fetchJsonWithTimeout(u).catch(() => null);
+      if (!res || !Array.isArray(res.items)) continue;
+
+      for (const r of res.items) {
+        if (!r.full_name || seenRepoNames.has(r.full_name)) continue;
+        const desc = cleanText(r.description);
+        if (!desc || desc.length < 8) continue;
+
+        // 过滤无关短剧/影视/加密货币模板噪音，确保聚焦大模型、智能体与人机交互
+        if (/\b(short\s+drama|crypto|solana|trading\s+bot|meme\s+coin|casino)\b/i.test(`${r.full_name} ${desc}`)) {
+          continue;
+        }
+
+        const cls = scoreAndClassifyResearch(r.full_name, `${desc} ${(r.topics || []).join(' ')}`);
+        if (cls.score <= 0) continue;
+
+        seenRepoNames.add(r.full_name);
+        const createdToday = String(r.created_at || '').slice(0, 10) >= win.startIsoDate;
+
+        const item = {
+          fullName: r.full_name,
+          title: r.name,
+          description: desc,
+          url: r.html_url,
+          homepage: r.homepage || '',
+          stars: Number(r.stargazers_count) || 0,
+          language: r.language || 'Python',
+          topics: r.topics || [],
+          pushedAt: r.pushed_at,
+          domain: cls.domain,
+          badgeZh: cls.badgeZh,
+          score: cls.score + (createdToday ? 22 : 0) + Math.min(65, Math.log10((r.stargazers_count || 1) + 1) * 18),
+        };
+        repos.push(item);
+
+        // 若是正式发布的桌面端/Web 交互应用（如 DeskDive / Skydive 类系统、带独立主页或客户端形态），同步收入应用专栏
+        const hasLiveHomepage = r.homepage && /^https?:\/\//.test(r.homepage) && !r.homepage.includes('arxiv.org');
+        const looksLikeShippedApp = /\b(skydive|app|desktop|macos|windows|studio|workspace|canvas|client|browser|ide|ui)\b/i.test(`${r.name} ${desc}`);
+        if (hasLiveHomepage || (looksLikeShippedApp && (r.stargazers_count || 0) >= 25)) {
+          apps.push({
+            name: r.name,
+            subtitle: r.full_name,
+            description: desc,
+            url: hasLiveHomepage ? r.homepage : r.html_url,
+            repoUrl: r.html_url,
+            kindLabel: hasLiveHomepage ? 'SHIPPED APP' : 'RELEASED SYSTEM',
+            paradigm: cls.domain === 'hci'
+              ? '人机交互与可视化系统'
+              : (cls.domain === 'agent' ? '智能体交互与运行时应用' : '大模型系统与工程应用'),
+            metrics: `★ ${Number(r.stargazers_count || 0).toLocaleString('en-US')} · ${r.language || 'System'}`,
+            score: item.score + (hasLiveHomepage ? 18 : 8),
+          });
+        }
+      }
+    }
+
+    // 补充今日 arXiv 论文附带的官方开源代码仓库（避免极端情况下 GitHub 搜索限流导致右侧为空）
+    for (const p of papersForRepoFallback) {
+      if (!p.githubRepo) continue;
+      const m = p.githubRepo.match(/github\.com\/([^/]+\/[^/#?]+)/i);
+      if (!m) continue;
+      const fullName = m[1].replace(/\.git$/i, '');
+      if (seenRepoNames.has(fullName)) continue;
+      seenRepoNames.add(fullName);
+      repos.push({
+        fullName,
+        title: fullName.split('/')[1] || fullName,
+        description: `[arXiv:${p.arxivId || 'Paper'} 官方实现] ${p.title}`,
+        url: p.githubRepo,
+        homepage: p.projectPage || '',
+        stars: Number(p.githubStars) || 0,
+        language: 'Research Code',
+        domain: p.domain || 'llm',
+        badgeZh: p.badgeZh || '论文开源代码',
+        score: (p.score || 20) + 15,
+      });
+    }
+  })();
+
+  // 2. Hacker News Algolia（注意：Algolia query 参数不支持布尔 OR，直接按时间窗拉取 Show HN 与高热发布再在本地精准分类）
+  const hnStartSec = win.startSec - 12 * 3600;
+  const hnUrls = [
+    `https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=created_at_i>=${hnStartSec},created_at_i<=${win.endSec}&hitsPerPage=45`,
+    `https://hn.algolia.com/api/v1/search?tags=story&numericFilters=created_at_i>=${win.startSec},created_at_i<=${win.endSec},points>15&hitsPerPage=50`,
+  ];
+
+  const hnTask = Promise.all(
+    hnUrls.map((u) => fetchJsonWithTimeout(u).catch(() => null))
+  ).then((results) => {
+    const seenUrl = new Set();
+    for (const res of results) {
+      if (!res || !Array.isArray(res.hits)) continue;
+      for (const h of res.hits) {
+        const rawTitle = cleanText(h.title);
+        if (!rawTitle || /^(Ask HN|Tell HN)\s*:/i.test(rawTitle)) continue;
+
+        const extUrl = h.url || `https://news.ycombinator.com/item?id=${h.objectID}`;
+        if (seenUrl.has(extUrl)) continue;
+
+        const storyBody = cleanText(h.story_text || '');
+        const cls = scoreAndClassifyResearch(rawTitle, `${storyBody} ${extUrl}`);
+        if (cls.score <= 0) continue;
+
+        seenUrl.add(extUrl);
+        const isShowOrLaunch = /^(Show HN|Launch HN)\s*[:：–-]/i.test(rawTitle);
+        const in24h = h.created_at_i >= win.startSec && h.created_at_i <= win.endSec;
+        const cleanName = rawTitle.replace(/^(Show HN|Launch HN)\s*[:：–-]\s*/i, '');
+
+        apps.push({
+          name: cleanName,
+          subtitle: isShowOrLaunch ? 'Show HN · 新发布应用' : '行业动态与官方发布',
+          description: storyBody
+            ? storyBody.slice(0, 190)
+            : `${rawTitle}（24h 社区信号 ${h.points || 1} pts，技术讨论 ${h.num_comments || 0} 条）。`,
+          url: extUrl,
+          discussUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
+          kindLabel: isShowOrLaunch ? 'SHIPPED LAUNCH' : 'FRONTIER RELEASE',
+          paradigm: cls.badgeZh,
+          metrics: `${h.points || 1} pts · ${in24h ? '24h 窗口内' : '近期首发'}`,
+          score: cls.score + (isShowOrLaunch ? 26 : 8) + (in24h ? 18 : 0) + Math.min(45, (h.points || 0) * 0.05),
+        });
+      }
+    }
+  });
+
+  await Promise.all([ghTask, hnTask]);
+
+  repos.sort((a, b) => b.score - a.score);
+  apps.sort((a, b) => b.score - a.score);
+
+  const uniqueApps = [];
+  const appNames = new Set();
+  for (const a of apps) {
+    const k = a.name.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '').slice(0, 18);
+    if (appNames.has(k)) continue;
+    appNames.add(k);
+    uniqueApps.push(a);
+  }
+
+  return {
+    repos: repos.slice(0, 8),
+    apps: uniqueApps.slice(0, 6),
+  };
+}
+
+/* ================================================================
+   DeepSeek 学术主编深度编译（Nature / Science News & Views 体裁）
+   ================================================================ */
+async function synthesizeWithDeepSeek(papers, apps, repos, win, apiKey) {
+  const topPapers = papers.slice(0, 8);
+  const topApps = apps.slice(0, 5);
+  const topRepos = repos.slice(0, 6);
+
+  const paperCtx = topPapers
+    .map((p, i) => `[P${i}] (${p.badgeZh} | arXiv:${p.arxivId || 'preprint'} | ${p.authors})\nTitle: ${p.title}\nAbstract: ${(p.abstract || '').slice(0, 420)}`)
+    .join('\n\n');
+
+  const appCtx = topApps
+    .map((a, i) => `[A${i}] (${a.kindLabel} | ${a.metrics}) Name: ${a.name}\nDesc: ${a.description}`)
+    .join('\n\n');
+
+  const repoCtx = topRepos
+    .map((r, i) => `[R${i}] (${r.fullName} | ★${r.stars} | ${r.language}) Desc: ${r.description}`)
+    .join('\n\n');
+
+  const sysPrompt = `你是《Nature》与《Science》人工智能与人机交互专刊资深学术主编。读者是一位专注于【1. 大模型（前沿、架构）】【2. 智能体（交互、记忆、安全）】【3. 大模型/智能体与人机交互（HCI）交叉及正式发布应用（如 Skydive 这类可交互多智能体/AI 原生应用）】的研究者。
+请基于给定的过去 24 小时真实 arXiv 论文、新发布应用与 GitHub 仓库素材，撰写严谨、深刻、学术化（Nature News & Views 风格）的中文科研早报。严禁虚构不存在的论文或产品，严禁出现任何“API、提示词、缓存”等系统说明字眼。只输出合法 JSON 对象。`;
+
+  const userPrompt = `专刊截稿窗口：${win.rangeZh}。
+
+=== arXiv 候选论文 ===
+${paperCtx}
+
+=== 新发布应用与交互系统 ===
+${appCtx}
+
+=== GitHub 研究代码仓库 ===
+${repoCtx}
+
+请输出严格合法的 JSON，结构如下：
+{
+  "cover": {
+    "paperIndex": 0,
+    "headlineZh": "封面焦点论文学术中文主标题（精准凝练，16~30字）",
+    "atAGlance": "核心贡献与交叉启示（70~110字：点明解决了什么架构/智能体/交互瓶颈，提出何种机制，对读者的研究有何启发）",
+    "paragraphs": [
+      "第一段深度学术评述（背景、核心方法或架构机制剖析，130~175字）",
+      "第二段深度学术评述（实验发现、局限性或对智能体记忆/安全/人机交互设计的延伸价值，110~155字）"
+    ]
+  },
+  "paperDigests": [
+    { "paperIndex": 1, "titleZh": "学术中文标题", "digestZh": "95~135字结构化学术摘要（问题+核心机制+结论）" },
+    { "paperIndex": 2, "titleZh": "学术中文标题", "digestZh": "95~135字结构化学术摘要" },
+    { "paperIndex": 3, "titleZh": "学术中文标题", "digestZh": "95~135字结构化学术摘要" },
+    { "paperIndex": 4, "titleZh": "学术中文标题", "digestZh": "95~135字结构化学术摘要" }
+  ],
+  "appSpotlights": [
+    { "appIndex": 0, "summaryZh": "65~95字产品/系统功能与应用场景剖析", "paradigmZh": "交互范式/系统亮点（12~22字，如：可视化多智能体拓扑协同画布）" },
+    { "appIndex": 1, "summaryZh": "65~95字产品/系统剖析", "paradigmZh": "交互范式/系统亮点" },
+    { "appIndex": 2, "summaryZh": "65~95字产品/系统剖析", "paradigmZh": "交互范式/系统亮点" },
+    { "appIndex": 3, "summaryZh": "65~95字产品/系统剖析", "paradigmZh": "交互范式/系统亮点" }
+  ],
+  "repoNotes": [
+    { "repoIndex": 0, "noteZh": "38~58字中文技术定位说明" },
+    { "repoIndex": 1, "noteZh": "38~58字中文技术定位说明" },
+    { "repoIndex": 2, "noteZh": "38~58字中文技术定位说明" },
+    { "repoIndex": 3, "noteZh": "38~58字中文技术定位说明" },
+    { "repoIndex": 4, "noteZh": "38~58字中文技术定位说明" }
+  ],
+  "editorialSynthesis": "110~160字《今日学科交叉趋势研判》：串联今日大模型底层架构、智能体记忆/安全机制与人机交互界面演进之间的内在学术脉络。"
+}`;
+
+  const resp = await fetch('https://api.deepseek.com/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: 'deepseek-chat',
+      temperature: 0.35,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: sysPrompt },
+        { role: 'user', content: userPrompt },
+      ],
+    }),
+  });
+
+  if (!resp.ok) {
+    const t = await resp.text();
+    throw new Error(`DeepSeek ${resp.status}: ${t.slice(0, 90)}`);
+  }
+
+  const data = await resp.json();
+  return JSON.parse(data?.choices?.[0]?.message?.content || '{}');
+}
+
+/* ================================================================
+   组装最终专刊数据模型（支持 DeepSeek 精编 或 原生学术直排）
+   ================================================================ */
+function buildIssueModel(papers, strictArxivCount, apps, repos, aiJson, win) {
+  const topPapers = papers.slice(0, 8);
+  const coverIdx = Number.isInteger(aiJson?.cover?.paperIndex) && topPapers[aiJson.cover.paperIndex]
+    ? aiJson.cover.paperIndex
+    : 0;
+  const rawCover = topPapers[coverIdx] || topPapers[0] || null;
+
+  const cover = rawCover
+    ? Object.assign({}, rawCover, {
+        headlineDisplay: aiJson?.cover?.headlineZh || rawCover.title,
+        showOrigEn: Boolean(aiJson?.cover?.headlineZh),
+        atAGlance:
+          aiJson?.cover?.atAGlance ||
+          `聚焦 ${rawCover.badgeZh} 方向：该工作针对前沿模型与智能体系统的关键瓶颈提出了新的架构与机制设计（详见 arXiv:${rawCover.arxivId || 'Preprint'} 原文与开源实现）。`,
+        paragraphs:
+          Array.isArray(aiJson?.cover?.paragraphs) && aiJson.cover.paragraphs.length
+            ? aiJson.cover.paragraphs
+            : splitAcademicAbstract(rawCover.abstract),
+      })
+    : null;
+
+  // 其余精选论文（确保尽量同时覆盖 LLM / Agent / HCI 三个方向）
+  let briefingPapers = [];
+  if (Array.isArray(aiJson?.paperDigests) && aiJson.paperDigests.length) {
+    for (const d of aiJson.paperDigests) {
+      const p = topPapers[d.paperIndex];
+      if (p && p !== rawCover) {
+        briefingPapers.push(Object.assign({}, p, {
+          titleDisplay: d.titleZh || p.title,
+          showOrigEn: Boolean(d.titleZh),
+          digestDisplay: d.digestZh || (p.abstract || '').slice(0, 260),
+        }));
+      }
+    }
+  }
+  if (briefingPapers.length === 0) {
+    briefingPapers = topPapers
+      .filter((p) => p !== rawCover)
+      .slice(0, 4)
+      .map((p) => Object.assign({}, p, {
+        titleDisplay: p.title,
+        showOrigEn: false,
+        digestDisplay: (p.abstract || '').slice(0, 280) + ((p.abstract || '').length > 280 ? '…' : ''),
+      }));
+  }
+
+  // 正式发布应用与系统
+  const topApps = apps.slice(0, 4).map((a, idx) => {
+    const spot = Array.isArray(aiJson?.appSpotlights)
+      ? aiJson.appSpotlights.find((s) => s.appIndex === idx)
+      : null;
+    return Object.assign({}, a, {
+      descDisplay: spot?.summaryZh || a.description,
+      paradigmDisplay: spot?.paradigmZh || a.paradigm,
+    });
+  });
+
+  // GitHub 活跃仓库
+  const topRepos = repos.slice(0, 6).map((r, idx) => {
+    const note = Array.isArray(aiJson?.repoNotes)
+      ? aiJson.repoNotes.find((n) => n.repoIndex === idx)
+      : null;
+    return Object.assign({}, r, {
+      descDisplay: note?.noteZh || r.description,
+    });
+  });
+
+  const counts = {
+    llm: papers.filter((p) => p.domain === 'llm').length,
+    agent: papers.filter((p) => p.domain === 'agent').length,
+    hci: papers.filter((p) => p.domain === 'hci').length,
+    appsAndRepos: apps.length + repos.length,
+  };
+
+  const synthesis =
+    aiJson?.editorialSynthesis ||
+    `本期共检索匹配大模型架构（${counts.llm} 篇）、智能体交互/记忆/安全（${counts.agent} 篇）及人机交互交叉（${counts.hci} 篇）相关研究，并收录 ${apps.length} 项新近发布的应用系统与 ${repos.length} 个活跃开源仓库。从底层稀疏/混合注意力与推理扩展，到长程智能体记忆安全护栏，再到面向复杂工作流的可视化人机协同界面，研究正加速向可部署的交互式智能体系统收敛。`;
+
+  return {
+    composedByDeepSeek: Boolean(aiJson),
+    strictArxivCount,
+    cover,
+    papers: briefingPapers,
+    apps: topApps,
+    repos: topRepos,
+    counts,
+    synthesis,
+  };
+}
+
+function splitAcademicAbstract(abs) {
+  const clean = cleanText(abs);
+  if (clean.length < 220) return [clean];
+  const sents = clean.split(/(?<=\.\s)/).filter(Boolean);
+  if (sents.length >= 4) {
+    const mid = Math.ceil(sents.length / 2);
+    return [sents.slice(0, mid).join(''), sents.slice(mid).join('')];
+  }
+  return [clean];
+}
+
+/* ================================================================
+   渲染期刊版面 DOM
+   ================================================================ */
+let currentIssueRecord = null;
+let activeFilter = 'all';
+
+function renderIssue(record, win, fromCache) {
+  currentIssueRecord = record;
+  const issue = record.issue;
+
+  $('#volMetaLabel').textContent = `VOL. 01 · ISSUE ${record.editionId} · ${issue.composedByDeepSeek ? 'DEEPSEEK EDITORIAL EDITION' : 'DIRECT SIGNAL EDITION'}`;
+  $('#dateEnLabel').textContent = win.dateEn;
+  $('#windowCodeLabel').textContent = win.rangeZh;
+  $('#arxivBatchNote').textContent = issue.strictArxivCount > 0
+    ? `24h Window · ${issue.strictArxivCount} New Preprints`
+    : 'Latest arXiv Batch (Weekend Rollover)';
+
+  const badge = $('#statusBadge');
+  const status = $('#statusText');
+  if (issue.isOffline) {
+    badge.className = 'u-badge warn';
+    badge.textContent = 'Offline';
+    status.textContent = '网络暂未就绪，恢复联网后点击「刷新」即可生成今日专刊';
+  } else if (fromCache) {
+    badge.className = 'u-badge locked';
+    badge.textContent = '✓ Daily Edition Locked';
+    status.textContent = `当前已是今日最新专刊（${record.editionId}，每天最多一版，明日 06:00 解锁新刊）`;
+  } else {
+    badge.className = 'u-badge locked';
+    badge.textContent = '✓ Published';
+    status.textContent = `已完成 ${win.rangeZh} 科研与应用信号编印（定版时刻 ${record.printedTimeStr}）`;
+  }
+
+  // 1. Cover Highlight
+  const c = issue.cover;
+  if (c) {
+    const hasFig = Boolean(c.thumbnail);
+    const paras = (c.paragraphs || []).filter(Boolean);
+    const firstP = paras[0] || '';
+    const drop = [...firstP][0] || 'A';
+    const restP = [...firstP].slice(1).join('');
+    const moreP = paras.slice(1).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+
+    const figHtml = hasFig
+      ? `<figure class="fig-box">
+           <div class="fig-img-wrap">
+             <img src="${escapeHtml(c.thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.fig-box').style.display='none';this.closest('.cf-body-grid').classList.remove('with-fig');" />
+           </div>
+           <figcaption class="fig-caption"><strong>Fig. 1 |</strong> Visual abstract / overview from arXiv:${escapeHtml(c.arxivId || 'preprint')}.</figcaption>
+         </figure>`
+      : '';
+
+    $('#coverContent').innerHTML = `
+      <article data-domain="${escapeHtml(c.domain)}">
+        <div class="cf-meta-row">
+          <span class="domain-tag ${escapeHtml(c.domain)}">${escapeHtml(c.badgeZh)}</span>
+          ${c.arxivId ? `<span class="cite-id">arXiv:${escapeHtml(c.arxivId)}</span>` : ''}
+          ${c.upvotes ? `<span class="cite-id">▲ ${c.upvotes} community signals</span>` : ''}
+        </div>
+        <h2 class="cf-headline">
+          ${c.url ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">${escapeHtml(c.headlineDisplay)}</a>` : escapeHtml(c.headlineDisplay)}
+        </h2>
+        ${c.showOrigEn ? `<div class="cf-orig-title">${escapeHtml(c.title)}</div>` : ''}
+        <div class="cf-authors">${escapeHtml(c.authors || '')}</div>
+
+        <div class="significance-box">
+          <div class="sig-label">Significance &amp; Research Relevance</div>
+          <div class="sig-text">${escapeHtml(c.atAGlance)}</div>
+        </div>
+
+        <div class="cf-body-grid${hasFig ? ' with-fig' : ''}">
+          <div class="cf-prose">
+            <p><span class="dropcap-sci">${escapeHtml(drop)}</span>${escapeHtml(restP)}</p>
+            ${moreP}
+            <div class="scholar-links">
+              ${c.url ? `<a class="s-link" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">arXiv Abstract ↗</a>` : ''}
+              ${c.pdfUrl ? `<a class="s-link" href="${escapeHtml(c.pdfUrl)}" target="_blank" rel="noopener">PDF Full-Text ↗</a>` : ''}
+              ${c.githubRepo ? `<a class="s-link navy" href="${escapeHtml(c.githubRepo)}" target="_blank" rel="noopener">GitHub Code ↗</a>` : ''}
+              ${c.projectPage ? `<a class="s-link navy" href="${escapeHtml(c.projectPage)}" target="_blank" rel="noopener">Project Page ↗</a>` : ''}
+            </div>
+          </div>
+          ${figHtml}
+        </div>
+      </article>
+    `;
+  } else {
+    $('#coverContent').innerHTML = `<div style="color:var(--muted);font-size:13px">暂无匹配封面论文，请联网后点击顶部刷新。</div>`;
+  }
+
+  // 2. Preprint Digest Cards
+  $('#papersGrid').innerHTML = (issue.papers || [])
+    .map((p) => `
+      <article class="paper-card" data-domain="${escapeHtml(p.domain)}">
+        <div class="cf-meta-row" style="margin-bottom:2px">
+          <span class="domain-tag ${escapeHtml(p.domain)}">${escapeHtml(p.badgeZh)}</span>
+          ${p.arxivId ? `<span class="cite-id">arXiv:${escapeHtml(p.arxivId)}</span>` : ''}
+        </div>
+        <h3 class="paper-title">
+          ${p.url ? `<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${escapeHtml(p.titleDisplay)}</a>` : escapeHtml(p.titleDisplay)}
+        </h3>
+        ${p.showOrigEn ? `<div class="paper-sub-en">${escapeHtml(p.title)}</div>` : ''}
+        <div class="paper-authors">${escapeHtml(p.authors || '')}</div>
+        <div class="paper-abstract">${escapeHtml(p.digestDisplay || '')}</div>
+        <div class="scholar-links">
+          ${p.url ? `<a class="s-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">arXiv ↗</a>` : ''}
+          ${p.pdfUrl ? `<a class="s-link" href="${escapeHtml(p.pdfUrl)}" target="_blank" rel="noopener">PDF ↗</a>` : ''}
+          ${p.githubRepo ? `<a class="s-link navy" href="${escapeHtml(p.githubRepo)}" target="_blank" rel="noopener">Code ↗</a>` : ''}
+        </div>
+      </article>
+    `)
+    .join('');
+
+  // 3. Shipped Applications & Interactive Systems
+  $('#appsGrid').innerHTML = (issue.apps || []).length
+    ? issue.apps
+        .map((a) => `
+          <article class="app-card" data-domain="app">
+            <div class="app-top">
+              <span class="release-pill">${escapeHtml(a.kindLabel)}</span>
+              <span class="cite-id">${escapeHtml(a.metrics || '')}</span>
+            </div>
+            <h4 class="app-title">
+              <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">${escapeHtml(a.name)} ↗</a>
+            </h4>
+            <div class="app-desc">${escapeHtml(a.descDisplay || '')}</div>
+            <div class="app-paradigm">交互/系统特征：${escapeHtml(a.paradigmDisplay || '')}</div>
+            <div class="scholar-links" style="margin-top:4px">
+              <a class="s-link" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">访问应用 / 主页 ↗</a>
+              ${a.repoUrl ? `<a class="s-link navy" href="${escapeHtml(a.repoUrl)}" target="_blank" rel="noopener">源码仓库 ↗</a>` : ''}
+              ${a.discussUrl ? `<a class="s-link navy" href="${escapeHtml(a.discussUrl)}" target="_blank" rel="noopener">发布讨论 ↗</a>` : ''}
+            </div>
+          </article>
+        `)
+        .join('')
+    : `<div style="color:var(--muted);font-size:13px">本周期暂无新捕获应用发布条目。</div>`;
+
+  // 4. GitHub Active Repositories
+  $('#repoList').innerHTML = (issue.repos || [])
+    .map((r) => `
+      <li class="repo-item" data-domain="${escapeHtml(r.domain)}">
+        <div class="repo-head-row">
+          <span class="repo-name"><a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${escapeHtml(r.fullName)}</a></span>
+          <span class="repo-stars">★ ${Number(r.stars || 0).toLocaleString('en-US')}</span>
+        </div>
+        <div class="repo-desc">${escapeHtml(r.descDisplay || '')}</div>
+        <div class="repo-meta">
+          <span class="domain-tag ${escapeHtml(r.domain)}" style="font-size:9px;padding:1px 5px">${escapeHtml(r.badgeZh)}</span>
+          <span>${escapeHtml(r.language || '')}</span>
+          ${r.homepage ? `<a class="s-link" style="font-size:10.5px" href="${escapeHtml(r.homepage)}" target="_blank" rel="noopener">Demo ↗</a>` : ''}
+        </div>
+      </li>
+    `)
+    .join('');
+
+  // 5. Editorial Synthesis & Telemetry
+  $('#synthesisText').textContent = issue.synthesis || '';
+  const cts = issue.counts || { llm: 0, agent: 0, hci: 0, appsAndRepos: 0 };
+  $('#telemetryBody').innerHTML = `
+    <tr><td>Ⅰ. 大模型前沿与架构</td><td class="num">${cts.llm}</td></tr>
+    <tr><td>Ⅱ. 智能体 (交互 / 记忆 / 安全)</td><td class="num">${cts.agent}</td></tr>
+    <tr><td>Ⅲ. 人机交互交叉 (AI × HCI)</td><td class="num">${cts.hci}</td></tr>
+    <tr><td>Ⅳ. 新发布应用与活跃仓库</td><td class="num">${cts.appsAndRepos}</td></tr>
+  `;
+
+  applyDomainFilter(activeFilter);
+}
+
+function applyDomainFilter(filter) {
+  activeFilter = filter;
+  document.querySelectorAll('#filterStrip .filter-tab').forEach((b) =>
+    b.classList.toggle('active', b.dataset.filter === filter)
+  );
+
+  const coverSec = $('#coverSection');
+  const papersSec = $('#papersSection');
+  const appsSec = $('#appsSection');
+
+  if (filter === 'all') {
+    coverSec.hidden = false;
+    papersSec.hidden = false;
+    appsSec.hidden = false;
+    document.querySelectorAll('.paper-card').forEach((el) => (el.hidden = false));
+    return;
+  }
+
+  if (filter === 'app') {
+    coverSec.hidden = true;
+    papersSec.hidden = true;
+    appsSec.hidden = false;
+    return;
+  }
+
+  appsSec.hidden = false;
+  coverSec.hidden = false;
+  papersSec.hidden = false;
+
+  document.querySelectorAll('.paper-card').forEach((el) => {
+    el.hidden = el.dataset.domain !== filter;
+  });
+}
+
+/* ================================================================
+   主出刊流水线（严格遵守每天最多一版，自动复用 DeepSeek 密钥）
+   ================================================================ */
+let compiling = false;
+
+async function ensureDailyResearchIssue(forceRecompile = false) {
+  if (compiling) return;
+  syncDsBtnUI();
+
+  const win = computeIssueWindow(new Date());
+  const dsKey = getDeepSeekKey();
+  const cached = Store.get(ISSUE_CACHE_KEY);
+
+  if (
+    !forceRecompile &&
+    cached &&
+    cached.editionId === win.editionId &&
+    !cached.issue?.isOffline &&
+    !(dsKey && !cached.issue?.composedByDeepSeek)
+  ) {
+    renderIssue(cached, win, true);
+    return;
+  }
+
+  compiling = true;
+  $('#refreshBtn').disabled = true;
+  $('#loadingOverlay').hidden = false;
+  $('#loadingStepText').textContent = `正在并行检索 ${win.rangeZh} arXiv、GitHub 与新发布应用信号…`;
+
+  let issue;
+  try {
+    const { papers, strictCount } = await harvestArxivPapers(win);
+    const { repos, apps } = await harvestGitHubAndApps(win, papers);
+
+    if (papers.length === 0 && repos.length === 0 && apps.length === 0) {
+      throw new Error('offline');
+    }
+
+    let aiJson = null;
+    if (dsKey) {
+      $('#loadingStepText').textContent = 'DeepSeek 学术主编正在撰写 Nature/Science 风格中文评述与交叉研判…';
+      try {
+        aiJson = await synthesizeWithDeepSeek(papers, apps, repos, win, dsKey);
+      } catch (e) {
+        console.warn('[DeepSeek 编译回退至学术直排]', e);
+      }
+    }
+
+    issue = buildIssueModel(papers, strictCount, apps, repos, aiJson, win);
+  } catch (err) {
+    if (cached && cached.editionId === win.editionId && !cached.issue?.isOffline) {
+      compiling = false;
+      $('#refreshBtn').disabled = false;
+      $('#loadingOverlay').hidden = true;
+      renderIssue(cached, win, true);
+      return;
+    }
+    issue = {
+      isOffline: true,
+      cover: null,
+      papers: [],
+      apps: [],
+      repos: [],
+      counts: { llm: 0, agent: 0, hci: 0, appsAndRepos: 0 },
+      synthesis: '当前网络尚未连通学术数据源，恢复网络连接后点击顶部刷新即可生成今日专刊。',
+    };
+  }
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const record = {
+    editionId: win.editionId,
+    printedAtMs: now.getTime(),
+    printedTimeStr: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    issue,
+  };
+
+  if (!issue.isOffline) {
+    Store.set(ISSUE_CACHE_KEY, record);
+  }
+
+  compiling = false;
+  $('#refreshBtn').disabled = false;
+  $('#loadingOverlay').hidden = true;
+  renderIssue(record, win, false);
+}
+
+/* 事件绑定 */
+$('#filterStrip').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-filter]');
+  if (btn) applyDomainFilter(btn.dataset.filter);
+});
+
+$('#refreshBtn').addEventListener('click', () => ensureDailyResearchIssue(false));
+$('#printBtn').addEventListener('click', () => window.print());
+
+$('#dsBtn').addEventListener('click', () => {
+  $('#dsKeyInput').value = getDeepSeekKey();
+  $('#dsModal').hidden = false;
+  setTimeout(() => $('#dsKeyInput').focus(), 30);
+});
+
+function closeDsModal() {
+  $('#dsModal').hidden = true;
+}
+
+$('#dsCloseBtn').addEventListener('click', closeDsModal);
+$('#dsCancelBtn').addEventListener('click', closeDsModal);
+$('#dsModal').addEventListener('click', (e) => {
+  if (e.target === $('#dsModal')) closeDsModal();
+});
+
+$('#dsClearBtn').addEventListener('click', () => {
+  saveDeepSeekKey('');
+  $('#dsKeyInput').value = '';
+  syncDsBtnUI();
+});
+
+$('#dsSaveBtn').addEventListener('click', () => {
+  saveDeepSeekKey($('#dsKeyInput').value);
+  closeDsModal();
+  ensureDailyResearchIssue(true);
+});
+
+/* 启动自动核验今日早六点专刊 */
+ensureDailyResearchIssue(false);
+</script>
+</body>
+</html>

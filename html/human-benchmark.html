@@ -1,0 +1,2489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Benchmark — 八项人类认知与反应基准</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b87d1'/%3E%3Cpolygon points='18.5,4 8.5,17.5 15.5,17.5 13.5,28 23.5,14.5 16.5,14.5' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --hb-blue: #2b87d1;
+    --hb-blue-dark: #226eab;
+    --hb-red: #ce2636;
+    --hb-green: #4bdb6a;
+    --hb-amber: #e59a1a;
+    --bg: #f3f5f8;
+    --surface: #ffffff;
+    --ink: #1b2330;
+    --ink-2: #4a5568;
+    --muted: #828d9f;
+    --border: #dfe4ec;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+  }
+
+  input, textarea {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* ==================== 顶部导航栏 ==================== */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 22px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .brand-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 2px 4px;
+    color: var(--ink);
+  }
+
+  .bolt-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--hb-blue);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    box-shadow: 0 2px 8px rgba(43, 135, 209, 0.35);
+  }
+
+  .brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .top-nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .nav-pill {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-2);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .nav-pill:hover {
+    background: #edf1f7;
+    color: var(--ink);
+  }
+
+  .nav-pill.active {
+    background: rgba(43, 135, 209, 0.12);
+    color: var(--hb-blue);
+    border-color: rgba(43, 135, 209, 0.25);
+  }
+
+  .top-ops {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .op-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .op-btn:hover {
+    background: #f6f8fb;
+    color: var(--ink);
+  }
+
+  /* ==================== 交互舞台 Hero 区 ==================== */
+  .hero-arena {
+    width: 100%;
+    min-height: 440px;
+    background: var(--hb-blue);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px;
+    position: relative;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .hero-arena.flush {
+    padding: 0;
+  }
+
+  /* Reaction Time 独立全屏点击层：零过渡延迟、持久绑定事件 */
+  .rx-stage {
+    width: 100%;
+    min-height: 440px;
+    padding: 32px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: var(--hb-blue);
+    color: #ffffff;
+    transition: none !important;
+    outline: none;
+    touch-action: manipulation;
+  }
+
+  .rx-stage.state-wait-red {
+    background: var(--hb-red);
+    color: #ffffff;
+  }
+
+  .rx-stage.state-go-green {
+    background: var(--hb-green);
+    color: #0b2912;
+  }
+
+  .rx-stage.state-warn-amber {
+    background: var(--hb-amber);
+    color: #ffffff;
+  }
+
+  .rx-trials-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .rx-trial-pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .rx-stage.state-go-green .rx-trial-pill {
+    background: rgba(0, 0, 0, 0.12);
+  }
+
+  .cta-yellow {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    background: #ffd154;
+    color: #241d08;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    transition: transform 0.08s, filter 0.12s;
+    touch-action: manipulation;
+  }
+
+  .cta-yellow:hover {
+    filter: brightness(1.05);
+  }
+
+  .cta-yellow:active {
+    transform: scale(0.97);
+  }
+
+  .cta-ghost {
+    appearance: none;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    padding: 10px 22px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s;
+    touch-action: manipulation;
+  }
+
+  .cta-ghost:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .hero-icon-big {
+    font-size: 56px;
+    line-height: 1;
+    margin-bottom: 14px;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+    pointer-events: none;
+  }
+
+  .hero-h1 {
+    margin: 0 0 10px;
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .hero-sub {
+    margin: 0 0 24px;
+    font-size: 17px;
+    opacity: 0.92;
+    max-width: 580px;
+    text-align: center;
+    line-height: 1.55;
+  }
+
+  .hud-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 16px;
+    font-size: 15.5px;
+    font-weight: 700;
+    opacity: 0.96;
+  }
+
+  .hud-pill {
+    background: rgba(0, 0, 30, 0.2);
+    padding: 4px 12px;
+    border-radius: 99px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .hearts {
+    letter-spacing: 3px;
+    font-size: 18px;
+  }
+
+  /* ==================== 各专项测试组件 ==================== */
+  /* Sequence & Visual Memory 网格 */
+  .mem-grid {
+    display: grid;
+    gap: 10px;
+    width: min(324px, 78vw);
+    height: min(324px, 78vw);
+    touch-action: manipulation;
+  }
+
+  .mem-grid.watching .mem-tile {
+    cursor: default;
+  }
+
+  .mem-tile {
+    background: rgba(0, 0, 40, 0.24);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.1s ease, transform 0.08s ease;
+    touch-action: manipulation;
+  }
+
+  .mem-grid:not(.watching) .mem-tile:hover {
+    background: rgba(0, 0, 40, 0.34);
+  }
+
+  .mem-tile.lit {
+    background: #ffffff !important;
+    transform: scale(0.96);
+    box-shadow: 0 0 18px rgba(255, 255, 255, 0.55);
+  }
+
+  .mem-tile.missed-reveal {
+    background: rgba(255, 255, 255, 0.45) !important;
+    box-shadow: inset 0 0 0 3px #ffd154;
+  }
+
+  .mem-tile.wrong {
+    background: #1b2330 !important;
+    animation: shakeTile 0.25s ease;
+  }
+
+  @keyframes shakeTile {
+    0%, 100% { transform: translateX(0); }
+    30% { transform: translateX(-5px); }
+    70% { transform: translateX(5px); }
+  }
+
+  /* Aim Trainer 靶场：外层点击热区恒定 100% 尺寸不缩放，仅内层环动画 */
+  .aim-field {
+    position: relative;
+    width: min(780px, 92vw);
+    height: 360px;
+    border-radius: 12px;
+    background: rgba(0, 0, 30, 0.14);
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+
+  .bullseye {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    position: absolute;
+    width: 84px;
+    height: 84px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    cursor: crosshair;
+    outline: none;
+    touch-action: manipulation;
+  }
+
+  .bullseye-rings {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    pointer-events: none;
+    background:
+      radial-gradient(circle,
+        #ffffff 0 18%,
+        var(--hb-blue) 19% 36%,
+        #ffffff 37% 55%,
+        var(--hb-blue) 56% 74%,
+        #ffffff 75% 100%
+      );
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.26);
+    animation: popRings 0.1s cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+
+  @keyframes popRings {
+    from { transform: scale(0.6); opacity: 0.55; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .aim-miss-dot {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 110, 110, 0.9);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: fadeMiss 0.35s ease forwards;
+  }
+
+  @keyframes fadeMiss {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(0.7); }
+    to { opacity: 0; transform: translate(-50%, -50%) scale(1.7); }
+  }
+
+  /* Number Memory */
+  .big-number-flash {
+    font-family: var(--mono);
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 20px;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+  }
+
+  .timer-bar-track {
+    width: 240px;
+    height: 7px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+  }
+
+  .timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: #ffffff;
+    transform-origin: left center;
+  }
+
+  .num-answer-input {
+    width: min(360px, 84vw);
+    border: 2px solid rgba(255, 255, 255, 0.72);
+    border-radius: 10px;
+    background: rgba(0, 0, 30, 0.24);
+    color: #ffffff;
+    padding: 12px 16px;
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 800;
+    text-align: center;
+    letter-spacing: 0.08em;
+    outline: none;
+    margin-bottom: 16px;
+  }
+
+  .num-answer-input:focus {
+    border-color: #ffd154;
+    box-shadow: 0 0 0 3px rgba(255, 209, 84, 0.28);
+  }
+
+  .num-answer-input.shake {
+    animation: shakeTile 0.25s ease;
+    border-color: #ff8a8a;
+  }
+
+  /* Verbal Memory */
+  .verbal-word {
+    font-size: clamp(36px, 5vw, 54px);
+    font-weight: 800;
+    margin: 14px 0 28px;
+    letter-spacing: 0.02em;
+    min-height: 66px;
+    display: grid;
+    place-items: center;
+  }
+
+  .verbal-word.pop {
+    animation: wordPop 0.14s ease;
+  }
+
+  @keyframes wordPop {
+    from { transform: scale(0.92); opacity: 0.65; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* Chimp Test 8x5 矩阵 */
+  .chimp-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 8px;
+    width: min(590px, 92vw);
+    aspect-ratio: 8 / 5;
+    touch-action: manipulation;
+  }
+
+  .chimp-cell {
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: clamp(19px, 2.8vw, 27px);
+    font-weight: 800;
+  }
+
+  .chimp-cell.has-num {
+    appearance: none;
+    background: rgba(0, 0, 30, 0.12);
+    border: 3px solid rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.06s, border-color 0.1s, background 0.1s;
+    touch-action: manipulation;
+  }
+
+  .chimp-cell.has-num:hover {
+    border-color: rgba(255, 255, 255, 0.88);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .chimp-cell.masked {
+    background: #ffffff !important;
+    border-color: #ffffff !important;
+    color: transparent !important;
+  }
+
+  /* Typing Test */
+  .typing-card {
+    width: min(760px, 92vw);
+    background: rgba(255, 255, 255, 0.97);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 22px 26px;
+    font-family: var(--mono);
+    font-size: 18.5px;
+    line-height: 1.74;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    margin-bottom: 14px;
+    cursor: text;
+    outline: none;
+    border: 3px solid transparent;
+    transition: border-color 0.12s, box-shadow 0.12s;
+  }
+
+  .typing-card:focus,
+  .typing-card.active-focus {
+    border-color: #ffd154;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18), 0 0 0 3px rgba(255, 209, 84, 0.28);
+  }
+
+  .ty-char {
+    border-radius: 2px;
+  }
+  .ty-char.ok {
+    color: #15803d;
+    background: rgba(34, 197, 94, 0.14);
+  }
+  .ty-char.err {
+    color: #ffffff;
+    background: #dc2626;
+  }
+  .ty-char.cur {
+    box-shadow: inset 0 -2.5px 0 var(--hb-blue);
+    background: rgba(43, 135, 209, 0.18);
+  }
+
+  .ime-alert {
+    background: #ffd154;
+    color: #241d08;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+
+  /* ==================== 下方数据面板：总览网格 & 正态分布统计 ==================== */
+  .content-container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 26px 20px 48px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .test-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .test-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(43, 135, 209, 0.45);
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.12);
+  }
+
+  .tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tc-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: rgba(43, 135, 209, 0.1);
+    color: var(--hb-blue);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+  }
+
+  .tc-pct-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: #eef6fd;
+    color: var(--hb-blue);
+  }
+
+  .tc-title {
+    margin: 6px 0 3px;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .tc-en {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .tc-desc {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .tc-foot {
+    border-top: 1px solid #eef1f6;
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .tc-pb {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--hb-blue);
+  }
+
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+  }
+
+  .stat-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 22px;
+  }
+
+  .sp-title {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .sp-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .history-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 4px;
+    border-bottom: 1px dashed var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .pb-chip {
+    background: var(--hb-blue);
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+    margin-left: 6px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 20px;
+    background: var(--ink);
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 60;
+  }
+
+  @media (max-width: 820px) {
+    .analytics-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-h1 {
+      font-size: 32px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="topbar">
+  <button id="homeBrandBtn" class="brand-btn" type="button" title="返回八项基准总览">
+    <span class="bolt-badge">⚡</span>
+    <span class="brand-title">HUMAN BENCHMARK</span>
+  </button>
+
+  <nav class="top-nav-pills" id="topNavPills"></nav>
+
+  <div class="top-ops">
+    <button id="soundToggleBtn" class="op-btn" type="button">🔊 音效</button>
+    <button id="exportReportBtn" class="op-btn" type="button">导出档案</button>
+  </div>
+</header>
+
+<!-- 顶部沉浸式蓝色测试主舞台 -->
+<section id="heroArena" class="hero-arena"></section>
+
+<!-- 下方数据总览与人群正态分布对比区 -->
+<main id="bottomContent" class="content-container"></main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   持久化存储（兼容独立浏览器与 Wallet 同源存储）
+   ================================================================ */
+function resolveStorage() {
+  try { window.localStorage.getItem('__hb'); return window.localStorage; } catch (_) {}
+  try {
+    if (window.parent && window.parent !== window && window.parent.localStorage) {
+      window.parent.localStorage.getItem('__hb');
+      return window.parent.localStorage;
+    }
+  } catch (_) {}
+  return null;
+}
+const storeObj = resolveStorage();
+const STORE_KEY = 'wallet_human_benchmark_records_v1';
+
+function loadAllRecords() {
+  try {
+    const raw = storeObj ? storeObj.getItem(STORE_KEY) : null;
+    return raw ? JSON.parse(raw) : {};
+  } catch (_) {
+    return {};
+  }
+}
+function saveAllRecords(data) {
+  try {
+    if (storeObj) storeObj.setItem(STORE_KEY, JSON.stringify(data));
+  } catch (_) {}
+}
+
+let records = loadAllRecords();
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+}
+
+/* 剪贴板写入（含 WKWebView srcdoc 降级回退） */
+async function copyTextSafe(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+/* ================================================================
+   轻量音效合成器（异常全隔离，绝不阻断交互事件）
+   ================================================================ */
+class BenchAudio {
+  constructor() {
+    this.ctx = null;
+    this.on = true;
+  }
+  ensure() {
+    if (!this.on) return null;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+  tone(freq = 520, dur = 0.09, type = 'sine', gainVal = 0.13) {
+    try {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(Math.max(0.001, gainVal), t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.02);
+    } catch (_) {}
+  }
+  error() {
+    this.tone(175, 0.22, 'sawtooth', 0.11);
+  }
+  success() {
+    this.tone(587.33, 0.1, 'sine', 0.12);
+    setTimeout(() => this.tone(880, 0.16, 'sine', 0.12), 85);
+  }
+}
+const sfx = new BenchAudio();
+
+/* ================================================================
+   八大官方测试元数据与人群常模正态分布参数 (Mean / SD / 方向)
+   ================================================================ */
+const TESTS = [
+  {
+    id: 'reaction',
+    icon: '⚡',
+    zh: '反应速度',
+    en: 'Reaction Time',
+    unit: 'ms',
+    lowerBetter: true,
+    mean: 248,
+    sd: 38,
+    minAxis: 120,
+    maxAxis: 420,
+    desc: '屏幕由红转绿的瞬间立即点击，测量视觉神经反射延迟（5 轮均值）。',
+  },
+  {
+    id: 'sequence',
+    icon: '🟦',
+    zh: '序列记忆',
+    en: 'Sequence Memory',
+    unit: 'Level',
+    lowerBetter: false,
+    mean: 8.8,
+    sd: 3.4,
+    minAxis: 1,
+    maxAxis: 22,
+    desc: '记住方格依次亮起的先后顺序并复现，每过一关序列长度 +1。',
+  },
+  {
+    id: 'aim',
+    icon: '🎯',
+    zh: '瞄准训练',
+    en: 'Aim Trainer',
+    unit: 'ms',
+    lowerBetter: true,
+    mean: 435,
+    sd: 72,
+    minAxis: 210,
+    maxAxis: 720,
+    desc: '以最快速度连续精准击中 30 个随机靶心，统计单靶平均耗时。',
+  },
+  {
+    id: 'number',
+    icon: '🔢',
+    zh: '数字记忆',
+    en: 'Number Memory',
+    unit: '位',
+    lowerBetter: false,
+    mean: 7.4,
+    sd: 2.1,
+    minAxis: 2,
+    maxAxis: 16,
+    desc: '普通人瞬时工作记忆约为 7±2 位数字，测试你能准确记住多少位。',
+  },
+  {
+    id: 'verbal',
+    icon: '📖',
+    zh: '词汇记忆',
+    en: 'Verbal Memory',
+    unit: '词',
+    lowerBetter: false,
+    mean: 38,
+    sd: 22,
+    minAxis: 0,
+    maxAxis: 130,
+    desc: '判断当前出现的词在本次测试中是「见过 SEEN」还是「新词 NEW」，共 3 次容错。',
+  },
+  {
+    id: 'chimp',
+    icon: '🐒',
+    zh: '猩猩测试',
+    en: 'Chimp Test',
+    unit: '格',
+    lowerBetter: false,
+    mean: 9.2,
+    sd: 2.4,
+    minAxis: 4,
+    maxAxis: 18,
+    desc: '经典黑猩猩空间工作记忆实验：点击 1 后其余数字瞬间遮盖，凭记忆按升序点完。',
+  },
+  {
+    id: 'visual',
+    icon: '🧩',
+    zh: '视觉记忆',
+    en: 'Visual Memory',
+    unit: 'Level',
+    lowerBetter: false,
+    mean: 9.4,
+    sd: 2.6,
+    minAxis: 1,
+    maxAxis: 19,
+    desc: '网格瞬间闪现若干白色方块后隐去，凭空间视觉印记全部翻出，棋盘逐级扩大。',
+  },
+  {
+    id: 'typing',
+    icon: '⌨️',
+    zh: '打字测速',
+    en: 'Typing Test',
+    unit: 'WPM',
+    lowerBetter: false,
+    mean: 56,
+    sd: 20,
+    minAxis: 15,
+    maxAxis: 140,
+    desc: '实时高亮测量每分钟输入词数（WPM，每 5 个正确字符计 1 词）与击键准确率。',
+  },
+];
+
+/* 标准正态分布累积分布函数 CDF 近似 -> 计算超越全球百分比 */
+function normalCdf(z) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(z));
+  const d = 0.3989423 * Math.exp((-z * z) / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return z > 0 ? 1 - p : p;
+}
+
+function calcPercentile(testMeta, score) {
+  const z = testMeta.lowerBetter
+    ? (testMeta.mean - score) / testMeta.sd
+    : (score - testMeta.mean) / testMeta.sd;
+  const pct = Math.max(0.5, Math.min(99.9, normalCdf(z) * 100));
+  return Number(pct.toFixed(1));
+}
+
+function formatScore(testMeta, val) {
+  if (val === null || val === undefined) return '--';
+  const rounded = Number.isInteger(val) ? val : Number(val.toFixed(1));
+  return `${rounded} ${testMeta.unit}`;
+}
+
+function getBestScore(testId) {
+  const meta = TESTS.find((t) => t.id === testId);
+  const list = records[testId] || [];
+  if (!list.length) return null;
+  const vals = list.map((r) => r.score);
+  return meta.lowerBetter ? Math.min(...vals) : Math.max(...vals);
+}
+
+function pushRecord(testId, scoreVal, extraNote = '') {
+  const meta = TESTS.find((t) => t.id === testId);
+  if (!Array.isArray(records[testId])) records[testId] = [];
+  const prevBest = getBestScore(testId);
+  const isNewPb =
+    prevBest === null ||
+    (meta.lowerBetter ? scoreVal < prevBest : scoreVal > prevBest);
+
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  records[testId].unshift({
+    score: Number(Number.isInteger(scoreVal) ? scoreVal : scoreVal.toFixed(1)),
+    note: extraNote,
+    at: stamp,
+  });
+  if (records[testId].length > 35) records[testId].pop();
+  saveAllRecords(records);
+  return isNewPb;
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+/* 绘制高斯正态分布人群百分位对比 SVG */
+function renderBellCurveSvg(meta, highlightScore) {
+  const W = 440, H = 165, padX = 28, padY = 24;
+  const plotW = W - padX * 2;
+  const plotH = H - padY * 2;
+
+  const pts = [];
+  const steps = 70;
+  for (let i = 0; i <= steps; i++) {
+    const ratio = i / steps;
+    const xVal = meta.minAxis + ratio * (meta.maxAxis - meta.minAxis);
+    const z = (xVal - meta.mean) / meta.sd;
+    const yPdf = Math.exp(-0.5 * z * z);
+    const sx = padX + ratio * plotW;
+    const sy = padY + plotH - yPdf * (plotH - 12);
+    pts.push(`${sx.toFixed(1)},${sy.toFixed(1)}`);
+  }
+
+  const areaPath = `M ${padX},${padY + plotH} L ${pts.join(' L ')} L ${padX + plotW},${padY + plotH} Z`;
+  const linePath = `M ${pts.join(' L ')}`;
+
+  let markerHtml = '';
+  if (highlightScore !== null && highlightScore !== undefined) {
+    const clamped = Math.max(meta.minAxis, Math.min(meta.maxAxis, highlightScore));
+    const r = (clamped - meta.minAxis) / (meta.maxAxis - meta.minAxis);
+    const mx = padX + r * plotW;
+    const mz = (clamped - meta.mean) / meta.sd;
+    const my = padY + plotH - Math.exp(-0.5 * mz * mz) * (plotH - 12);
+    markerHtml = `
+      <line x1="${mx.toFixed(1)}" y1="${padY}" x2="${mx.toFixed(1)}" y2="${padY + plotH}" stroke="#ce2636" stroke-width="2" stroke-dasharray="4 3" />
+      <circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="5.5" fill="#ce2636" stroke="#fff" stroke-width="2" />
+      <text x="${Math.min(W - 55, Math.max(45, mx)).toFixed(1)}" y="${padY - 5}" font-size="11" font-weight="700" fill="#ce2636" text-anchor="middle">你的最佳: ${formatScore(meta, highlightScore)}</text>
+    `;
+  }
+
+  const meanR = (meta.mean - meta.minAxis) / (meta.maxAxis - meta.minAxis);
+  const meanX = padX + meanR * plotW;
+
+  return `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;overflow:visible">
+      <path d="${areaPath}" fill="rgba(43, 135, 209, 0.14)" />
+      <path d="${linePath}" fill="none" stroke="#2b87d1" stroke-width="2.5" />
+      <line x1="${padX}" y1="${padY + plotH}" x2="${padX + plotW}" y2="${padY + plotH}" stroke="#cbd5e1" stroke-width="1.2" />
+      <line x1="${meanX.toFixed(1)}" y1="${padY + 12}" x2="${meanX.toFixed(1)}" y2="${padY + plotH}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3" />
+      <text x="${meanX.toFixed(1)}" y="${padY + plotH + 16}" font-size="10.5" fill="#64748b" text-anchor="middle">人群均值 ${meta.mean}${meta.unit}</text>
+      <text x="${padX}" y="${padY + plotH + 16}" font-size="10" fill="#94a3b8" text-anchor="start">${meta.minAxis}</text>
+      <text x="${padX + plotW}" y="${padY + plotH + 16}" font-size="10" fill="#94a3b8" text-anchor="end">${meta.maxAxis}${meta.unit}</text>
+      ${markerHtml}
+    </svg>
+  `;
+}
+
+/* ================================================================
+   路由、生命周期世代锁（viewEpoch 杜绝任何异步残留定时器串扰）
+   ================================================================ */
+let currentView = 'home';
+let viewEpoch = 0;
+let cleanupActiveTest = null;
+
+function stopActiveTest() {
+  viewEpoch++;
+  if (cleanupActiveTest) {
+    try { cleanupActiveTest(); } catch (_) {}
+    cleanupActiveTest = null;
+  }
+}
+
+function setHeroArenaFlush(isFlush = false) {
+  $('#heroArena').className = isFlush ? 'hero-arena flush' : 'hero-arena';
+}
+
+function renderTopNav() {
+  $('#topNavPills').innerHTML = TESTS
+    .map((t) => `<button class="nav-pill${currentView === t.id ? ' active' : ''}" data-go="${t.id}" type="button">${t.icon} ${t.zh}</button>`)
+    .join('');
+}
+
+function navigateTo(viewId) {
+  stopActiveTest();
+  currentView = viewId;
+  renderTopNav();
+  try { window.focus(); } catch (_) {}
+
+  if (viewId === 'home') {
+    renderHomeDashboard();
+  } else {
+    startTestView(viewId);
+    renderTestBottomAnalytics(viewId);
+  }
+}
+
+/* 辅助绑定：同时兼容鼠标左键即时按下与触控屏，不阻断 iframe/元素焦点获取 */
+function bindFastPress(el, handler) {
+  let lastTouchTs = -10000;
+  const onTouch = (e) => {
+    lastTouchTs = performance.now();
+    if (e.cancelable) e.preventDefault();
+    handler(e);
+  };
+  const onMouse = (e) => {
+    if (e.button !== 0) return;
+    if (performance.now() - lastTouchTs < 450) return;
+    handler(e);
+  };
+  el.addEventListener('touchstart', onTouch, { passive: false });
+  el.addEventListener('mousedown', onMouse);
+  return () => {
+    el.removeEventListener('touchstart', onTouch);
+    el.removeEventListener('mousedown', onMouse);
+  };
+}
+
+function renderHomeDashboard() {
+  setHeroArenaFlush(false);
+  const completedKinds = TESTS.filter((t) => getBestScore(t.id) !== null);
+  const avgPct = completedKinds.length
+    ? (completedKinds.reduce((acc, t) => acc + calcPercentile(t, getBestScore(t.id)), 0) / completedKinds.length).toFixed(1)
+    : null;
+
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">⚡</div>
+    <h1 class="hero-h1">Human Benchmark</h1>
+    <p class="hero-sub">通过八项经典神经反射、工作记忆与空间认知实验测量你的大脑基准，所有成绩自动保存在本地档案。</p>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <button class="cta-yellow" id="heroStartFirstBtn" type="button">立即开始反应测试</button>
+      ${avgPct !== null ? `<span style="background:rgba(0,0,0,0.2);padding:10px 16px;border-radius:8px;font-weight:700;font-size:14px">综合已测 ${completedKinds.length}/8 项 · 平均超越全球 ${avgPct}% 人群</span>` : ''}
+    </div>
+  `;
+  $('#heroStartFirstBtn').addEventListener('click', () => navigateTo('reaction'));
+
+  $('#bottomContent').innerHTML = `
+    <div class="cards-grid">
+      ${TESTS.map((t) => {
+        const pb = getBestScore(t.id);
+        const pct = pb !== null ? calcPercentile(t, pb) : null;
+        const runs = (records[t.id] || []).length;
+        return `
+          <article class="test-card" data-card-go="${t.id}">
+            <div>
+              <div class="tc-head">
+                <div class="tc-icon">${t.icon}</div>
+                ${pct !== null ? `<span class="tc-pct-badge">超越 ${pct}%</span>` : `<span class="tc-pct-badge" style="background:#f1f5f9;color:#94a3b8">未测试</span>`}
+              </div>
+              <h3 class="tc-title">${t.zh}</h3>
+              <div class="tc-en">${t.en}</div>
+              <p class="tc-desc">${t.desc}</p>
+            </div>
+            <div class="tc-foot">
+              <span class="tc-pb">${pb !== null ? `PB: ${formatScore(t, pb)}` : '点击挑战 →'}</span>
+              <span style="color:var(--muted)">${runs ? `${runs} 次记录` : ''}</span>
+            </div>
+          </article>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  document.querySelectorAll('[data-card-go]').forEach((card) => {
+    card.addEventListener('click', () => navigateTo(card.dataset.cardGo));
+  });
+}
+
+function renderTestBottomAnalytics(testId) {
+  const meta = TESTS.find((t) => t.id === testId);
+  const pb = getBestScore(testId);
+  const pct = pb !== null ? calcPercentile(meta, pb) : null;
+  const list = records[testId] || [];
+
+  const historyHtml = list.length
+    ? `<ul class="history-list">
+        ${list.map((r, i) => `
+          <li class="history-row">
+            <span>
+              <strong>${formatScore(meta, r.score)}</strong>
+              ${r.score === pb ? '<span class="pb-chip">PB</span>' : ''}
+              ${r.note ? `<span style="color:var(--muted);font-size:11px;margin-left:6px">${escapeHtml(r.note)}</span>` : ''}
+            </span>
+            <span style="color:var(--muted)">#${list.length - i} · ${r.at}</span>
+          </li>
+        `).join('')}
+       </ul>`
+    : `<div style="padding:26px 0;color:var(--muted);font-size:13px">完成上方一局测试后，这里将自动记录你的每次成绩与最佳纪录。</div>`;
+
+  $('#bottomContent').innerHTML = `
+    <div class="analytics-grid">
+      <section class="stat-panel">
+        <h3 class="sp-title">${meta.zh} · 全球人群正态分布曲线</h3>
+        <div class="sp-sub">
+          ${pct !== null
+            ? `你的最佳成绩 <strong>${formatScore(meta, pb)}</strong> 优于全球约 <strong>${pct}%</strong> 的受试者`
+            : `全球受试者平均水平约为 ${meta.mean} ${meta.unit}（完成测试后显示你的位置）`}
+        </div>
+        ${renderBellCurveSvg(meta, pb)}
+      </section>
+
+      <section class="stat-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 class="sp-title">个人历史记录 (${list.length})</h3>
+          ${list.length ? `<button id="clearThisTestBtn" class="op-btn" style="font-size:11px;padding:3px 9px" type="button">清空本项</button>` : ''}
+        </div>
+        <div class="sp-sub">${meta.en} · 本地自动存档</div>
+        ${historyHtml}
+      </section>
+    </div>
+  `;
+
+  const clr = $('#clearThisTestBtn');
+  if (clr) {
+    clr.addEventListener('click', () => {
+      records[testId] = [];
+      saveAllRecords(records);
+      renderTestBottomAnalytics(testId);
+      showToast(`已清空「${meta.zh}」记录`);
+    });
+  }
+}
+
+/* 通用结果揭晓屏（先终止当前局所有定时器与键盘监听） */
+function showResultHero(testId, scoreVal, subtitleNote = '', retryFn) {
+  stopActiveTest();
+  const meta = TESTS.find((t) => t.id === testId);
+  const isNewPb = pushRecord(testId, scoreVal, subtitleNote);
+  const pct = calcPercentile(meta, scoreVal);
+  if (isNewPb) sfx.success();
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">${meta.icon}</div>
+    <div style="font-size:14px;font-weight:700;opacity:0.88;margin-bottom:4px">
+      ${meta.zh} (${meta.en}) ${isNewPb ? '· 🏆 刷新个人最佳纪录！' : ''}
+    </div>
+    <h1 class="hero-h1" style="font-size:58px;margin-bottom:8px">${formatScore(meta, scoreVal)}</h1>
+    <p class="hero-sub" style="margin-bottom:22px">
+      超越全球 <strong>${pct}%</strong> 测试者 ${subtitleNote ? `· ${escapeHtml(subtitleNote)}` : ''}
+    </p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="cta-yellow" id="resRetryBtn" type="button">再测一次 (Enter)</button>
+      <button class="cta-ghost" id="resHomeBtn" type="button">返回总览</button>
+    </div>
+  `;
+
+  const resEpoch = viewEpoch;
+  let retried = false;
+  const doRetry = () => {
+    if (retried || resEpoch !== viewEpoch) return;
+    retried = true;
+    stopActiveTest();
+    retryFn();
+  };
+
+  const onResultKey = (e) => {
+    if (e.key === 'Enter' && !e.repeat) {
+      e.preventDefault();
+      doRetry();
+    }
+  };
+  const keyAttachTimer = setTimeout(() => {
+    if (resEpoch === viewEpoch) document.addEventListener('keydown', onResultKey);
+  }, 60);
+  cleanupActiveTest = () => {
+    clearTimeout(keyAttachTimer);
+    document.removeEventListener('keydown', onResultKey);
+  };
+
+  $('#resRetryBtn').addEventListener('click', doRetry);
+  $('#resHomeBtn').addEventListener('click', () => navigateTo('home'));
+  renderTestBottomAnalytics(testId);
+}
+
+/* ================================================================
+   测试分派与八项完整复刻实现
+   ================================================================ */
+function startTestView(testId) {
+  if (testId === 'reaction') initReactionTest();
+  else if (testId === 'sequence') initSequenceTest();
+  else if (testId === 'aim') initAimTest();
+  else if (testId === 'number') initNumberTest();
+  else if (testId === 'verbal') initVerbalTest();
+  else if (testId === 'chimp') initChimpTest();
+  else if (testId === 'visual') initVisualTest();
+  else if (testId === 'typing') initTypingTest();
+}
+
+/* ---------------- 1. Reaction Time (5 轮零延迟持久舞台反应测试) ---------------- */
+function initReactionTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  let timer = null;
+  let phase = 'intro'; // 'intro' | 'waiting' | 'green' | 'early' | 'round_done'
+  let greenAt = 0;
+  const trials = [];
+  const TOTAL_TRIALS = 5;
+
+  setHeroArenaFlush(true);
+  $('#heroArena').innerHTML = `
+    <div id="rxStage" class="rx-stage" tabindex="0" role="button" aria-label="反应速度点击区域">
+      <div id="rxIcon" class="hero-icon-big">⚡</div>
+      <h1 id="rxTitle" class="hero-h1">反应速度测试</h1>
+      <p id="rxSub" class="hero-sub">当红色背景变为绿色时，以最快速度按下鼠标左键或空格键（共测 5 轮取平均值）。点击此处立即开始。</p>
+      <div id="rxPills" class="rx-trials-bar"></div>
+    </div>
+  `;
+
+  const stage = $('#rxStage');
+  const iconEl = $('#rxIcon');
+  const titleEl = $('#rxTitle');
+  const subEl = $('#rxSub');
+  const pillsEl = $('#rxPills');
+
+  function updateTrialPills() {
+    pillsEl.innerHTML = Array.from({ length: TOTAL_TRIALS }, (_, i) => {
+      if (i < trials.length) {
+        return `<span class="rx-trial-pill">#${i + 1} · ${trials[i]} ms</span>`;
+      }
+      if (i === trials.length && (phase === 'waiting' || phase === 'green')) {
+        return `<span class="rx-trial-pill">#${i + 1} · 测试中</span>`;
+      }
+      return `<span class="rx-trial-pill" style="opacity:0.55">#${i + 1}</span>`;
+    }).join('');
+  }
+
+  function beginWait() {
+    clearTimeout(timer);
+    phase = 'waiting';
+    stage.className = 'rx-stage state-wait-red';
+    iconEl.textContent = '⋯';
+    titleEl.textContent = '等待绿色出现…';
+    subEl.textContent = `第 ${trials.length + 1} / ${TOTAL_TRIALS} 轮 · 变绿瞬间立即点击（或按空格键）`;
+    updateTrialPills();
+
+    const delay = 1500 + Math.random() * 3000;
+    timer = setTimeout(() => {
+      if (epoch !== viewEpoch || phase !== 'waiting') return;
+      phase = 'green';
+      stage.className = 'rx-stage state-go-green';
+      iconEl.textContent = '⚡';
+      titleEl.textContent = '立即点击！';
+      subEl.textContent = 'CLICK NOW!';
+      greenAt = performance.now();
+    }, delay);
+  }
+
+  function triggerPress() {
+    if (epoch !== viewEpoch) return;
+
+    if (phase === 'intro' || phase === 'early' || phase === 'round_done') {
+      beginWait();
+    } else if (phase === 'waiting') {
+      clearTimeout(timer);
+      phase = 'early';
+      sfx.error();
+      stage.className = 'rx-stage state-warn-amber';
+      iconEl.textContent = '!';
+      titleEl.textContent = '太快抢跑了！';
+      subEl.textContent = '请等背景变成绿色后再点击 · 点击任意处重测本轮';
+      updateTrialPills();
+    } else if (phase === 'green') {
+      const rt = Math.max(1, Math.round(performance.now() - greenAt));
+      trials.push(rt);
+      sfx.tone(760, 0.07);
+
+      if (trials.length >= TOTAL_TRIALS) {
+        phase = 'finished';
+        const avg = Math.round(trials.reduce((a, b) => a + b, 0) / trials.length);
+        const fast = Math.min(...trials);
+        showResultHero('reaction', avg, `最快单次 ${fast}ms (${trials.join('/')}ms)`, initReactionTest);
+      } else {
+        phase = 'round_done';
+        stage.className = 'rx-stage';
+        iconEl.textContent = '⏱';
+        titleEl.textContent = `${rt} ms`;
+        subEl.textContent = `已完成 ${trials.length} / ${TOTAL_TRIALS} 轮 · 点击任意处（或按空格）继续下一轮`;
+        updateTrialPills();
+      }
+    }
+  }
+
+  const unbindPress = bindFastPress(stage, triggerPress);
+  const onKey = (e) => {
+    if (epoch !== viewEpoch) return;
+    if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) {
+      e.preventDefault();
+      triggerPress();
+    }
+  };
+  document.addEventListener('keydown', onKey);
+  updateTrialPills();
+  try { stage.focus({ preventScroll: true }); } catch (_) {}
+
+  cleanupActiveTest = () => {
+    clearTimeout(timer);
+    unbindPress();
+    document.removeEventListener('keydown', onKey);
+  };
+}
+
+/* ---------------- 2. Sequence Memory (3x3 序列递增记忆) ---------------- */
+function initSequenceTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  let seq = [];
+  let userStep = 0;
+  let level = 1;
+  let accepting = false;
+  let activeTimers = [];
+  const tileTimers = new Map();
+  const NOTES = [329.6, 369.9, 415.3, 440, 493.9, 554.4, 587.3, 659.3, 740];
+
+  function clearAllSeqTimers() {
+    activeTimers.forEach(clearTimeout);
+    activeTimers = [];
+    tileTimers.forEach(clearTimeout);
+    tileTimers.clear();
+  }
+
+  function flashTile(idx, dur = 360) {
+    const el = document.querySelector(`#seqGrid .mem-tile[data-idx="${idx}"]`);
+    if (!el) return;
+    if (tileTimers.has(idx)) {
+      clearTimeout(tileTimers.get(idx));
+      el.classList.remove('lit');
+      void el.offsetWidth;
+    }
+    el.classList.add('lit');
+    sfx.tone(NOTES[idx % NOTES.length], 0.13);
+    const t = setTimeout(() => {
+      el.classList.remove('lit');
+      tileTimers.delete(idx);
+    }, dur);
+    tileTimers.set(idx, t);
+  }
+
+  function updateHud(statusText) {
+    const lvEl = $('#seqLevelLabel');
+    const stEl = $('#seqStatusPill');
+    if (lvEl) lvEl.textContent = `Level: ${level}`;
+    if (stEl) stEl.textContent = statusText;
+  }
+
+  function startGameplay() {
+    seq = [];
+    level = 1;
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div class="hud-strip">
+        <span id="seqLevelLabel">Level: 1</span>
+        <span id="seqStatusPill" class="hud-pill">👁 观察闪烁顺序…</span>
+      </div>
+      <div class="mem-grid watching" id="seqGrid" style="grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)">
+        ${Array.from({ length: 9 }, (_, i) => `<div class="mem-tile" data-idx="${i}"></div>`).join('')}
+      </div>
+    `;
+
+    const grid = $('#seqGrid');
+    const unbind = bindFastPress(grid, (e) => {
+      if (epoch !== viewEpoch || !accepting) return;
+      const tile = e.target.closest('.mem-tile');
+      if (!tile) return;
+      const idx = Number(tile.dataset.idx);
+
+      if (idx === seq[userStep]) {
+        flashTile(idx, 210);
+        userStep++;
+        updateHud(`👆 请按顺序点击 (${userStep} / ${seq.length})`);
+        if (userStep >= seq.length) {
+          accepting = false;
+          grid.classList.add('watching');
+          updateHud('✓ 正确！准备下一关…');
+          level++;
+          const t = setTimeout(() => {
+            if (epoch === viewEpoch) nextRound();
+          }, 560);
+          activeTimers.push(t);
+        }
+      } else {
+        accepting = false;
+        grid.classList.add('watching');
+        tile.classList.add('wrong');
+        sfx.error();
+        const t = setTimeout(() => {
+          if (epoch === viewEpoch) {
+            showResultHero('sequence', level, `成功完成 ${level - 1} 阶完整序列`, initSequenceTest);
+          }
+        }, 460);
+        activeTimers.push(t);
+      }
+    });
+
+    cleanupActiveTest = () => {
+      clearAllSeqTimers();
+      unbind();
+    };
+
+    nextRound();
+  }
+
+  function nextRound() {
+    if (epoch !== viewEpoch) return;
+    const grid = $('#seqGrid');
+    if (!grid) return;
+    accepting = false;
+    userStep = 0;
+    grid.classList.add('watching');
+    let nextCell = Math.floor(Math.random() * 9);
+    if (seq.length > 0 && nextCell === seq[seq.length - 1]) {
+      nextCell = (nextCell + 1 + Math.floor(Math.random() * 8)) % 9;
+    }
+    seq.push(nextCell);
+    updateHud('👁 观察闪烁顺序…');
+
+    seq.forEach((cellIdx, i) => {
+      const t = setTimeout(() => {
+        if (epoch !== viewEpoch) return;
+        flashTile(cellIdx, 360);
+        if (i === seq.length - 1) {
+          // 最后一块亮起后 90ms 即开放点击，不吞快速反应点击
+          const tReady = setTimeout(() => {
+            if (epoch !== viewEpoch) return;
+            accepting = true;
+            grid.classList.remove('watching');
+            updateHud(`👆 请按顺序点击 (0 / ${seq.length})`);
+          }, 90);
+          activeTimers.push(tReady);
+        }
+      }, 340 + i * 520);
+      activeTimers.push(t);
+    });
+  }
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">🟦</div>
+    <h1 class="hero-h1">序列记忆测试</h1>
+    <p class="hero-sub">记住方块依次亮起的顺序并按相同顺序点击，每过一关序列加长一格。</p>
+    <button class="cta-yellow" id="seqStartBtn" type="button">开始测试</button>
+  `;
+  $('#seqStartBtn').addEventListener('click', startGameplay);
+}
+
+/* ---------------- 3. Aim Trainer (30 靶极速瞄准 · 恒定热区无缩水) ---------------- */
+function initAimTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  const TOTAL_TARGETS = 30;
+  let remaining = TOTAL_TARGETS;
+  let startMs = 0;
+  let prevX = null;
+  let prevY = null;
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hud-strip">
+      <span id="aimRemainText">剩余靶数：${TOTAL_TARGETS}</span>
+      <span id="aimHintPill" class="hud-pill">点击中心靶标开始计时</span>
+    </div>
+    <div class="aim-field" id="aimField">
+      <button class="bullseye" id="aimTarget" type="button" style="left:50%;top:50%" aria-label="靶心">
+        <span class="bullseye-rings" id="aimRings"></span>
+      </button>
+    </div>
+  `;
+
+  const field = $('#aimField');
+  const target = $('#aimTarget');
+  const rings = $('#aimRings');
+
+  function moveTargetRandom() {
+    const pad = 48;
+    const w = Math.max(220, field.clientWidth);
+    const h = Math.max(220, field.clientHeight);
+    let x = w / 2;
+    let y = h / 2;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      x = pad + Math.random() * (w - pad * 2);
+      y = pad + Math.random() * (h - pad * 2);
+      if (prevX === null || Math.hypot(x - prevX, y - prevY) >= 85) break;
+    }
+    prevX = x;
+    prevY = y;
+    target.style.left = `${x.toFixed(1)}px`;
+    target.style.top = `${y.toFixed(1)}px`;
+    rings.style.animation = 'none';
+    void rings.offsetWidth;
+    rings.style.animation = '';
+  }
+
+  const unbindTarget = bindFastPress(target, (e) => {
+    if (epoch !== viewEpoch) return;
+    e.stopPropagation();
+    sfx.tone(680 + (TOTAL_TARGETS - remaining) * 12, 0.05, 'triangle', 0.12);
+
+    if (remaining === TOTAL_TARGETS) {
+      startMs = performance.now();
+      prevX = field.clientWidth / 2;
+      prevY = field.clientHeight / 2;
+      const hint = $('#aimHintPill');
+      if (hint) hint.textContent = '连续击中全部靶标！';
+    }
+
+    remaining--;
+    $('#aimRemainText').textContent = `剩余靶数：${remaining}`;
+
+    if (remaining <= 0) {
+      const avgMs = Math.max(1, Math.round((performance.now() - startMs) / TOTAL_TARGETS));
+      showResultHero('aim', avgMs, `共击破 ${TOTAL_TARGETS} 个靶心`, initAimTest);
+    } else {
+      moveTargetRandom();
+    }
+  });
+
+  const unbindMiss = bindFastPress(field, (e) => {
+    if (epoch !== viewEpoch || e.target.closest('#aimTarget')) return;
+    const rect = field.getBoundingClientRect();
+    const touch = e.touches && e.touches[0];
+    const cx = (touch ? touch.clientX : e.clientX) - rect.left;
+    const cy = (touch ? touch.clientY : e.clientY) - rect.top;
+    const dot = document.createElement('span');
+    dot.className = 'aim-miss-dot';
+    dot.style.left = `${cx}px`;
+    dot.style.top = `${cy}px`;
+    field.appendChild(dot);
+    setTimeout(() => dot.remove(), 360);
+  });
+
+  cleanupActiveTest = () => {
+    unbindTarget();
+    unbindMiss();
+  };
+}
+
+/* ---------------- 4. Number Memory (递增位数瞬时数字记忆) ---------------- */
+function initNumberTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  let digits = 1;
+  let currentNumber = '';
+  let timer = null;
+  let keyCleanup = null;
+
+  function clearNumCleanup() {
+    clearTimeout(timer);
+    if (keyCleanup) {
+      keyCleanup();
+      keyCleanup = null;
+    }
+  }
+
+  cleanupActiveTest = clearNumCleanup;
+
+  function genDigits(n) {
+    let s = String(1 + Math.floor(Math.random() * 9));
+    for (let i = 1; i < n; i++) s += String(Math.floor(Math.random() * 10));
+    return s;
+  }
+
+  function showPhase() {
+    if (epoch !== viewEpoch) return;
+    clearNumCleanup();
+    currentNumber = genDigits(digits);
+    const showMs = 1200 + digits * 660;
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div class="hud-strip"><span>当前位数：${digits} 位</span></div>
+      <div class="big-number-flash" id="flashNumBox">${currentNumber}</div>
+      <div class="timer-bar-track"><div class="timer-bar-fill" id="numBar"></div></div>
+    `;
+    $('#flashNumBox').addEventListener('copy', (e) => e.preventDefault());
+    const bar = $('#numBar');
+    bar.style.transition = `transform ${showMs}ms linear`;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (bar) bar.style.transform = 'scaleX(0)';
+      });
+    });
+
+    timer = setTimeout(() => {
+      if (epoch === viewEpoch) askPhase();
+    }, showMs);
+  }
+
+  function askPhase() {
+    if (epoch !== viewEpoch) return;
+    clearNumCleanup();
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <h2 style="margin:0 0 14px;font-size:24px">刚才出现的 ${digits} 位数字是？</h2>
+      <input id="numInput" class="num-answer-input" type="text" inputmode="numeric" placeholder="输入数字…" autocomplete="off" spellcheck="false" />
+      <button class="cta-yellow" id="numSubmitBtn" type="button">提交 (Enter)</button>
+    `;
+    const inp = $('#numInput');
+    inp.focus();
+    setTimeout(() => { if (epoch === viewEpoch) inp.focus(); }, 30);
+    inp.addEventListener('paste', (e) => e.preventDefault());
+
+    let submitted = false;
+    const submit = () => {
+      if (submitted || epoch !== viewEpoch) return;
+      const ans = inp.value.replace(/\s+/g, '');
+      if (!ans) {
+        inp.classList.remove('shake');
+        void inp.offsetWidth;
+        inp.classList.add('shake');
+        inp.focus();
+        showToast('请先输入刚才看到的数字');
+        return;
+      }
+      submitted = true;
+      if (ans === currentNumber) {
+        sfx.tone(660, 0.1);
+        showCorrectInterstitial(ans);
+      } else {
+        sfx.error();
+        const achieved = Math.max(0, digits - 1);
+        showResultHero('number', achieved, `第 ${digits} 位失误（正确 ${currentNumber} / 输入 ${ans}）`, initNumberTest);
+      }
+    };
+
+    $('#numSubmitBtn').addEventListener('click', submit);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        submit();
+      }
+    });
+  }
+
+  function showCorrectInterstitial(ans) {
+    if (epoch !== viewEpoch) return;
+    clearNumCleanup();
+    const passedDigits = digits;
+    digits++;
+
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div style="font-size:15px;font-weight:700;opacity:0.9;margin-bottom:6px">✓ 第 ${passedDigits} 位回答正确</div>
+      <div style="font-family:var(--mono);font-size:32px;font-weight:800;letter-spacing:0.08em;margin-bottom:6px">${escapeHtml(currentNumber)}</div>
+      <div style="font-size:14px;opacity:0.86;margin-bottom:22px">你的回答：${escapeHtml(ans)} · 下一关挑战 <strong>${digits} 位</strong></div>
+      <button class="cta-yellow" id="numNextBtn" type="button">下一关 (Enter)</button>
+    `;
+
+    let advanced = false;
+    const advance = () => {
+      if (advanced || epoch !== viewEpoch) return;
+      advanced = true;
+      showPhase();
+    };
+
+    $('#numNextBtn').addEventListener('click', advance);
+    const onKey = (e) => {
+      if ((e.key === 'Enter' || e.code === 'Space') && !e.repeat) {
+        e.preventDefault();
+        advance();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    keyCleanup = () => document.removeEventListener('keydown', onKey);
+  }
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">🔢</div>
+    <h1 class="hero-h1">数字记忆测试</h1>
+    <p class="hero-sub">普通人一次能记住约 7 位数字。每一关数字长度增加 1 位，看看你的瞬时记忆极限。</p>
+    <button class="cta-yellow" id="numStartBtn" type="button">开始测试</button>
+  `;
+  $('#numStartBtn').addEventListener('click', () => {
+    digits = 1;
+    showPhase();
+  });
+}
+
+/* ---------------- 5. Verbal Memory (220+ 扩充词库 · 恒定按钮不重建 DOM) ---------------- */
+const WORDS_ZH = [
+  '星辰','潮汐','琥珀','钟摆','迷宫','灯塔','松针','回声','极光','船锚','沙漏','棱镜','苔藓','飞鸟','篝火','琴弦',
+  '露珠','山脊','罗盘','羽毛','石榴','风车','砚台','青铜','云层','岛屿','折纸','萤火','礁石','麦浪','雪松','长笛',
+  '日晷','陶器','藤蔓','天鹅','拱桥','燧石','鲸鱼','书签','竹林','银杏','屋檐','铜铃','冰川','渡口','蒲公英','水墨',
+  '齿轮','桅杆','茶盏','蝉鸣','月食','石阶','风筝','珊瑚','望远镜','油灯','海鸥','梯田','木槿','棋盘','怀表','溪流',
+  '云杉','信封','壁炉','芦苇','穹顶','邮票','蝴蝶','陨石','船桨','风铃','柠檬','橄榄','图腾','砂岩','晨雾','天平',
+  '纺车','松果','画布','琴键','水母','梧桐','暮色','白桦','山茶','微风','琉璃','篆刻','青苔','归途','涟漪','星云',
+  '麦穗','雪原','长亭','渡船','残阳','古井','芭蕉','白鹭','苍穹','浮萍','寒梅','孤帆','竹影','清泉','松涛','明月',
+  '秋霜','晚钟','渔火','石桥','荷塘','柳絮','烟雨','画舫','折扇','屏风','瓷器','丝绸','檀香','朱砂','宣纸','毛笔',
+  '算盘','铜镜','玉佩','锦鲤','海棠','丁香','茉莉','桂花','芙蓉','兰草','菖蒲','艾草','薄荷','迷迭香','肉桂','豆蔻',
+  '珊瑚礁','火山','峡谷','绿洲','戈壁','苔原','湿地','瀑布','温泉','溶洞','钟乳石','水晶','玛瑙','翡翠','黑曜石','孔雀石',
+  '云母','花岗岩','玄武岩','罗盘针','六分仪','星图','浑天仪','圭表','编钟','古琴','琵琶','洞箫','排箫','手风琴','留声机','胶片',
+  '暗房','快门','光圈','焦距','三脚架','墨水','火漆','羽毛笔','羊皮纸','卷轴','木刻','活字','拓片','碑林','飞檐','斗拱',
+  '藻井','回廊','天井','牌坊','驿站','烽火台','护城河','吊桥','风向标','避雷针','气压计','温度计','潜望镜','陀螺仪','摆锤','发条',
+  '游丝','棘轮','滑轮','杠杆','斜面','楔子','蒸馏瓶','坩埚','天平秤','砝码','棱柱','圆规','矩尺','墨斗','刨子','凿子',
+].filter((w, i, arr) => arr.indexOf(w) === i);
+
+const WORDS_EN = [
+  'horizon','lantern','compass','glacier','whisper','meadow','anchor','prism','velvet','canyon','ember','harbor','marble','falcon','willow','summit',
+  'quartz','breeze','cobalt','cipher','nebula','orchard','pebble','ripple','saffron','timber','voyage','zenith','aurora','beacon','chalice','dagger',
+  'eclipse','fathom','garnet','hearth','island','jasper','kernel','lagoon','mantle','nectar','obsidian','paradox','quiver','relic','solstice','tundra',
+  'umbra','vortex','wander','zephyr','almond','basalt','canopy','drifter','enigma','fossil','grotto','halcyon','indigo','jungle','keystone','labyrinth',
+  'mirage','nomad','opal','pillar','quarry','raven','scepter','thistle','utopia','vessel','walnut','yonder','archive','blossom','cradle','dynamo',
+  'estuary','filament','galleon','hammock','ivory','juniper','kestrel','lattice','monolith','nautilus','obelisk','parchment','quasar','rampart','sanctuary','tapestry',
+  'urchin','verdict','windmill','xylophone','yearning','zephyr','acorn','belfry','cascade','citadel','delta','errand','fjord','granite','heather','icicle',
+  'javelin','kiln','lichen','meadowlark','nimbus','outpost','pinnacle','quarry','reservoir','spindle','terrace','upland','viaduct','watershed','almanac','Bramble',
+  'cathedral','driftwood','emerald','firefly','gondola','heirloom','inkwell','journal','keepsake','lodestar','meridian','nightfall','overture','pendulum','quicksilver','rosewood',
+  'sundial','talisman','undertow','vanguard','wayfarer','ambergris','bulwark','chronicle','dovetail','equinox','flagstone','gossamer','headland','ironwood','jackdaw','knapsack',
+  'limestone','maelstrom','nightjar','oakwood','palisade','quagmire','ridgeline','saltmarsh','thornbush','underwood','weathervane','yardarm','astrolabe','brigantine','cartography','drawbridge',
+].map((w) => w.toLowerCase()).filter((w, i, arr) => arr.indexOf(w) === i);
+
+function initVerbalTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  let lang = 'zh';
+  let lives = 3;
+  let score = 0;
+  let unseen = [];
+  let seen = new Set();
+  let currentWord = '';
+
+  function pickNextWord() {
+    const canShowSeen = seen.size > 0 && (unseen.length === 0 || Math.random() < Math.min(0.46, 0.22 + seen.size * 0.02));
+    if (canShowSeen) {
+      const arr = [...seen];
+      let candidate = arr[Math.floor(Math.random() * arr.length)];
+      if (arr.length > 1 && candidate === currentWord) {
+        candidate = arr[(arr.indexOf(candidate) + 1) % arr.length];
+      }
+      currentWord = candidate;
+    } else {
+      const idx = Math.floor(Math.random() * unseen.length);
+      currentWord = unseen.splice(idx, 1)[0];
+    }
+    updatePlayView();
+  }
+
+  function updatePlayView() {
+    const hEl = $('#vbHearts');
+    const sEl = $('#vbScore');
+    const wEl = $('#vbWord');
+    if (!wEl) return;
+    hEl.textContent = `${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}`;
+    sEl.textContent = `Score: ${score}`;
+    wEl.textContent = currentWord;
+    wEl.classList.remove('pop');
+    void wEl.offsetWidth;
+    wEl.classList.add('pop');
+  }
+
+  function judge(userSaysSeen) {
+    if (epoch !== viewEpoch) return;
+    const actuallySeen = seen.has(currentWord);
+    if (userSaysSeen === actuallySeen) {
+      score++;
+      seen.add(currentWord);
+      sfx.tone(640, 0.07);
+      pickNextWord();
+    } else {
+      lives--;
+      seen.add(currentWord);
+      sfx.error();
+      if (lives <= 0) {
+        showResultHero('verbal', score, `${lang === 'zh' ? '中文词库' : 'English Pool'} · 累计辨识 ${seen.size} 词`, initVerbalTest);
+      } else {
+        pickNextWord();
+      }
+    }
+  }
+
+  function beginGame(chosenLang) {
+    lang = chosenLang;
+    lives = 3;
+    score = 0;
+    seen = new Set();
+    unseen = [...(lang === 'zh' ? WORDS_ZH : WORDS_EN)];
+
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div class="hud-strip">
+        <span id="vbHearts" class="hearts" style="color:#ffd154">♥♥♥</span>
+        <span id="vbScore">Score: 0</span>
+      </div>
+      <div id="vbWord" class="verbal-word"></div>
+      <div style="display:flex;gap:16px">
+        <button class="cta-yellow" id="btnSeen" type="button">见过 SEEN (←)</button>
+        <button class="cta-yellow" id="btnNew" type="button">新词 NEW (→)</button>
+      </div>
+    `;
+
+    $('#btnSeen').addEventListener('click', () => judge(true));
+    $('#btnNew').addEventListener('click', () => judge(false));
+
+    const keyHandler = (e) => {
+      if (epoch !== viewEpoch) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); judge(true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); judge(false); }
+    };
+    document.addEventListener('keydown', keyHandler);
+    cleanupActiveTest = () => document.removeEventListener('keydown', keyHandler);
+
+    pickNextWord();
+  }
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">📖</div>
+    <h1 class="hero-h1">词汇记忆测试</h1>
+    <p class="hero-sub">每次屏幕出现一个词：如果在本局前面已经出现过请点「见过 SEEN」，如果是首次出现请点「新词 NEW」（也可用键盘 ← / →）。</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <button class="cta-yellow" id="vbStartZh" type="button">开始（中文词库）</button>
+      <button class="cta-ghost" id="vbStartEn" type="button">Start (English Words)</button>
+    </div>
+  `;
+  $('#vbStartZh').addEventListener('click', () => beginGame('zh'));
+  $('#vbStartEn').addEventListener('click', () => beginGame('en'));
+}
+
+/* ---------------- 6. Chimp Test (8x5 黑猩猩空间工作记忆测试) ---------------- */
+function initChimpTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  let count = 4;
+  let strikes = 0;
+  let nextExpected = 1;
+  let roundLocked = false;
+  let roundCleanups = [];
+
+  function runRoundCleanups() {
+    roundCleanups.forEach((fn) => { try { fn(); } catch (_) {} });
+    roundCleanups = [];
+  }
+  cleanupActiveTest = runRoundCleanups;
+
+  function showStrikeInterstitial(clickedNum, expectedNum) {
+    if (epoch !== viewEpoch) return;
+    runRoundCleanups();
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div class="hud-strip">
+        <span>数字个数：${count}</span>
+        <span class="hearts" style="color:#ffd154">${'♥'.repeat(3 - strikes)}${'♡'.repeat(strikes)}</span>
+      </div>
+      <h2 style="margin:0 0 8px;font-size:30px">本轮顺序失误</h2>
+      <p class="hero-sub" style="margin-bottom:22px">你点击了 <strong>${clickedNum}</strong>（当前应点击 <strong>${expectedNum}</strong>）· 还剩 <strong>${3 - strikes}</strong> 次机会</p>
+      <button class="cta-yellow" id="chimpContBtn" type="button">继续挑战 ${count} 格 (Enter)</button>
+    `;
+
+    let continued = false;
+    const cont = () => {
+      if (continued || epoch !== viewEpoch) return;
+      continued = true;
+      setupRound();
+    };
+    $('#chimpContBtn').addEventListener('click', cont);
+    const onKey = (e) => {
+      if ((e.key === 'Enter' || e.code === 'Space') && !e.repeat) {
+        e.preventDefault();
+        cont();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    roundCleanups.push(() => document.removeEventListener('keydown', onKey));
+  }
+
+  function setupRound() {
+    if (epoch !== viewEpoch) return;
+    runRoundCleanups();
+    nextExpected = 1;
+    roundLocked = false;
+
+    const positions = Array.from({ length: 40 }, (_, i) => i);
+    for (let i = 39; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = positions[i]; positions[i] = positions[j]; positions[j] = t;
+    }
+    const mapPosToNum = new Map();
+    for (let n = 1; n <= count; n++) {
+      mapPosToNum.set(positions[n - 1], n);
+    }
+
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div class="hud-strip">
+        <span>数字个数：${count}</span>
+        <span class="hearts" style="color:#ffd154">${'♥'.repeat(3 - strikes)}${'♡'.repeat(strikes)}</span>
+        ${count >= 5 ? '<span class="hud-pill">点下 1 后其余数字立即遮盖</span>' : '<span class="hud-pill">热身局：按 1 → 4 升序点击</span>'}
+      </div>
+      <div class="chimp-grid" id="chimpGrid">
+        ${Array.from({ length: 40 }, (_, idx) => {
+          const num = mapPosToNum.get(idx);
+          return num
+            ? `<button class="chimp-cell has-num" type="button" data-num="${num}">${num}</button>`
+            : `<div class="chimp-cell"></div>`;
+        }).join('')}
+      </div>
+    `;
+
+    const grid = $('#chimpGrid');
+    const unbind = bindFastPress(grid, (e) => {
+      if (epoch !== viewEpoch || roundLocked) return;
+      const cell = e.target.closest('.chimp-cell.has-num');
+      if (!cell) return;
+      const num = Number(cell.dataset.num);
+
+      if (num === nextExpected) {
+        sfx.tone(520 + num * 32, 0.06);
+        const placeholder = document.createElement('div');
+        placeholder.className = 'chimp-cell';
+        cell.replaceWith(placeholder);
+
+        if (num === 1 && count >= 5) {
+          document.querySelectorAll('#chimpGrid .chimp-cell.has-num').forEach((el) => {
+            el.classList.add('masked');
+          });
+        }
+
+        if (num >= count) {
+          roundLocked = true;
+          count++;
+          const t = setTimeout(() => {
+            if (epoch === viewEpoch) setupRound();
+          }, 280);
+          roundCleanups.push(() => clearTimeout(t));
+        } else {
+          nextExpected++;
+        }
+      } else {
+        roundLocked = true;
+        strikes++;
+        sfx.error();
+        if (strikes >= 3) {
+          showResultHero('chimp', count, `最高挑战至 ${count} 格（通过 ${count - 1} 格）`, initChimpTest);
+        } else {
+          showStrikeInterstitial(num, nextExpected);
+        }
+      }
+    });
+
+    roundCleanups.push(unbind);
+  }
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">🐒</div>
+    <h1 class="hero-h1">黑猩猩工作记忆测试</h1>
+    <p class="hero-sub">按从小到大顺序点击方块（1, 2, 3…）。从 5 个数字起，点击 1 后其余数字会瞬间遮盖，实验表明黑猩猩在此任务上常胜过成年人类！</p>
+    <button class="cta-yellow" id="chimpStartBtn" type="button">开始测试</button>
+  `;
+  $('#chimpStartBtn').addEventListener('click', () => {
+    count = 4;
+    strikes = 0;
+    setupRound();
+  });
+}
+
+/* ---------------- 7. Visual Memory (递增网格空间视觉闪存记忆) ---------------- */
+function initVisualTest() {
+  stopActiveTest();
+  const epoch = viewEpoch;
+  let level = 1;
+  let lives = 3;
+  let timers = [];
+  let unbindGrid = null;
+
+  function clearVis() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    if (unbindGrid) {
+      unbindGrid();
+      unbindGrid = null;
+    }
+  }
+  cleanupActiveTest = clearVis;
+
+  function gridDimForLevel(lv) {
+    if (lv <= 2) return 3;
+    if (lv <= 5) return 4;
+    if (lv <= 9) return 5;
+    if (lv <= 14) return 6;
+    return 7;
+  }
+
+  function playLevel() {
+    if (epoch !== viewEpoch) return;
+    clearVis();
+
+    const dim = gridDimForLevel(level);
+    const totalCells = dim * dim;
+    const targetCount = Math.min(totalCells - 2, level + 2);
+    const gapPx = dim >= 6 ? 7 : 10;
+
+    const idxPool = Array.from({ length: totalCells }, (_, i) => i);
+    for (let i = totalCells - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = idxPool[i]; idxPool[i] = idxPool[j]; idxPool[j] = t;
+    }
+    const targets = new Set(idxPool.slice(0, targetCount));
+    const found = new Set();
+    let roundMisses = 0;
+    let interactive = false;
+
+    setHeroArenaFlush(false);
+    $('#heroArena').innerHTML = `
+      <div class="hud-strip">
+        <span>Level: ${level}</span>
+        <span class="hearts" style="color:#ffd154">${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}</span>
+        <span id="visStatusPill" class="hud-pill">👁 记住白块位置…</span>
+      </div>
+      <div class="mem-grid watching" id="visGrid" style="gap:${gapPx}px;grid-template-columns:repeat(${dim},1fr);grid-template-rows:repeat(${dim},1fr)">
+        ${Array.from({ length: totalCells }, (_, i) => `<div class="mem-tile" data-idx="${i}"></div>`).join('')}
+      </div>
+    `;
+
+    const grid = $('#visGrid');
+    const statusPill = $('#visStatusPill');
+
+    const t1 = setTimeout(() => {
+      if (epoch !== viewEpoch) return;
+      targets.forEach((idx) => {
+        const el = document.querySelector(`#visGrid .mem-tile[data-idx="${idx}"]`);
+        if (el) el.classList.add('lit');
+      });
+    }, 300);
+
+    const t2 = setTimeout(() => {
+      if (epoch !== viewEpoch) return;
+      document.querySelectorAll('#visGrid .mem-tile.lit').forEach((el) => el.classList.remove('lit'));
+      interactive = true;
+      grid.classList.remove('watching');
+      if (statusPill) statusPill.textContent = `👆 请翻出白块 (0 / ${targetCount})`;
+    }, 1420);
+
+    timers.push(t1, t2);
+
+    unbindGrid = bindFastPress(grid, (e) => {
+      if (epoch !== viewEpoch || !interactive) return;
+      const tile = e.target.closest('.mem-tile');
+      if (!tile) return;
+      const idx = Number(tile.dataset.idx);
+      if (found.has(idx) || tile.classList.contains('wrong')) return;
+
+      if (targets.has(idx)) {
+        found.add(idx);
+        tile.classList.add('lit');
+        sfx.tone(600 + found.size * 25, 0.07);
+        if (statusPill) statusPill.textContent = `👆 请翻出白块 (${found.size} / ${targetCount})`;
+        if (found.size >= targets.size) {
+          interactive = false;
+          grid.classList.add('watching');
+          if (statusPill) statusPill.textContent = '✓ 完美过关！';
+          level++;
+          timers.push(setTimeout(() => {
+            if (epoch === viewEpoch) playLevel();
+          }, 500));
+        }
+      } else {
+        roundMisses++;
+        tile.classList.add('wrong');
+        sfx.error();
+        if (roundMisses >= 3) {
+          interactive = false;
+          grid.classList.add('watching');
+          lives--;
+          // 揭示未翻出的目标块
+          targets.forEach((tIdx) => {
+            if (!found.has(tIdx)) {
+              const mEl = document.querySelector(`#visGrid .mem-tile[data-idx="${tIdx}"]`);
+              if (mEl) mEl.classList.add('missed-reveal');
+            }
+          });
+          if (statusPill) statusPill.textContent = lives > 0 ? '✕ 错满 3 格，本关重来' : '✕ 生命耗尽';
+          if (lives <= 0) {
+            timers.push(setTimeout(() => {
+              if (epoch === viewEpoch) {
+                showResultHero('visual', level, `止步于 ${dim}×${dim} 矩阵 (${targetCount} 块)`, initVisualTest);
+              }
+            }, 720));
+          } else {
+            timers.push(setTimeout(() => {
+              if (epoch === viewEpoch) playLevel();
+            }, 780));
+          }
+        }
+      }
+    });
+  }
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hero-icon-big">🧩</div>
+    <h1 class="hero-h1">视觉空间记忆测试</h1>
+    <p class="hero-sub">每一关若干白色方块会闪现一秒后隐去，凭视觉空间印象将它们全部翻出（每关错满 3 格扣一颗心）。</p>
+    <button class="cta-yellow" id="visStartBtn" type="button">开始测试</button>
+  `;
+  $('#visStartBtn').addEventListener('click', () => {
+    level = 1;
+    lives = 3;
+    playLevel();
+  });
+}
+
+/* ---------------- 8. Typing Test (直驱键盘捕获引擎 · 免疫 WebKit 焦点与光标错位) ---------------- */
+const TYPING_PASSAGES = [
+  'The goal of human-computer interaction is to design interfaces that bridge human intent and machine execution with minimal cognitive friction, enabling seamless collaboration on complex tasks.',
+  'Large language models transform static text generation into autonomous reasoning agents when equipped with structured episodic memory, reliable tool interfaces, and principled safety boundaries.',
+  'In calm technology, computing systems move effortlessly between the center and the periphery of human attention, informing us quietly without demanding constant interruption.',
+  'A well-crafted single-file utility embodies simplicity and longevity: zero fragile build pipelines, instant local execution, and complete transparency from source code to pixels.',
+];
+
+function initTypingTest(prevIndex = -1) {
+  stopActiveTest();
+  const epoch = viewEpoch;
+
+  let pickIdx = Math.floor(Math.random() * TYPING_PASSAGES.length);
+  if (TYPING_PASSAGES.length > 1 && pickIdx === prevIndex) {
+    pickIdx = (pickIdx + 1) % TYPING_PASSAGES.length;
+  }
+  const passage = TYPING_PASSAGES[pickIdx];
+
+  let typed = '';
+  let startMs = null;
+  let tickTimer = null;
+
+  setHeroArenaFlush(false);
+  $('#heroArena').innerHTML = `
+    <div class="hud-strip">
+      <span>速度：<strong id="liveWpm">0</strong> WPM</span>
+      <span>准确率：<strong id="liveAcc">100%</strong></span>
+      <span>进度：<strong id="liveProg">0 / ${passage.length}</strong></span>
+    </div>
+    <div id="imeAlert" class="ime-alert" hidden>⚠️ 检测到中文输入法正在组词，请按 Shift 或 🌐 切换为英文 (ABC) 输入</div>
+    <div class="typing-card active-focus" id="typingCard" tabindex="0" role="textbox" aria-label="英文打字测速区域"></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <span style="font-size:13px;opacity:0.9">直接敲击键盘首字母即自动起算计时（支持退格修正）</span>
+      <button class="cta-ghost" id="resetPassageBtn" style="padding:5px 12px;font-size:12px" type="button">重置本段 ↺</button>
+      <button class="cta-ghost" id="switchPassageBtn" style="padding:5px 12px;font-size:12px" type="button">换一段文本 ↻</button>
+    </div>
+  `;
+
+  const card = $('#typingCard');
+  const imeAlert = $('#imeAlert');
+
+  function calcStats() {
+    if (!startMs || typed.length === 0) return { wpm: 0, acc: 100 };
+    let correct = 0;
+    for (let i = 0; i < typed.length; i++) {
+      if (typed[i] === passage[i]) correct++;
+    }
+    const elapsedMin = Math.max(0.008, (performance.now() - startMs) / 60000);
+    const wpm = Math.round((correct / 5) / elapsedMin);
+    const acc = Math.round((correct / typed.length) * 100);
+    return { wpm, acc };
+  }
+
+  function renderPassage() {
+    let html = '';
+    for (let i = 0; i < passage.length; i++) {
+      const ch = escapeHtml(passage[i]);
+      if (i < typed.length) {
+        const cls = typed[i] === passage[i] ? 'ok' : 'err';
+        html += `<span class="ty-char ${cls}">${ch}</span>`;
+      } else if (i === typed.length) {
+        html += `<span class="ty-char cur">${ch}</span>`;
+      } else {
+        html += `<span class="ty-char">${ch}</span>`;
+      }
+    }
+    card.innerHTML = html;
+    const { wpm, acc } = calcStats();
+    $('#liveWpm').textContent = String(wpm);
+    $('#liveAcc').textContent = `${acc}%`;
+    $('#liveProg').textContent = `${typed.length} / ${passage.length}`;
+  }
+
+  function ensureRunningTimer() {
+    if (startMs !== null) return;
+    startMs = performance.now();
+    tickTimer = setInterval(() => {
+      if (epoch !== viewEpoch) return;
+      const wEl = $('#liveWpm');
+      if (!wEl) return;
+      const { wpm, acc } = calcStats();
+      wEl.textContent = String(wpm);
+      $('#liveAcc').textContent = `${acc}%`;
+    }, 250);
+  }
+
+  function resetCurrent() {
+    clearInterval(tickTimer);
+    tickTimer = null;
+    startMs = null;
+    typed = '';
+    imeAlert.hidden = true;
+    renderPassage();
+    try { card.focus({ preventScroll: true }); } catch (_) {}
+  }
+
+  const onKeyDown = (e) => {
+    if (epoch !== viewEpoch || currentView !== 'typing') return;
+    if (e.metaKey || e.ctrlKey) {
+      // 允许 ⌘+Backspace 整词删除
+      if (e.key === 'Backspace' && typed.length > 0) {
+        e.preventDefault();
+        typed = typed.replace(/\S*\s*$/, '');
+        renderPassage();
+      }
+      return;
+    }
+    if (e.altKey) {
+      if (e.key === 'Backspace' && typed.length > 0) {
+        e.preventDefault();
+        typed = typed.replace(/\S*\s*$/, '');
+        renderPassage();
+      }
+      return;
+    }
+
+    if (e.isComposing || e.key === 'Process' || e.keyCode === 229) {
+      imeAlert.hidden = false;
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      resetCurrent();
+      return;
+    }
+
+    if (e.key === 'Backspace') {
+      e.preventDefault();
+      if (typed.length > 0) {
+        typed = typed.slice(0, -1);
+        sfx.tone(360, 0.025, 'triangle', 0.04);
+        renderPassage();
+      }
+      return;
+    }
+
+    if (e.key.length === 1) {
+      e.preventDefault();
+      imeAlert.hidden = true;
+      ensureRunningTimer();
+      typed += e.key;
+      sfx.tone(480, 0.025, 'triangle', 0.05);
+      renderPassage();
+
+      if (typed.length >= passage.length) {
+        clearInterval(tickTimer);
+        const { wpm, acc } = calcStats();
+        showResultHero('typing', wpm, `准确率 ${acc}% (${passage.length} 字符)`, () => initTypingTest(pickIdx));
+      }
+    }
+  };
+
+  renderPassage();
+  card.addEventListener('click', () => {
+    card.classList.add('active-focus');
+    try { card.focus({ preventScroll: true }); } catch (_) {}
+  });
+  try { card.focus({ preventScroll: true }); } catch (_) {}
+
+  $('#resetPassageBtn').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    resetCurrent();
+  });
+  $('#switchPassageBtn').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    initTypingTest(pickIdx);
+  });
+
+  document.addEventListener('keydown', onKeyDown);
+  cleanupActiveTest = () => {
+    clearInterval(tickTimer);
+    document.removeEventListener('keydown', onKeyDown);
+  };
+}
+
+/* ================================================================
+   顶部全局按钮事件
+   ================================================================ */
+$('#homeBrandBtn').addEventListener('click', () => navigateTo('home'));
+
+$('#topNavPills').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-go]');
+  if (btn) navigateTo(btn.dataset.go);
+});
+
+$('#soundToggleBtn').addEventListener('click', () => {
+  sfx.on = !sfx.on;
+  $('#soundToggleBtn').textContent = sfx.on ? '🔊 音效' : '🔇 静音';
+});
+
+$('#exportReportBtn').addEventListener('click', async () => {
+  const lines = ['【Human Benchmark 个人认知基准档案】'];
+  for (const t of TESTS) {
+    const pb = getBestScore(t.id);
+    if (pb !== null) {
+      const pct = calcPercentile(t, pb);
+      lines.push(`- ${t.zh} (${t.en}): PB ${formatScore(t, pb)} · 超越全球 ${pct}%（共 ${(records[t.id] || []).length} 次测试）`);
+    } else {
+      lines.push(`- ${t.zh} (${t.en}): 尚未测试`);
+    }
+  }
+  const ok = await copyTextSafe(lines.join('\n'));
+  showToast(ok ? '已复制完整基准报告到剪贴板' : '复制受限，请在总览查看记录');
+});
+
+/* 初始化进入总览面板 */
+navigateTo('home');
+</script>
+</body>
+</html>

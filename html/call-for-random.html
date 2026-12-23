@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Call for Random — 随机数·硬币·答案之书·骰子</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%23f5f4ef' stroke='%23121212' stroke-width='2'/%3E%3Ccircle cx='10' cy='10' r='2.4' fill='%23121212'/%3E%3Ccircle cx='22' cy='10' r='2.4' fill='%23121212'/%3E%3Ccircle cx='16' cy='16' r='2.9' fill='%23e53517'/%3E%3Ccircle cx='10' cy='22' r='2.4' fill='%23121212'/%3E%3Ccircle cx='22' cy='22' r='2.4' fill='%23121212'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f3f2ec;
+    --surface: #ffffff;
+    --surface-2: #eae8e0;
+    --ink: #121212;
+    --ink-2: #3b3a36;
+    --muted: #78756d;
+    --rule: #d3d0c5;
+    --rule-strong: #121212;
+    --accent: #e53517;
+    --accent-dark: #c4280d;
+    --cobalt: #1f4ad1;
+    --gold: #c99235;
+    --sans: "Helvetica Neue", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", Arial, sans-serif;
+    --serif: Georgia, "Songti SC", "STSong", "Kaiti SC", "Noto Serif CJK SC", serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* ==================== 顶部瑞士仪器风导航栏 ==================== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 18px;
+    background: var(--surface);
+    border-bottom: 1.5px solid var(--rule-strong);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-die {
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--bg);
+    display: grid;
+    place-items: center;
+    position: relative;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .brand-die::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .brand-text span {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  /* 四大模式切换器 */
+  .mode-nav {
+    display: inline-flex;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+  }
+
+  .mode-btn {
+    appearance: none;
+    border: 0;
+    border-right: 1px solid var(--rule-strong);
+    background: transparent;
+    color: var(--ink-2);
+    padding: 7px 15px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .mode-btn:last-child {
+    border-right: 0;
+  }
+
+  .mode-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .mode-btn .m-idx {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent);
+  }
+
+  .mode-btn.active .m-idx {
+    color: #ff6e57;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    appearance: none;
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .tool-btn:hover {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .tool-btn.muted {
+    color: var(--muted);
+    border-color: var(--rule);
+  }
+
+  /* ==================== 主工作区 + 右侧历史纸带 ==================== */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 248px;
+  }
+
+  .stage-wrap {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .pane {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 22px 26px 20px;
+    min-height: 0;
+  }
+
+  /* 通用物理主键 */
+  .trigger-btn {
+    appearance: none;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 11px 28px;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--accent);
+    transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .trigger-btn:hover {
+    background: var(--accent);
+    border-color: var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .trigger-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .sec-btn {
+    appearance: none;
+    border: 1.5px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 9px 15px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sec-btn:hover {
+    background: var(--surface-2);
+  }
+
+  /* ==================== 01. 随机数生成 (RNG) ==================== */
+  .rng-display-card {
+    flex: 1;
+    min-height: 210px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .card-meta-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 8px;
+  }
+
+  .rng-numbers-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 24px 8px;
+    overflow-y: auto;
+  }
+
+  .rng-hero-num {
+    font-family: var(--mono);
+    font-size: 84px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rng-chip {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 800;
+    padding: 8px 15px;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    box-shadow: 3px 3px 0 var(--ink);
+    font-variant-numeric: tabular-nums;
+    animation: popIn 0.2s cubic-bezier(0.2, 1, 0.3, 1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.92); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .rng-stats-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-top: 1px solid var(--rule);
+    padding-top: 9px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .controls-box {
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .field-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .num-input {
+    width: 88px;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    padding: 5px 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    outline: none;
+  }
+
+  .num-input:focus {
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .preset-chip {
+    appearance: none;
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    padding: 4px 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .preset-chip:hover,
+  .preset-chip.active {
+    background: var(--ink);
+    color: var(--surface);
+  }
+
+  .chk-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chk-label input {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ==================== 02. 抛硬币 (3D Coin Toss) ==================== */
+  .coin-arena {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .coins-row {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    perspective: 1100px;
+    padding: 18px 0;
+  }
+
+  .coin-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .coin-3d {
+    position: relative;
+    width: 148px;
+    height: 148px;
+    transform-style: preserve-3d;
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .coins-row.multi .coin-3d {
+    width: 108px;
+    height: 108px;
+  }
+
+  .coin-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--ink);
+  }
+
+  /* 正面 HEADS：黄铜暖金 */
+  .coin-face.heads {
+    background:
+      radial-gradient(circle at 32% 28%, #fff1c9 0%, #e7be6e 38%, #bd8831 82%, #8e6118 100%);
+    color: #261804;
+    box-shadow: inset 0 0 0 6px rgba(38, 24, 4, 0.16);
+  }
+
+  /* 反面 TAILS：哑光钛银 */
+  .coin-face.tails {
+    background:
+      radial-gradient(circle at 32% 28%, #ffffff 0%, #d8dce4 42%, #9fa6b3 85%, #767d8a 100%);
+    color: #16181d;
+    transform: rotateY(180deg);
+    box-shadow: inset 0 0 0 6px rgba(22, 24, 29, 0.14);
+  }
+
+  .coin-symbol {
+    font-family: var(--mono);
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .coins-row.multi .coin-symbol {
+    font-size: 28px;
+  }
+
+  .coin-word {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+  }
+
+  .coins-row.multi .coin-word {
+    font-size: 11px;
+  }
+
+  .coin-sub {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    opacity: 0.72;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+
+  .coin-shadow {
+    width: 100px;
+    height: 14px;
+    border-radius: 50%;
+    background: rgba(18, 18, 18, 0.16);
+    transition: transform 0.45s ease, opacity 0.45s ease;
+  }
+
+  .coin-unit.airborne .coin-shadow {
+    transform: scale(0.52);
+    opacity: 0.35;
+  }
+
+  .coin-verdict {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-align: center;
+    min-height: 28px;
+  }
+
+  .coin-tally-bar {
+    width: 100%;
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .ratio-track {
+    flex: 1;
+    max-width: 260px;
+    height: 8px;
+    border: 1px solid var(--ink);
+    background: #cfd4de;
+    overflow: hidden;
+  }
+
+  .ratio-fill {
+    height: 100%;
+    width: 50%;
+    background: var(--gold);
+    transition: width 0.25s ease;
+  }
+
+  /* ==================== 03. 答案之书 (Book of Answers) ==================== */
+  .book-sanctuary {
+    flex: 1;
+    background: #171614;
+    color: #f4efe4;
+    border: 1.5px solid var(--ink);
+    padding: 22px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .book-frame {
+    position: relative;
+    width: 100%;
+    max-width: 540px;
+    flex: 1;
+    min-height: 210px;
+    margin: 10px 0;
+    border: 1.5px solid rgba(226, 194, 134, 0.45);
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(226, 194, 134, 0.08), transparent 70%),
+      #1f1d1a;
+    padding: 24px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    box-shadow: inset 0 0 0 5px #171614, inset 0 0 0 6px rgba(226, 194, 134, 0.2);
+  }
+
+  .book-page-head {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: rgba(226, 194, 134, 0.65);
+  }
+
+  .book-answer-wrap {
+    padding: 16px 8px;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .book-answer-wrap.flipping {
+    opacity: 0.25;
+    transform: scale(0.96);
+  }
+
+  .book-ornament {
+    color: #dab268;
+    font-size: 18px;
+    letter-spacing: 0.3em;
+    margin-bottom: 12px;
+  }
+
+  .book-zh {
+    font-family: var(--serif);
+    font-size: 29px;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: 0.06em;
+    color: #fbf5e8;
+    margin-bottom: 10px;
+  }
+
+  .book-en {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13.5px;
+    letter-spacing: 0.05em;
+    color: rgba(244, 239, 228, 0.62);
+  }
+
+  .book-foot-hint {
+    font-size: 11px;
+    color: rgba(226, 194, 134, 0.55);
+    letter-spacing: 0.08em;
+  }
+
+  .question-input {
+    width: 100%;
+    max-width: 360px;
+    border: 1.5px solid var(--ink);
+    background: var(--bg);
+    padding: 8px 12px;
+    font-size: 12.5px;
+    outline: none;
+  }
+
+  .question-input:focus {
+    background: var(--surface);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  /* ==================== 04. 掷骰子 (Dice Roller: D6 + TRPG Polyhedral) ==================== */
+  .dice-table {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--ink);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .dice-tray {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px 10px;
+  }
+
+  /* 经典六面点阵骰子 */
+  .die-d6 {
+    width: 86px;
+    height: 86px;
+    border-radius: 16px;
+    background: #fcfbf7;
+    border: 2.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink), inset 0 0 0 3px rgba(0, 0, 0, 0.03);
+    padding: 13px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .die-d6.rolling,
+  .die-poly.rolling {
+    animation: dieShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  @keyframes dieShake {
+    0%   { transform: rotate(0deg) translate(0, 0) scale(0.92); }
+    25%  { transform: rotate(-16deg) translate(-6px, -10px) scale(1.06); }
+    55%  { transform: rotate(14deg) translate(6px, -5px) scale(1.03); }
+    80%  { transform: rotate(-6deg) translate(-2px, 2px); }
+    100% { transform: rotate(0deg) translate(0, 0) scale(1); }
+  }
+
+  .pip {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* 传统东亚骰子红一红四配色 */
+  .die-d6[data-val="1"] .pip {
+    width: 21px;
+    height: 21px;
+    background: var(--accent);
+  }
+
+  .die-d6[data-val="4"] .pip {
+    background: var(--accent);
+  }
+
+  /* TRPG 多面几何骰子 (D4 / D8 / D10 / D12 / D20 / D100) */
+  .die-poly {
+    position: relative;
+    width: 92px;
+    height: 92px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .die-poly svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(3px 3px 0 #121212);
+  }
+
+  .die-poly-num {
+    position: relative;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .die-poly.crit-max .die-poly-num {
+    color: var(--accent);
+  }
+
+  .die-poly-tag {
+    position: absolute;
+    bottom: 6px;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .dice-summary-bar {
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .dice-total-num {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent);
+    margin: 0 4px;
+  }
+
+  .special-badge {
+    background: var(--accent);
+    color: #fff;
+    padding: 2px 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  /* ==================== 右侧历史记录纸带 ==================== */
+  .history-tape {
+    border-left: 1.5px solid var(--rule-strong);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .tape-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule-strong);
+    background: var(--surface-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .tape-clear {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .tape-clear:hover {
+    color: var(--accent);
+  }
+
+  .tape-list {
+    flex: 1;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tape-item {
+    padding: 9px 14px;
+    border-bottom: 1px dashed var(--rule);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  .tape-item:hover {
+    background: var(--bg);
+  }
+
+  .tape-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .tape-type {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .tape-val {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .tape-empty {
+    padding: 28px 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* 轻提示 */
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--surface);
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 4px 4px 0 var(--accent);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    border: 1px solid var(--rule-strong);
+    padding: 1px 5px;
+    background: var(--bg);
+  }
+
+  @media (max-width: 820px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .history-tape {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-die" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1>Call for Random</h1>
+        <span>WEBCRYPTO CSPRNG · UNBIASED ENTROPY</span>
+      </div>
+    </div>
+
+    <nav class="mode-nav" role="tablist" aria-label="随机工具模式">
+      <button class="mode-btn active" data-mode="rng" role="tab" type="button">
+        <span class="m-idx">01</span>
+        <span>随机数生成</span>
+      </button>
+      <button class="mode-btn" data-mode="coin" role="tab" type="button">
+        <span class="m-idx">02</span>
+        <span>抛硬币</span>
+      </button>
+      <button class="mode-btn" data-mode="book" role="tab" type="button">
+        <span class="m-idx">03</span>
+        <span>答案之书</span>
+      </button>
+      <button class="mode-btn" data-mode="dice" role="tab" type="button">
+        <span class="m-idx">04</span>
+        <span>掷骰子</span>
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <button id="soundBtn" class="tool-btn" type="button" title="开关拟真物理音效 (快捷键 M)">🔊 音效</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- 左侧四大模式主舞台 -->
+    <main class="stage-wrap">
+      <!-- ==================== 模式 01：随机数生成 ==================== -->
+      <section id="pane-rng" class="pane">
+        <div class="rng-display-card">
+          <div class="card-meta-bar">
+            <span id="rngSpecLabel">RANGE [1, 100] · COUNT 1</span>
+            <span>CSPRNG 32-BIT REJECTION SAMPLING</span>
+          </div>
+
+          <div id="rngStage" class="rng-numbers-stage">
+            <div class="rng-hero-num">42</div>
+          </div>
+
+          <div class="rng-stats-bar">
+            <span id="rngStatsText">准备就绪 · 按空格键或点击下方按钮立即抽取</span>
+            <button id="rngCopyBtn" class="tool-btn" type="button">复制结果</button>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <div class="ctrl-row">
+            <label class="field-inline">
+              <span>最小值</span>
+              <input id="rngMin" class="num-input" type="number" value="1" />
+            </label>
+            <label class="field-inline">
+              <span>最大值</span>
+              <input id="rngMax" class="num-input" type="number" value="100" />
+            </label>
+            <label class="field-inline">
+              <span>抽取个数</span>
+              <input id="rngCount" class="num-input" style="width:68px" type="number" min="1" max="60" value="1" />
+            </label>
+
+            <label class="chk-label">
+              <input id="rngUnique" type="checkbox" checked />
+              <span>不重复抽样</span>
+            </label>
+            <label class="chk-label">
+              <input id="rngSort" type="checkbox" />
+              <span>从小到大排序</span>
+            </label>
+          </div>
+
+          <div class="ctrl-row" style="justify-content:space-between">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <span style="font-size:11px;color:var(--muted);font-weight:700">快捷区间：</span>
+              <button class="preset-chip" data-min="1" data-max="10" type="button">1–10</button>
+              <button class="preset-chip active" data-min="1" data-max="100" type="button">1–100</button>
+              <button class="preset-chip" data-min="0" data-max="9" type="button">0–9</button>
+              <button class="preset-chip" data-min="1" data-max="1000" type="button">1–1000</button>
+              <button class="preset-chip" data-min="1" data-max="33" data-cnt="6" type="button">33选6</button>
+            </div>
+
+            <button id="rngTriggerBtn" class="trigger-btn" type="button">
+              <span>生成随机数</span>
+              <kbd style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3)">Space</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模式 02：抛硬币 ==================== -->
+      <section id="pane-coin" class="pane" hidden>
+        <div class="coin-arena">
+          <div class="card-meta-bar" style="width:100%">
+            <span id="coinModeMeta">SINGLE COIN TOSS · 50 / 50 FAIR</span>
+            <span id="coinStreakMeta">STREAK: --</span>
+          </div>
+
+          <div id="coinsRow" class="coins-row"></div>
+
+          <div id="coinVerdict" class="coin-verdict">点击硬币或按空格键抛起</div>
+
+          <div class="coin-tally-bar">
+            <span>正面 (YES): <strong id="headsCount">0</strong></span>
+            <div class="ratio-track" title="正反面累计比例">
+              <div id="headsRatioBar" class="ratio-fill"></div>
+            </div>
+            <span>反面 (NO): <strong id="tailsCount">0</strong></span>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <div class="ctrl-row" style="justify-content:space-between">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700">枚数：</span>
+              <button class="preset-chip active" data-coins="1" type="button">1 枚（一锤定音）</button>
+              <button class="preset-chip" data-coins="3" type="button">3 枚（三局两胜）</button>
+              <button class="preset-chip" data-coins="5" type="button">5 枚（五局三胜）</button>
+              <button id="coinResetStatsBtn" class="sec-btn" style="padding:4px 10px;font-size:11px" type="button">清零统计</button>
+            </div>
+
+            <button id="coinTriggerBtn" class="trigger-btn" type="button">
+              <span>抛硬币</span>
+              <kbd style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3)">Space</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模式 03：答案之书 ==================== -->
+      <section id="pane-book" class="pane" hidden>
+        <div class="book-sanctuary">
+          <div class="book-frame" id="bookFrame">
+            <div class="book-page-head">
+              <span>THE BOOK OF ANSWERS</span>
+              <span id="bookPageNo">PAGE — / 120</span>
+            </div>
+
+            <div id="bookAnswerWrap" class="book-answer-wrap">
+              <div class="book-ornament">✦ ✦ ✦</div>
+              <div id="bookZh" class="book-zh">在心中默念你的困惑，然后翻开这一页</div>
+              <div id="bookEn" class="book-en">Hold your question quietly in mind, then open a page at random.</div>
+            </div>
+
+            <div class="book-foot-hint">闭目凝神三秒 · 所得即所引</div>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <div class="ctrl-row" style="justify-content:space-between">
+            <input id="bookQuestionInput" class="question-input" type="text" maxlength="60" placeholder="可选：写下你想问的问题（将一并记入右侧纸带）…" />
+
+            <button id="bookTriggerBtn" class="trigger-btn" type="button">
+              <span>翻开答案之书</span>
+              <kbd style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3)">Space</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模式 04：掷骰子 ==================== -->
+      <section id="pane-dice" class="pane" hidden>
+        <div class="dice-table">
+          <div class="card-meta-bar">
+            <span id="diceNotationMeta">2D6 · CLASSIC PIP DICE</span>
+            <span id="diceSpecialBadge"></span>
+          </div>
+
+          <div id="diceTray" class="dice-tray"></div>
+
+          <div class="dice-summary-bar">
+            <div>
+              总点数 <span id="diceTotalVal" class="dice-total-num">--</span>
+              <span id="diceBreakdown" style="color:var(--muted);font-size:11.5px"></span>
+            </div>
+            <span style="font-size:11px;color:var(--muted)">点击任意骰子也可单独重掷该颗</span>
+          </div>
+        </div>
+
+        <div class="controls-box">
+          <div class="ctrl-row">
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700">骰子规格：</span>
+              <button class="preset-chip active" data-sides="6" type="button">D6 点阵骰</button>
+              <button class="preset-chip" data-sides="4" type="button">D4</button>
+              <button class="preset-chip" data-sides="8" type="button">D8</button>
+              <button class="preset-chip" data-sides="10" type="button">D10</button>
+              <button class="preset-chip" data-sides="12" type="button">D12</button>
+              <button class="preset-chip" data-sides="20" type="button">D20</button>
+              <button class="preset-chip" data-sides="100" type="button">D100</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row" style="justify-content:space-between">
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:700">颗数：</span>
+              <button class="preset-chip" data-dcount="1" type="button">1 颗</button>
+              <button class="preset-chip active" data-dcount="2" type="button">2 颗</button>
+              <button class="preset-chip" data-dcount="3" type="button">3 颗</button>
+              <button class="preset-chip" data-dcount="4" type="button">4 颗</button>
+              <button class="preset-chip" data-dcount="5" type="button">5 颗</button>
+              <button class="preset-chip" data-dcount="6" type="button">6 颗</button>
+            </div>
+
+            <button id="diceTriggerBtn" class="trigger-btn" type="button">
+              <span>掷骰子</span>
+              <kbd style="background:rgba(255,255,255,0.15);color:#fff;border-color:rgba(255,255,255,0.3)">Space</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 右侧历史记录纸带 -->
+    <aside class="history-tape">
+      <div class="tape-head">
+        <span>ROLL TAPE / 记录纸带</span>
+        <button id="clearTapeBtn" class="tape-clear" type="button">清空</button>
+      </div>
+      <ul id="tapeList" class="tape-list">
+        <li class="tape-empty">每一次抽取都会记录在此。<br/>点击任意记录可直接复制。</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   无偏加密级真随机数生成器 (WebCrypto CSPRNG + 拒绝采样消除取模偏差)
+   ================================================================ */
+function cryptoInt(min, max) {
+  const lo = Math.ceil(Math.min(min, max));
+  const hi = Math.floor(Math.max(min, max));
+  const range = hi - lo + 1;
+  if (range <= 1) return lo;
+
+  // 若范围在 32 位无符号整数内，使用拒绝采样严格消除模偏差
+  if (range <= 0x100000000) {
+    const limit = Math.floor(0x100000000 / range) * range;
+    const buf = new Uint32Array(1);
+    let x;
+    do {
+      window.crypto.getRandomValues(buf);
+      x = buf[0];
+    } while (x >= limit);
+    return lo + (x % range);
+  }
+  // 超大区间回退 53-bit 高精度加密随机浮点
+  const buf = new Uint32Array(2);
+  window.crypto.getRandomValues(buf);
+  const u53 = (buf[0] >>> 5) * 0x4000000 + (buf[1] >>> 6);
+  return lo + Math.floor((u53 / 0x20000000000000) * range);
+}
+
+/* ================================================================
+   拟真物理音效合成器（硬币金属清鸣、骰子桌面碰撞、机械滚轮、书页翻动）
+   ================================================================ */
+class FoleyAudio {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  ensure() {
+    if (!this.enabled) return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+
+  playTick(pitch = 780) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.025);
+    g.gain.setValueAtTime(0.14, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.032);
+  }
+
+  playCoinPing() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // 银元/黄铜硬币双高频金属泛音清鸣
+    [2640, 3980, 5820].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      const dur = 0.65 / (1 + i * 0.45);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.14 / (1 + i * 0.6), now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    });
+  }
+
+  playDiceClatter() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    // 连续数声短促木桌碰撞声
+    [0, 55, 115, 185, 260].forEach((delayMs, idx) => {
+      setTimeout(() => {
+        if (!this.enabled || !this.ctx) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420 + idx * 45 + Math.random() * 90, t);
+        osc.frequency.exponentialRampToValueAtTime(140, t + 0.035);
+        g.gain.setValueAtTime(0.18 * Math.pow(0.82, idx), t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.045);
+      }, delayMs);
+    });
+  }
+
+  playBookReveal() {
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // 柔和纸张沙沙声 + 神秘空灵五度和音
+    const len = Math.floor(ctx.sampleRate * 0.16);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI) * 0.16;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1800;
+    noise.connect(bp);
+    bp.connect(ctx.destination);
+    noise.start(now);
+
+    [440, 659.25].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + 0.1);
+      g.gain.setValueAtTime(0.0005, now + 0.1);
+      g.gain.linearRampToValueAtTime(0.08 / (idx + 1), now + 0.18);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + 1.3);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + 0.1);
+      osc.stop(now + 1.35);
+    });
+  }
+}
+
+const sfx = new FoleyAudio();
+
+/* ================================================================
+   提示与右侧记录纸带
+   ================================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 1900);
+}
+
+const historyEntries = [];
+function logTape(typeLabel, summaryText, copyText = summaryText) {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  historyEntries.unshift({ typeLabel, summaryText, copyText, timeStr });
+  if (historyEntries.length > 60) historyEntries.pop();
+  renderTape();
+}
+
+function renderTape() {
+  const list = $('#tapeList');
+  if (historyEntries.length === 0) {
+    list.innerHTML = `<li class="tape-empty">每一次抽取都会记录在此。<br/>点击任意记录可直接复制。</li>`;
+    return;
+  }
+  list.innerHTML = historyEntries
+    .map((it, idx) => `
+      <li class="tape-item" data-idx="${idx}" title="点击复制此条结果">
+        <div class="tape-meta">
+          <span class="tape-type">${escapeHtml(it.typeLabel)}</span>
+          <span>${escapeHtml(it.timeStr)}</span>
+        </div>
+        <div class="tape-val">${escapeHtml(it.summaryText)}</div>
+      </li>
+    `)
+    .join('');
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+}
+
+async function copyToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(`已复制：${text.slice(0, 28)}${text.length > 28 ? '…' : ''}`);
+  } catch (_) {
+    showToast('复制失败');
+  }
+}
+
+$('#tapeList').addEventListener('click', (e) => {
+  const item = e.target.closest('.tape-item[data-idx]');
+  if (!item) return;
+  const entry = historyEntries[Number(item.dataset.idx)];
+  if (entry) copyToClipboard(entry.copyText);
+});
+
+$('#clearTapeBtn').addEventListener('click', () => {
+  historyEntries.length = 0;
+  renderTape();
+});
+
+/* ================================================================
+   模式切换
+   ================================================================ */
+let currentMode = 'rng';
+
+document.querySelectorAll('.mode-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.mode;
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    ['rng', 'coin', 'book', 'dice'].forEach((m) => {
+      $(`#pane-${m}`).hidden = m !== mode;
+    });
+  });
+});
+
+$('#soundBtn').addEventListener('click', () => {
+  sfx.enabled = !sfx.enabled;
+  $('#soundBtn').classList.toggle('muted', !sfx.enabled);
+  $('#soundBtn').textContent = sfx.enabled ? '🔊 音效' : '🔇 静音';
+});
+
+/* ================================================================
+   01. 随机数生成 (RNG)
+   ================================================================ */
+let lastRngValues = [42];
+let rngRolling = false;
+
+function runRng() {
+  if (rngRolling) return;
+  let min = Math.trunc(Number($('#rngMin').value) || 0);
+  let max = Math.trunc(Number($('#rngMax').value) || 0);
+  if (min > max) {
+    const tmp = min; min = max; max = tmp;
+    $('#rngMin').value = String(min);
+    $('#rngMax').value = String(max);
+  }
+
+  let count = Math.max(1, Math.min(60, Math.trunc(Number($('#rngCount').value) || 1)));
+  $('#rngCount').value = String(count);
+
+  const unique = $('#rngUnique').checked;
+  const sorted = $('#rngSort').checked;
+  const span = max - min + 1;
+
+  if (unique && count > span) {
+    showToast(`区间 [${min}, ${max}] 仅有 ${span} 个不重复整数，已自动调整个数`);
+    count = span;
+    $('#rngCount').value = String(count);
+  }
+
+  $('#rngSpecLabel').textContent = `RANGE [${min}, ${max}] · COUNT ${count}${unique ? ' · UNIQUE' : ''}`;
+
+  // 计算最终无偏随机结果
+  let results = [];
+  if (unique) {
+    if (span <= 5000) {
+      // 部分 Fisher-Yates 洗牌抽取
+      const pool = Array.from({ length: span }, (_, i) => min + i);
+      for (let i = 0; i < count; i++) {
+        const j = cryptoInt(i, span - 1);
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        results.push(pool[i]);
+      }
+    } else {
+      const picked = new Set();
+      while (picked.size < count) {
+        picked.add(cryptoInt(min, max));
+      }
+      results = [...picked];
+    }
+  } else {
+    for (let i = 0; i < count; i++) {
+      results.push(cryptoInt(min, max));
+    }
+  }
+
+  if (sorted) {
+    results.sort((a, b) => a - b);
+  }
+
+  // 短促机械滚轮跳字动画
+  rngRolling = true;
+  const stage = $('#rngStage');
+  let frames = 0;
+  const totalFrames = count === 1 ? 8 : 5;
+
+  const anim = setInterval(() => {
+    frames++;
+    sfx.playTick(560 + frames * 45);
+    if (frames < totalFrames) {
+      if (count === 1) {
+        stage.innerHTML = `<div class="rng-hero-num">${cryptoInt(min, max)}</div>`;
+      } else {
+        stage.innerHTML = results
+          .map(() => `<span class="rng-chip" style="animation:none">${cryptoInt(min, max)}</span>`)
+          .join('');
+      }
+    } else {
+      clearInterval(anim);
+      rngRolling = false;
+      lastRngValues = results;
+
+      if (count === 1) {
+        stage.innerHTML = `<div class="rng-hero-num">${results[0]}</div>`;
+        $('#rngStatsText').textContent = `抽取完成 · 区间 [${min}, ${max}]`;
+      } else {
+        stage.innerHTML = results
+          .map((n, i) => `<span class="rng-chip" style="animation-delay:${i * 18}ms">${n}</span>`)
+          .join('');
+        const sum = results.reduce((a, b) => a + b, 0);
+        const avg = (sum / results.length).toFixed(2);
+        const lo = Math.min(...results);
+        const hi = Math.max(...results);
+        $('#rngStatsText').textContent = `共 ${count} 个 · 总和 ${sum} · 均值 ${avg} · 极值 [${lo}, ${hi}]`;
+      }
+
+      const joined = results.join(', ');
+      logTape('RNG 随机数', `[${min}~${max}] → ${joined}`, joined);
+    }
+  }, 38);
+}
+
+$('#rngTriggerBtn').addEventListener('click', runRng);
+$('#rngCopyBtn').addEventListener('click', () => copyToClipboard(lastRngValues.join(', ')));
+
+document.querySelectorAll('#pane-rng .preset-chip').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#pane-rng .preset-chip').forEach((b) => b.classList.toggle('active', b === btn));
+    $('#rngMin').value = btn.dataset.min;
+    $('#rngMax').value = btn.dataset.max;
+    $('#rngCount').value = btn.dataset.cnt || '1';
+    runRng();
+  });
+});
+
+/* ================================================================
+   02. 抛硬币 (3D Coin Flip)
+   ================================================================ */
+const coinState = {
+  count: 1,
+  rotations: [0, 0, 0, 0, 0],
+  headsTotal: 0,
+  tailsTotal: 0,
+  lastSide: null,
+  streak: 0,
+  flipping: false,
+};
+
+function renderCoinUnits() {
+  const row = $('#coinsRow');
+  row.classList.toggle('multi', coinState.count > 1);
+  const html = [];
+  for (let i = 0; i < coinState.count; i++) {
+    html.push(`
+      <div class="coin-unit" data-cidx="${i}">
+        <div class="coin-3d" id="coin3d-${i}">
+          <div class="coin-face heads">
+            <span class="coin-symbol">Ⅰ</span>
+            <span class="coin-word">正面</span>
+            <span class="coin-sub">HEADS · YES</span>
+          </div>
+          <div class="coin-face tails">
+            <span class="coin-symbol">Ø</span>
+            <span class="coin-word">反面</span>
+            <span class="coin-sub">TAILS · NO</span>
+          </div>
+        </div>
+        <div class="coin-shadow"></div>
+      </div>
+    `);
+  }
+  row.innerHTML = html.join('');
+  coinState.rotations = new Array(coinState.count).fill(0);
+}
+
+function flipCoins() {
+  if (coinState.flipping) return;
+  coinState.flipping = true;
+  sfx.playCoinPing();
+
+  $('#coinVerdict').textContent = '硬币在空中旋转…';
+  const outcomes = [];
+
+  for (let i = 0; i < coinState.count; i++) {
+    const isHeads = cryptoInt(0, 1) === 0;
+    outcomes.push(isHeads);
+
+    const unit = document.querySelector(`.coin-unit[data-cidx="${i}"]`);
+    const coinEl = $(`#coin3d-${i}`);
+    if (unit) unit.classList.add('airborne');
+
+    // 每次至少翻转 5~7 整圈，正面停在 360 的整数倍，反面停在 +180 度
+    const currentBase = Math.ceil(coinState.rotations[i] / 360) * 360;
+    const extraSpins = (5 + cryptoInt(0, 2)) * 360;
+    const targetDeg = currentBase + extraSpins + (isHeads ? 0 : 180);
+    coinState.rotations[i] = targetDeg;
+
+    if (coinEl) {
+      coinEl.style.transform = `translateY(-26px) rotateY(${targetDeg}deg)`;
+      setTimeout(() => {
+        coinEl.style.transform = `translateY(0px) rotateY(${targetDeg}deg)`;
+        if (unit) unit.classList.remove('airborne');
+      }, 480);
+    }
+  }
+
+  setTimeout(() => {
+    coinState.flipping = false;
+    sfx.playTick(920);
+
+    const hNum = outcomes.filter(Boolean).length;
+    const tNum = outcomes.length - hNum;
+    coinState.headsTotal += hNum;
+    coinState.tailsTotal += tNum;
+
+    if (coinState.count === 1) {
+      const side = outcomes[0] ? 'heads' : 'tails';
+      if (coinState.lastSide === side) coinState.streak += 1;
+      else { coinState.lastSide = side; coinState.streak = 1; }
+
+      const label = outcomes[0] ? '正面 · HEADS (YES)' : '反面 · TAILS (NO)';
+      $('#coinVerdict').textContent = label;
+      $('#coinStreakMeta').textContent = `STREAK: 连续 ${coinState.streak} 次${outcomes[0] ? '正面' : '反面'}`;
+      logTape('COIN 抛硬币', label);
+    } else {
+      const winText = hNum > tNum ? `多数为【正面】(${hNum}正 : ${tNum}反)` : `多数为【反面】(${hNum}正 : ${tNum}反)`;
+      const detail = outcomes.map((h) => (h ? '正' : '反')).join(' ');
+      $('#coinVerdict').textContent = `${winText} · [${detail}]`;
+      $('#coinStreakMeta').textContent = `MULTI TOSS · ${coinState.count} COINS`;
+      logTape('COIN 连抛', `${detail} → ${hNum > tNum ? '正面胜' : '反面胜'}`);
+    }
+
+    updateCoinTallyUI();
+  }, 960);
+}
+
+function updateCoinTallyUI() {
+  $('#headsCount').textContent = String(coinState.headsTotal);
+  $('#tailsCount').textContent = String(coinState.tailsTotal);
+  const sum = coinState.headsTotal + coinState.tailsTotal;
+  const pct = sum === 0 ? 50 : (coinState.headsTotal / sum) * 100;
+  $('#headsRatioBar').style.width = `${pct.toFixed(1)}%`;
+}
+
+$('#coinsRow').addEventListener('click', flipCoins);
+$('#coinTriggerBtn').addEventListener('click', flipCoins);
+
+document.querySelectorAll('#pane-coin .preset-chip[data-coins]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (coinState.flipping) return;
+    document.querySelectorAll('#pane-coin .preset-chip[data-coins]').forEach((b) => b.classList.toggle('active', b === btn));
+    coinState.count = Number(btn.dataset.coins);
+    $('#coinModeMeta').textContent = coinState.count === 1
+      ? 'SINGLE COIN TOSS · 50 / 50 FAIR'
+      : `BEST OF ${coinState.count} · MAJORITY DECISION`;
+    renderCoinUnits();
+  });
+});
+
+$('#coinResetStatsBtn').addEventListener('click', () => {
+  coinState.headsTotal = 0;
+  coinState.tailsTotal = 0;
+  coinState.streak = 0;
+  coinState.lastSide = null;
+  $('#coinStreakMeta').textContent = 'STREAK: --';
+  updateCoinTallyUI();
+});
+
+renderCoinUnits();
+
+/* ================================================================
+   03. 答案之书 (120 页精选双语箴言库)
+   ================================================================ */
+const BOOK_ANSWERS = [
+  ['放手去做，现在就是最好的时机。', 'Go for it. Now is the right moment.'],
+  ['再等一等，关键的拼图还没出现。', 'Wait a little longer; a key piece is still missing.'],
+  ['相信你的第一直觉，它早就知道答案。', 'Trust your first instinct—it already knows.'],
+  ['答案不在远处，就在你刚刚忽略的细节里。', 'The answer lies in a detail you just overlooked.'],
+  ['毫无疑问，是。', 'Without a shadow of a doubt, yes.'],
+  ['现在还不是下定论的时候。', 'It is too early to draw a conclusion.'],
+  ['换一个完全相反的角度试试。', 'Try approaching it from the exact opposite angle.'],
+  ['先睡一觉，明早醒来一切都会清晰。', 'Sleep on it; clarity will come with the morning.'],
+  ['不要因为犹豫而错过这扇正在合上的门。', 'Do not let hesitation close an open door.'],
+  ['学会体面地放下，你会轻松得多。', 'Letting go gracefully will set you free.'],
+  ['去问问那个你最信任的人。', 'Seek the counsel of someone you deeply trust.'],
+  ['值得冒险，但请留好退路。', 'Worth the risk, provided you keep a backup plan.'],
+  ['不必讨好所有人，守住你的核心目标。', 'Stop pleasing everyone; guard your core priority.'],
+  ['这只是一个小插曲，不必过度解读。', 'This is merely a minor interlude—do not overthink it.'],
+  ['勇敢说出“不”。', 'Have the courage to say no.'],
+  ['先把眼前手头最小的一步做完。', 'Finish the smallest immediate step right in front of you.'],
+  ['结果会比你预想的还要好。', 'The outcome will exceed your expectations.'],
+  ['保持沉默，观察局势自己演化。', 'Stay quiet and watch how things unfold on their own.'],
+  ['是的，但需要付出比预期更多的耐心。', 'Yes, though it will demand more patience than expected.'],
+  ['别在沉没成本上继续加注。', 'Do not double down on sunk costs.'],
+  ['今天适合开启一件全新的事。', 'Today favors starting something entirely new.'],
+  ['你真正担心的事情有九成不会发生。', 'Ninety percent of what you fear will never happen.'],
+  ['把节奏放慢一半，答案自然浮现。', 'Slow your pace by half and the answer will surface.'],
+  ['主动迈出第一步，对方也在等这个信号。', 'Make the first move; the other side is waiting too.'],
+  ['保持现状，此刻不宜大幅折腾。', 'Hold steady; avoid drastic changes right now.'],
+  ['全力以赴，不要留任何遗憾。', 'Give it everything you have and leave no regrets.'],
+  ['你需要的不是更多信息，而是下定决心。', 'You do not need more data—you need resolve.'],
+  ['一场意料之外的好运正在路上。', 'An unexpected stroke of luck is on its way.'],
+  ['如果这件事让你持续消耗，那就是错的。', 'If it drains you endlessly, it is the wrong path.'],
+  ['退后一步，看清全局再落子。', 'Step back and see the whole board before moving.'],
+  ['顺其自然，强求反而适得其反。', 'Let nature take its course; forcing it will backfire.'],
+  ['记录下你现在的想法，三天后再看。', 'Write down your thought today and revisit it in three days.'],
+  ['绝对不要妥协在底线问题上。', 'Never compromise on your fundamental boundaries.'],
+  ['接纳这点不完美，它恰恰是生机所在。', 'Embrace this imperfection; that is where life gets in.'],
+  ['是时候清理旧物与过期的执念了。', 'Time to clear out clutter and expired attachments.'],
+  ['大胆提出你的要求，你会得到正面回应。', 'Ask boldly for what you need; it will be well received.'],
+  ['先照顾好自己的身体和情绪。', 'Tend to your own energy and well-being first.'],
+  ['这条路虽然绕一点，但风景更好。', 'This detour takes longer, yet offers a far better view.'],
+  ['别被表面的热闹迷惑，看实质。', 'Look past the noise and examine the substance.'],
+  ['你会得到帮助，只要你愿意开口。', 'Help will arrive the moment you are willing to ask.'],
+  ['把它当作一次有趣的实验，而非终局审判。', 'Treat it as a curious experiment, not a final verdict.'],
+  ['专心做好一件事，砍掉其余枝蔓。', 'Focus on one essential thing and prune the rest.'],
+  ['时机未到，蓄力比出击更重要。', 'Timing is not ripe yet; gather strength instead.'],
+  ['微小的改变将引发意想不到的正向连锁。', 'A tiny adjustment will spark a positive chain reaction.'],
+  ['给自己留一点空白，不必排满每一分钟。', 'Leave some margin; not every minute must be filled.'],
+  ['答案是肯定的，请自信地推进。', 'The answer is affirmative—proceed with confidence.'],
+  ['暂时搁置争议，时间会替你筛选。', 'Set the dispute aside; time will filter the truth.'],
+  ['不要用别人的标尺丈量你的进度。', 'Never measure your journey with someone else’s ruler.'],
+  ['现在改主意还不算晚。', 'It is still not too late to change your mind.'],
+  ['去户外走二十分钟，风会给你灵感。', 'Walk outside for twenty minutes; fresh air brings insight.'],
+  ['谨慎核对每一个数字与条款。', 'Double-check every figure and fine print carefully.'],
+  ['你已经准备得足够充分了，出发吧。', 'You are more prepared than you think. Begin.'],
+  ['别为打翻的牛奶哭泣，翻篇向前看。', 'Do not weep over spilled milk; turn the page.'],
+  ['保持好奇，别太快贴上标签。', 'Stay curious and resist judging too quickly.'],
+  ['温和但坚定地表达你的立场。', 'State your position gently, yet firmly.'],
+  ['与其反复推演一百遍，不如动手试一次。', 'One real trial beats a hundred mental simulations.'],
+  ['这扇门关上了，是因为旁边有扇窗正打开。', 'This closed door points toward an opening window nearby.'],
+  ['你的坚持很快就会看到回响。', 'Your persistence is close to bearing fruit.'],
+  ['别把运气当实力，也别把暂时低谷当宿命。', 'Mistake neither luck for skill nor a dip for destiny.'],
+  ['删繁就简，最朴素的方案就是最优解。', 'Simplify—the plainest solution is the best one.'],
+  ['允许自己偶尔慢下来，这不算退步。', 'Allowing yourself to slow down is not falling behind.'],
+  ['值得一试，哪怕只是为了印证心中猜想。', 'Worth trying, if only to test your hypothesis.'],
+  ['小心那些听起来好得不像真的承诺。', 'Beware of promises that sound too good to be true.'],
+  ['和过去和解，你才能轻装上阵。', 'Make peace with yesterday so you can travel light.'],
+  ['今天不宜做冲动的消费或承诺。', 'Avoid impulsive spending or binding promises today.'],
+  ['把注意力收回自己能掌控的事情上。', 'Bring your focus back to what you can actually control.'],
+  ['一次坦诚的对话能解开九成的误会。', 'One honest conversation dissolves most misunderstandings.'],
+  ['保持幽默感，事情没那么严峻。', 'Keep your sense of humor; it is lighter than it seems.'],
+  ['答案就藏在你最不想面对的那个选项里。', 'The truth hides inside the option you avoid looking at.'],
+  ['给自己设一个截止时间，到点就拍板。', 'Set a clear deadline and decide when it arrives.'],
+  ['这正是你蜕变升级的契机。', 'This challenge is the catalyst for your next leap.'],
+  ['别单打独斗，寻找志同道合的伙伴。', 'Do not go solo; team up with kindred spirits.'],
+  ['是的，而且越早行动越主动。', 'Yes—and the sooner you act, the stronger your position.'],
+  ['先暂停一下，检查方向是否偏离初衷。', 'Pause briefly to verify you still align with your purpose.'],
+  ['不必追求一步到位，先做出六十分的原型。', 'Skip perfection; build a working prototype first.'],
+  ['善意会兜一圈回到你身上。', 'Kindness shown today will circle back to you.'],
+  ['并非所有问题都必须在今天得出答案。', 'Not every question demands an answer today.'],
+  ['听完对方的全部理由再做判断。', 'Hear the full story before passing judgment.'],
+  ['跳出惯性，尝试一种你从未用过的做法。', 'Break routine and try an approach you have never used.'],
+  ['稳住心态，最后的胜负在于耐力。', 'Steady your mind; endurance decides the endgame.'],
+  ['果断拒绝无意义的消耗。', 'Firmly decline meaningless distractions.'],
+  ['好消息正在酝酿之中。', 'Good news is quietly taking shape.'],
+  ['承认“我不知道”，往往是智慧的开始。', 'Admitting “I do not know” is the start of wisdom.'],
+  ['为你已经走过的路鼓掌，你做得很好。', 'Give yourself credit for how far you have already come.'],
+  ['不要在情绪最高点或最低点做决定。', 'Never decide at emotional peaks or valleys.'],
+  ['留一点神秘感，不必事事和盘托出。', 'Keep a little mystery; not everything needs revealing.'],
+  ['投资自己永远是回报率最高的选择。', 'Investing in yourself always yields the highest return.'],
+  ['再核实一次事实，传言未必可靠。', 'Verify the facts directly; rumors often mislead.'],
+  ['遵从内心的平静感——让你安宁的选择就是对的。', 'Follow inner peace; the choice that calms you is right.'],
+  ['一切恰逢其时，不早也不晚。', 'Everything arrives right on time, neither early nor late.'],
+  ['不要高估短期阻力，也别低估长期复利。', 'Overestimate neither short-term friction nor long-term compounding.'],
+  ['先写下最坏的结果——你会发现其实完全承受得起。', 'Write down the worst case; you will realize you can handle it.'],
+  ['给对方留一点台阶，双赢比争输赢更划算。', 'Leave room for grace; mutual gain beats winning an argument.'],
+  ['答案不在屏幕里，关掉设备去感受真实世界。', 'Step away from the screen; the answer waits in the physical world.'],
+  ['别急着解释，行动本身就是最有力的回答。', 'Skip the explanation; let your actions speak cleanly.'],
+  ['这是一次善意的提醒：该调整作息了。', 'Take this as a gentle sign to restore your rest and rhythm.'],
+  ['勇敢迈进未知，你的适应力远超想象。', 'Step into the unknown; your adaptability exceeds your doubts.'],
+  ['把复杂的大问题拆成三个今天能做的小动作。', 'Split the giant question into three small actions for today.'],
+  ['未必非此即彼，其实还存在第三条路。', 'It is not binary; look closely for the third option.'],
+  ['再坚持最后一公里，转机就在前面拐角。', 'Hold on for the final mile; the turn is just ahead.'],
+  ['学会把问题交给时间，有些结会自动松开。', 'Hand this knot over to time; some tangles loosen on their own.'],
+  ['此刻最明智的做法是：少说，多看，稳住。', 'Wisest move right now: speak less, observe more, stay grounded.'],
+  ['如果重来一次你还会选它，那就别再怀疑。', 'If you would choose it again starting fresh, stop doubting.'],
+  ['一次小小的慷慨，会为你打开意想不到的局面。', 'A small act of generosity will unlock a surprising path.'],
+  ['别被过往的经验框住，这次的情况不一样。', 'Do not be boxed in by old patterns; this time is different.'],
+  ['先确认你是在解决问题，还是在发泄情绪。', 'Check whether you are solving the problem or feeding frustration.'],
+  ['好风凭借力，主动借用现有的工具与资源。', 'Lean on available tools and allies instead of reinventing everything.'],
+  ['不必等到万事俱备，边走边修才是常态。', 'Do not wait for perfect conditions; steer while moving.'],
+  ['那个让你隐隐兴奋的念头，值得认真对待。', 'That quiet spark of excitement deserves your full attention.'],
+  ['放过自己的小失误，没人会一直盯着它。', 'Forgive your minor slip; nobody else is dwelling on it.'],
+  ['把视角拉长到五年后，眼前的纠结微不足道。', 'Zoom out five years and today’s dilemma shrinks to dust.'],
+  ['果断砍掉排在第三位之后的次要选项。', 'Cut everything ranked below your top two priorities.'],
+  ['去请教一位该领域的过来人，能省下数月弯路。', 'Ask someone who has walked this road and save months of detours.'],
+  ['今天适合收尾与归档，把悬着的事画上句号。', 'Today favors closure—tie up loose ends cleanly.'],
+  ['不，至少不是以目前这种方式。', 'No—at least not in its current form.'],
+  ['保持弹性，计划之外的惊喜正在靠近。', 'Stay flexible; an unscripted delight is approaching.'],
+  ['先喝杯温水深呼吸三次，你已经稳住了局面。', 'Take a sip of water and three deep breaths; you have got this.'],
+  ['大胆落笔吧，这一页由你自己书写。', 'Write boldly—this page belongs entirely to you.'],
+  ['真正的自由始于有所取舍。', 'True freedom begins the moment you choose what to leave behind.'],
+  ['此刻最好的回应是一个微笑与继续前行。', 'The finest reply right now is a calm smile and steady steps ahead.'],
+];
+
+let bookFlipping = false;
+
+function openBookOfAnswers() {
+  if (bookFlipping) return;
+  bookFlipping = true;
+  sfx.playBookReveal();
+
+  const wrap = $('#bookAnswerWrap');
+  wrap.classList.add('flipping');
+
+  let shuffleTicks = 0;
+  const shuffleTimer = setInterval(() => {
+    shuffleTicks++;
+    const fakePage = cryptoInt(1, BOOK_ANSWERS.length);
+    $('#bookPageNo').textContent = `PAGE ${String(fakePage).padStart(3, '0')} / ${BOOK_ANSWERS.length}`;
+    if (shuffleTicks >= 6) {
+      clearInterval(shuffleTimer);
+      const idx = cryptoInt(0, BOOK_ANSWERS.length - 1);
+      const [zh, en] = BOOK_ANSWERS[idx];
+      const pageNum = String(idx + 1).padStart(3, '0');
+
+      $('#bookPageNo').textContent = `PAGE ${pageNum} / ${BOOK_ANSWERS.length}`;
+      $('#bookZh').textContent = zh;
+      $('#bookEn').textContent = en;
+      wrap.classList.remove('flipping');
+      bookFlipping = false;
+
+      const q = $('#bookQuestionInput').value.trim();
+      const logStr = q ? `问「${q}」→ ${zh}` : `P.${pageNum} ${zh}`;
+      logTape('BOOK 答案之书', logStr, zh);
+    }
+  }, 45);
+}
+
+$('#bookTriggerBtn').addEventListener('click', openBookOfAnswers);
+$('#bookFrame').addEventListener('click', openBookOfAnswers);
+
+/* ================================================================
+   04. 掷骰子 (D6 拟物点阵骰 + D4/D8/D10/D12/D20/D100 多面几何骰)
+   ================================================================ */
+const diceState = {
+  sides: 6,
+  count: 2,
+  values: [3, 5],
+  rolling: false,
+};
+
+// D6 九宫格点位布局 (0..8)
+const D6_PIP_MAP = {
+  1: [4],
+  2: [0, 8],
+  3: [0, 4, 8],
+  4: [0, 2, 6, 8],
+  5: [0, 2, 4, 6, 8],
+  6: [0, 2, 3, 5, 6, 8],
+};
+
+function polySvgShape(sides) {
+  if (sides === 4) {
+    return `<polygon points="46,8 86,78 6,78" fill="#fcfbf7" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  if (sides === 8) {
+    return `<polygon points="46,6 84,46 46,86 8,46" fill="#fcfbf7" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  if (sides === 10 || sides === 100) {
+    return `<polygon points="46,6 84,36 70,84 22,84 8,36" fill="#fcfbf7" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  if (sides === 12) {
+    return `<polygon points="46,6 76,18 86,48 72,78 46,86 20,78 6,48 16,18" fill="#fcfbf7" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  // D20 六边形二十面体投影
+  return `<polygon points="46,5 83,26 83,66 46,87 9,66 9,26" fill="#fcfbf7" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="46,17 72,61 20,61" fill="none" stroke="rgba(18,18,18,0.16)" stroke-width="1.4"/>`;
+}
+
+function renderSingleDieHtml(val, idx, animate = false) {
+  const animCls = animate ? ' rolling' : '';
+  if (diceState.sides === 6) {
+    const activeCells = new Set(D6_PIP_MAP[val] || [4]);
+    let cells = '';
+    for (let c = 0; c < 9; c++) {
+      cells += activeCells.has(c) ? `<span class="pip"></span>` : `<span></span>`;
+    }
+    return `<div class="die-d6${animCls}" data-didx="${idx}" data-val="${val}" title="点击单独重掷这颗骰子">${cells}</div>`;
+  }
+
+  const critCls = val === diceState.sides ? ' crit-max' : '';
+  return `
+    <div class="die-poly${animCls}${critCls}" data-didx="${idx}" title="点击单独重掷这颗 D${diceState.sides}">
+      <svg viewBox="0 0 92 92">${polySvgShape(diceState.sides)}</svg>
+      <span class="die-poly-num">${val}</span>
+      <span class="die-poly-tag">D${diceState.sides}</span>
+    </div>
+  `;
+}
+
+function renderDiceTray(animateIndices = null) {
+  const tray = $('#diceTray');
+  tray.innerHTML = diceState.values
+    .map((v, idx) => renderSingleDieHtml(v, idx, animateIndices ? animateIndices.has(idx) : false))
+    .join('');
+
+  const total = diceState.values.reduce((a, b) => a + b, 0);
+  $('#diceTotalVal').textContent = String(total);
+  $('#diceBreakdown').textContent = diceState.count > 1 ? `(${diceState.values.join(' + ')})` : '';
+  $('#diceNotationMeta').textContent = `${diceState.count}D${diceState.sides} · TOTAL RANGE [${diceState.count}–${diceState.count * diceState.sides}]`;
+
+  // 特殊彩蛋判定：豹子号 / NAT 20 / 满点暴击
+  const badgeEl = $('#diceSpecialBadge');
+  const allSame = diceState.count >= 2 && diceState.values.every((v) => v === diceState.values[0]);
+  const hasNat20 = diceState.sides === 20 && diceState.values.includes(20);
+  const allMax = diceState.values.every((v) => v === diceState.sides);
+
+  if (hasNat20) {
+    badgeEl.innerHTML = `<span class="special-badge">★ NATURAL 20 大成功</span>`;
+  } else if (allSame && diceState.count >= 3) {
+    badgeEl.innerHTML = `<span class="special-badge">★ 豹子号 (${diceState.values[0]})</span>`;
+  } else if (allMax && diceState.count >= 2) {
+    badgeEl.innerHTML = `<span class="special-badge">★ 满点极值</span>`;
+  } else if (allSame && diceState.count === 2) {
+    badgeEl.innerHTML = `<span class="special-badge">对子 (${diceState.values[0]})</span>`;
+  } else {
+    badgeEl.innerHTML = '';
+  }
+}
+
+function rollAllDice(singleIndex = null) {
+  if (diceState.rolling) return;
+  diceState.rolling = true;
+  sfx.playDiceClatter();
+
+  const targets = singleIndex !== null
+    ? new Set([singleIndex])
+    : new Set(Array.from({ length: diceState.count }, (_, i) => i));
+
+  let ticks = 0;
+  const rollInterval = setInterval(() => {
+    ticks++;
+    for (const idx of targets) {
+      diceState.values[idx] = cryptoInt(1, diceState.sides);
+    }
+    renderDiceTray(ticks === 1 ? targets : null);
+
+    if (ticks >= 6) {
+      clearInterval(rollInterval);
+      diceState.rolling = false;
+      renderDiceTray(targets);
+      const total = diceState.values.reduce((a, b) => a + b, 0);
+      const detail = diceState.count > 1 ? `[${diceState.values.join(', ')}] = ${total}` : `${total}`;
+      logTape(`DICE ${diceState.count}D${diceState.sides}`, detail, String(total));
+    }
+  }, 48);
+}
+
+$('#diceTriggerBtn').addEventListener('click', () => rollAllDice(null));
+
+$('#diceTray').addEventListener('click', (e) => {
+  const die = e.target.closest('[data-didx]');
+  if (die) rollAllDice(Number(die.dataset.didx));
+});
+
+document.querySelectorAll('#pane-dice .preset-chip[data-sides]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (diceState.rolling) return;
+    document.querySelectorAll('#pane-dice .preset-chip[data-sides]').forEach((b) => b.classList.toggle('active', b === btn));
+    diceState.sides = Number(btn.dataset.sides);
+    diceState.values = Array.from({ length: diceState.count }, () => cryptoInt(1, diceState.sides));
+    rollAllDice(null);
+  });
+});
+
+document.querySelectorAll('#pane-dice .preset-chip[data-dcount]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (diceState.rolling) return;
+    document.querySelectorAll('#pane-dice .preset-chip[data-dcount]').forEach((b) => b.classList.toggle('active', b === btn));
+    diceState.count = Number(btn.dataset.dcount);
+    diceState.values = Array.from({ length: diceState.count }, () => cryptoInt(1, diceState.sides));
+    rollAllDice(null);
+  });
+});
+
+renderDiceTray();
+
+/* ================================================================
+   全局键盘快捷键
+   - Space: 触发当前模式抽取
+   - 1 / 2 / 3 / 4: 快速切换四个模式
+   - M: 静音切换
+   ================================================================ */
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+    if (e.key === 'Enter' && e.target.id === 'bookQuestionInput') {
+      e.preventDefault();
+      openBookOfAnswers();
+    }
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (currentMode === 'rng') runRng();
+    else if (currentMode === 'coin') flipCoins();
+    else if (currentMode === 'book') openBookOfAnswers();
+    else if (currentMode === 'dice') rollAllDice(null);
+  } else if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    $('#soundBtn').click();
+  } else if (['1', '2', '3', '4'].includes(e.key)) {
+    const modes = ['rng', 'coin', 'book', 'dice'];
+    const targetBtn = document.querySelector(`.mode-btn[data-mode="${modes[Number(e.key) - 1]}"]`);
+    if (targetBtn) targetBtn.click();
+  }
+});
+</script>
+</body>
+</html>

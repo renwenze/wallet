@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电子祈福 — 电子木鱼与敬香祈愿</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316120e'/%3E%3Cpath d='M8 18.5c0-4.8 3.8-8.2 8.8-8.2 4.4 0 7.7 2.9 7.7 7.1 0 3.7-2.9 6.1-7.4 6.1H10.5c-1.5 0-2.5-1.1-2.5-2.6v-2.4Z' fill='%23d8a85b'/%3E%3Cpath d='M9.5 18.8h9.2' stroke='%2316120e' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='19.5' cy='15.4' r='1.4' fill='%2316120e'/%3E%3Ccircle cx='16' cy='6.2' r='1.8' fill='%23e04834'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg-deep: #0c0a08;
+    --bg-warm: #17130f;
+    --panel: rgba(29, 24, 19, 0.84);
+    --panel-strong: #211b15;
+    --border: rgba(218, 182, 122, 0.16);
+    --border-strong: rgba(218, 182, 122, 0.34);
+    --gold: #dfb36b;
+    --gold-bright: #f5d699;
+    --gold-soft: rgba(223, 179, 107, 0.14);
+    --cinnabar: #c93b2b;
+    --cinnabar-bright: #e34a38;
+    --ivory: #f2eadc;
+    --muted: #9e9282;
+    --faint: #635a4e;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --serif: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--ivory);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .sanctuary {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(680px 460px at 50% 46%, rgba(196, 134, 58, 0.10), transparent 72%),
+      radial-gradient(900px 600px at 50% 100%, rgba(168, 52, 34, 0.07), transparent 65%),
+      linear-gradient(180deg, #0b0908 0%, #14100d 55%, #0d0b09 100%);
+  }
+
+  /* ==================== 顶部导航与统计栏 ==================== */
+  .topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 13px 20px;
+    border-bottom: 1px solid rgba(218, 182, 122, 0.10);
+    background: rgba(14, 11, 9, 0.65);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  /* 模式切换：电子木鱼 / 电子上香 */
+  .mode-tabs {
+    display: inline-flex;
+    background: rgba(255, 245, 228, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .mode-tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 16px;
+    border-radius: 7.5px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  }
+
+  .mode-tab:hover {
+    color: var(--ivory);
+  }
+
+  .mode-tab.active {
+    background: linear-gradient(180deg, rgba(223, 179, 107, 0.22), rgba(223, 179, 107, 0.12));
+    color: var(--gold-bright);
+    box-shadow: inset 0 0 0 1px rgba(223, 179, 107, 0.34);
+  }
+
+  /* 功德与敬香计数牌 */
+  .merit-board {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 5px 13px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 右侧禅音开关与清零 */
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .audio-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--gold-bright);
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.16s, background 0.16s, color 0.16s;
+  }
+
+  .audio-pill:hover {
+    border-color: var(--border-strong);
+  }
+
+  .audio-pill.muted {
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .ghost-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 99px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .ghost-btn:hover {
+    color: var(--ivory);
+    border-color: var(--border-strong);
+  }
+
+  /* ==================== 主视图容器 ==================== */
+  .views {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  .view-pane {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* ==================== 视图一：电子木鱼 ==================== */
+  .muyu-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  /* 漂浮功德字层 */
+  .float-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 15;
+  }
+
+  .float-merit {
+    position: absolute;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 14px rgba(223, 179, 107, 0.42);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: meritRise 1.25s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+  }
+
+  .float-merit.bell-108 {
+    font-size: 26px;
+    color: #ffd580;
+    text-shadow: 0 0 22px rgba(255, 198, 92, 0.75);
+  }
+
+  @keyframes meritRise {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 6px) scale(0.86);
+    }
+    16% {
+      opacity: 1;
+      transform: translate(-50%, -14px) scale(1.04);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--drift, 0px)), -105px) scale(0.96);
+    }
+  }
+
+  /* 敲击声波涟漪 */
+  .ripple-ring {
+    position: absolute;
+    width: 190px;
+    height: 140px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(235, 193, 122, 0.55);
+    pointer-events: none;
+    animation: muyuRipple 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes muyuRipple {
+    from {
+      opacity: 0.75;
+      transform: scale(0.82);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.85);
+    }
+  }
+
+  /* 木鱼交互点击区 */
+  .muyu-hitbox {
+    position: relative;
+    width: 310px;
+    height: 250px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    z-index: 10;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .muyu-svg-wrap {
+    width: 260px;
+    height: 210px;
+    transition: transform 0.09s cubic-bezier(0.25, 1, 0.5, 1);
+    filter: drop-shadow(0 22px 32px rgba(0, 0, 0, 0.65));
+  }
+
+  .muyu-svg-wrap.knocked {
+    animation: fishBounce 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes fishBounce {
+    0%   { transform: scale(1, 1); }
+    28%  { transform: scale(0.93, 0.90) translateY(4px); }
+    65%  { transform: scale(1.03, 1.02) translateY(-1px); }
+    100% { transform: scale(1, 1); }
+  }
+
+  /* 木鱼槌动画 */
+  .mallet-group {
+    transform-origin: 258px 54px;
+    transform: rotate(-18deg);
+    transition: transform 0.09s ease-out;
+  }
+
+  .mallet-group.strike {
+    animation: malletStrike 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes malletStrike {
+    0%   { transform: rotate(-18deg); }
+    38%  { transform: rotate(-42deg); }
+    100% { transform: rotate(-18deg); }
+  }
+
+  .muyu-caption {
+    position: absolute;
+    bottom: 2px;
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    opacity: 0.75;
+  }
+
+  /* 底部控制栏（通用面板风格） */
+  .ctrl-dock {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px 18px;
+  }
+
+  .chip-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 8px;
+  }
+
+  .bar-tag {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 0 6px 0 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .choice-chip {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 99px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s;
+  }
+
+  .choice-chip:hover {
+    color: var(--ivory);
+  }
+
+  .choice-chip.active {
+    background: var(--gold-soft);
+    color: var(--gold-bright);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(223, 179, 107, 0.3);
+  }
+
+  .inline-input {
+    width: 112px;
+    border: 1px solid rgba(218, 182, 122, 0.22);
+    border-radius: 99px;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--ivory);
+    padding: 4px 10px;
+    font-size: 11.5px;
+    outline: none;
+  }
+
+  .inline-input:focus {
+    border-color: var(--gold);
+  }
+
+  .inline-input::placeholder {
+    color: var(--faint);
+  }
+
+  .sub-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .action-btn {
+    appearance: none;
+    border: 1px solid var(--border-strong);
+    background: linear-gradient(180deg, rgba(223, 179, 107, 0.22), rgba(223, 179, 107, 0.09));
+    color: var(--gold-bright);
+    border-radius: 99px;
+    padding: 7px 18px;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: filter 0.15s, transform 0.1s, background 0.15s;
+  }
+
+  .action-btn:hover {
+    filter: brightness(1.1);
+  }
+
+  .action-btn:active {
+    transform: scale(0.97);
+  }
+
+  .action-btn.cinnabar {
+    border-color: rgba(227, 74, 56, 0.65);
+    background: linear-gradient(180deg, #cf3f2e, #a82d1f);
+    color: #fff7f0;
+    box-shadow: 0 4px 18px rgba(201, 59, 43, 0.35);
+  }
+
+  .action-btn.active-auto {
+    border-color: var(--gold);
+    background: rgba(223, 179, 107, 0.28);
+    color: #ffffff;
+  }
+
+  .select-pill {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--ivory);
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-size: 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .select-pill option {
+    background: #1a1510;
+    color: var(--ivory);
+  }
+
+  /* ==================== 视图二：电子上香 ==================== */
+  .incense-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  canvas#incenseCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 右侧竖排洒金朱砂祈愿红笺 */
+  .wish-plaque {
+    position: absolute;
+    right: max(28px, 6vw);
+    top: 50%;
+    transform: translateY(-54%);
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plaque-cord {
+    width: 1.5px;
+    height: 26px;
+    background: linear-gradient(180deg, transparent, var(--gold));
+  }
+
+  .plaque-card {
+    position: relative;
+    background: linear-gradient(165deg, #9f291c 0%, #781b12 100%);
+    border: 1.5px solid rgba(242, 206, 138, 0.55);
+    border-radius: 6px;
+    padding: 18px 14px;
+    min-height: 186px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 3px rgba(120, 27, 18, 0.9),
+      inset 0 0 0 4px rgba(242, 206, 138, 0.25);
+  }
+
+  .plaque-text {
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: #fae3b4;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    max-height: 220px;
+  }
+
+  .plaque-seal {
+    margin-top: 2px;
+    font-family: var(--serif);
+    font-size: 10.5px;
+    color: var(--gold);
+    opacity: 0.78;
+    letter-spacing: 0.14em;
+  }
+
+  /* 左侧香火状态小牌 */
+  .incense-hud {
+    position: absolute;
+    left: max(24px, 5vw);
+    top: 24px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .incense-status-title {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--gold-bright);
+    letter-spacing: 0.12em;
+  }
+
+  .incense-status-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kbd-tip {
+    font-size: 11px;
+    color: var(--faint);
+    letter-spacing: 0.04em;
+  }
+
+  kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(218, 182, 122, 0.2);
+    color: var(--muted);
+  }
+
+  @media (max-width: 720px) {
+    .wish-plaque {
+      right: 14px;
+      transform: translateY(-58%) scale(0.88);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="sanctuary">
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab active" data-mode="muyu" role="tab" aria-selected="true" type="button">
+        <span>🪵</span>
+        <span>电子木鱼</span>
+      </button>
+      <button class="mode-tab" data-mode="incense" role="tab" aria-selected="false" type="button">
+        <span>🪔</span>
+        <span>电子上香</span>
+      </button>
+    </div>
+
+    <div class="merit-board">
+      <div class="stat-pill" title="当前累计敲击功德">
+        <span class="stat-label">功德</span>
+        <span id="meritCount" class="stat-val">0</span>
+      </div>
+      <div class="stat-pill" title="累计敬香柱数">
+        <span class="stat-label">敬香</span>
+        <span id="incenseCount" class="stat-val">0</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="soundToggleBtn" class="audio-pill" type="button" title="开启或关闭木鱼与铜磬禅音 (快捷键 M)">
+        <span id="soundIcon">🔊</span>
+        <span id="soundText">禅音：开启</span>
+      </button>
+      <button id="resetStatsBtn" class="ghost-btn" type="button" title="清零本次计数">归零</button>
+    </div>
+  </header>
+
+  <!-- 主舞台 -->
+  <div class="views">
+    <!-- ==================== 模式 1：电子木鱼 ==================== -->
+    <section id="muyuPane" class="view-pane">
+      <div class="muyu-stage">
+        <div id="floatLayer" class="float-layer"></div>
+
+        <div id="muyuHitbox" class="muyu-hitbox" role="button" tabindex="0" aria-label="敲击电子木鱼">
+          <div id="muyuSvgWrap" class="muyu-svg-wrap">
+            <svg viewBox="0 0 300 240" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="woodBody" cx="44%" cy="32%" r="64%">
+                  <stop offset="0%" stop-color="#e3b56b" />
+                  <stop offset="42%" stop-color="#b57b38" />
+                  <stop offset="82%" stop-color="#78491b" />
+                  <stop offset="100%" stop-color="#4c2c0e" />
+                </radialGradient>
+                <linearGradient id="cushionRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#b83224" />
+                  <stop offset="50%" stop-color="#8d2016" />
+                  <stop offset="100%" stop-color="#5e130c" />
+                </linearGradient>
+                <linearGradient id="cushionGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b8883e" />
+                  <stop offset="50%" stop-color="#f2cd83" />
+                  <stop offset="100%" stop-color="#b8883e" />
+                </linearGradient>
+                <radialGradient id="malletHead" cx="38%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#efd093" />
+                  <stop offset="65%" stop-color="#b57c3a" />
+                  <stop offset="100%" stop-color="#6f4318" />
+                </radialGradient>
+              </defs>
+
+              <!-- 底部朱砂织锦蒲团垫 -->
+              <ellipse cx="145" cy="198" rx="96" ry="20" fill="rgba(0,0,0,0.48)" />
+              <path d="M58 184C58 174 86 168 145 168C204 168 232 174 232 184L236 194C236 204 202 211 145 211C88 211 54 204 54 194L58 184Z" fill="url(#cushionRed)" stroke="url(#cushionGold)" stroke-width="2" />
+              <path d="M68 189C96 196 194 196 222 189" stroke="rgba(245,214,153,0.45)" stroke-width="1.3" stroke-dasharray="5 4" />
+
+              <!-- 檀木木鱼主体 -->
+              <path d="M48 138C48 86 89 52 146 52C198 52 238 84 238 131C238 166 211 186 163 186H98C66 186 48 168 48 138Z" fill="url(#woodBody)" stroke="#3d220a" stroke-width="2" />
+
+              <!-- 背部祥云鱼鳞雕纹 -->
+              <path d="M98 76C116 68 142 66 166 72" stroke="rgba(255,235,195,0.28)" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M192 92C204 98 214 109 218 122" stroke="rgba(62,33,9,0.45)" stroke-width="2" stroke-linecap="round" />
+              <path d="M180 100C191 106 199 116 202 127" stroke="rgba(62,33,9,0.38)" stroke-width="1.8" stroke-linecap="round" />
+
+              <!-- 木鱼共鸣音槽与圆孔 -->
+              <path d="M52 144H158" stroke="#241204" stroke-width="9.5" stroke-linecap="round" />
+              <path d="M52 143H157" stroke="#140902" stroke-width="6" stroke-linecap="round" />
+              <circle cx="163" cy="143.5" r="10.5" fill="#170b02" stroke="#5b3512" stroke-width="2" />
+
+              <!-- 鱼目温润雕纹 -->
+              <circle cx="104" cy="108" r="9.5" fill="rgba(56,30,8,0.35)" />
+              <circle cx="104" cy="108" r="4.5" fill="#2b1605" />
+              <circle cx="102.5" cy="106.5" r="1.5" fill="rgba(255,232,188,0.65)" />
+
+              <!-- 右上方木鱼槌 -->
+              <g id="malletGroup" class="mallet-group">
+                <line x1="258" y1="54" x2="178" y2="74" stroke="#8d5c28" stroke-width="6.5" stroke-linecap="round" />
+                <line x1="258" y1="54" x2="236" y2="59.5" stroke="#c93b2b" stroke-width="7.5" stroke-linecap="round" />
+                <ellipse cx="172" cy="75.5" rx="16" ry="13.5" transform="rotate(-14 172 75.5)" fill="url(#malletHead)" stroke="#4a2b0d" stroke-width="1.6" />
+              </g>
+            </svg>
+          </div>
+          <span class="muyu-caption">点击木鱼 或 按空格键敲击</span>
+        </div>
+      </div>
+
+      <!-- 木鱼控制坞 -->
+      <footer class="ctrl-dock">
+        <div class="chip-bar" id="blessingChips">
+          <span class="bar-tag">祈福词</span>
+          <button class="choice-chip active" data-word="功德 +1" type="button">功德 +1</button>
+          <button class="choice-chip" data-word="烦恼 -1" type="button">烦恼 -1</button>
+          <button class="choice-chip" data-word="论文必中 +1" type="button">论文必中 +1</button>
+          <button class="choice-chip" data-word="代码零报错 +1" type="button">代码零报错 +1</button>
+          <button class="choice-chip" data-word="平安喜乐 +1" type="button">平安喜乐 +1</button>
+          <button class="choice-chip" data-word="财运亨通 +1" type="button">财运亨通 +1</button>
+          <input id="customWordInput" class="inline-input" type="text" maxlength="16" placeholder="自定义词条…" />
+        </div>
+
+        <div class="sub-controls">
+          <button id="autoKnockBtn" class="action-btn" type="button">
+            <span>◎</span>
+            <span id="autoKnockLabel">自动敲击：关闭</span>
+          </button>
+
+          <select id="autoTempoSelect" class="select-pill" title="自动敲击节奏">
+            <option value="1500">节奏：静心慢敲 (1.5s)</option>
+            <option value="1000" selected>节奏：常速禅定 (1.0s)</option>
+            <option value="550">节奏：疾速积攒 (0.55s)</option>
+          </select>
+
+          <select id="woodToneSelect" class="select-pill" title="切换木鱼或引磬音色">
+            <option value="sandalwood" selected>音色：老檀木（浑厚）</option>
+            <option value="nanmu">音色：金丝楠（清脆）</option>
+            <option value="bell">音色：古刹引磬（空灵）</option>
+          </select>
+        </div>
+
+        <div class="kbd-tip">
+          快捷键：<kbd>Space</kbd> 敲击木鱼 · <kbd>A</kbd> 自动敲击 · <kbd>M</kbd> 静音开关 · 每满 108 响自动轻鸣寺院铜磬
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== 模式 2：电子上香 ==================== -->
+    <section id="incensePane" class="view-pane" hidden>
+      <div class="incense-stage">
+        <canvas id="incenseCanvas"></canvas>
+
+        <!-- 左上状态提示 -->
+        <div class="incense-hud">
+          <div id="incenseStatusTitle" class="incense-status-title">净手整衣 · 待点清香</div>
+          <div id="incenseStatusSub" class="incense-status-sub">选择心愿签后，点击下方「点香敬拜」</div>
+        </div>
+
+        <!-- 右侧竖排洒金朱砂心愿红笺 -->
+        <div class="wish-plaque">
+          <div class="plaque-cord"></div>
+          <div class="plaque-card">
+            <div id="plaqueText" class="plaque-text">诸事顺遂</div>
+          </div>
+          <div class="plaque-seal">虔诚祈愿</div>
+        </div>
+      </div>
+
+      <!-- 上香控制坞 -->
+      <footer class="ctrl-dock">
+        <div class="chip-bar" id="wishChips">
+          <span class="bar-tag">祈愿笺</span>
+          <button class="choice-chip active" data-wish="诸事顺遂" type="button">诸事顺遂</button>
+          <button class="choice-chip" data-wish="平安康健" type="button">平安康健</button>
+          <button class="choice-chip" data-wish="论文顺利录用" type="button">论文顺利录用</button>
+          <button class="choice-chip" data-wish="逢考必过" type="button">逢考必过</button>
+          <button class="choice-chip" data-wish="财源广进" type="button">财源广进</button>
+          <button class="choice-chip" data-wish="万事胜意" type="button">万事胜意</button>
+          <input id="customWishInput" class="inline-input" type="text" maxlength="10" placeholder="手写心愿(≤10字)" />
+        </div>
+
+        <div class="sub-controls">
+          <button id="lightIncenseBtn" class="action-btn cinnabar" type="button">
+            <span>🔥</span>
+            <span id="lightIncenseLabel">点香敬拜</span>
+          </button>
+
+          <select id="stickCountSelect" class="select-pill" title="选择敬香支数">
+            <option value="3" selected>香数：三炷清香（祈福圆满）</option>
+            <option value="1">香数：一炷清香（一心虔诚）</option>
+          </select>
+
+          <select id="burnDurationSelect" class="select-pill" title="单次燃香时长">
+            <option value="60">燃时：一分钟速香</option>
+            <option value="300" selected>燃时：五分钟清香</option>
+            <option value="900">燃时：十五分钟长香</option>
+          </select>
+        </div>
+
+        <div class="kbd-tip">
+          快捷键：<kbd>Space</kbd> 点香敬拜 / 续香 · 鼠标轻拂香炉上方可引微风吹动青烟
+        </div>
+      </footer>
+    </section>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   全局状态（支持会话记忆 + 安全可选本地存储回退）
+   ================================================================ */
+function safeReadNum(key, fallback = 0) {
+  try {
+    const v = Number(window.localStorage.getItem(key));
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+function safeWriteNum(key, val) {
+  try {
+    window.localStorage.setItem(key, String(val));
+  } catch (_) {}
+}
+
+const state = {
+  mode: 'muyu', // 'muyu' | 'incense'
+  merit: safeReadNum('wallet_blessing_merit', 0),
+  incenseOffered: safeReadNum('wallet_blessing_incense', 0),
+  soundOn: true,
+
+  // 木鱼设置
+  blessingWord: '功德 +1',
+  woodTone: 'sandalwood', // 'sandalwood' | 'nanmu' | 'bell'
+  autoKnock: false,
+  autoIntervalMs: 1000,
+  autoTimer: null,
+
+  // 上香设置
+  wishText: '诸事顺遂',
+  stickCount: 3,
+  burnTotalSec: 300,
+  incensePhase: 'unlit', // 'unlit' | 'bowing' | 'burning' | 'finished'
+  bowStartMs: 0,
+  burnElapsedMs: 0,
+  lastIncenseFrameMs: 0,
+  windX: 0,
+  targetWindX: 0,
+};
+
+/* ================================================================
+   离线声学合成引擎：实木腔体木鱼声 & 古寺铜磬声（Web Audio API）
+   ================================================================ */
+class ZenSoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.reverb = null;
+    this.master = null;
+  }
+
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.85;
+      this.master.connect(this.ctx.destination);
+
+      // 短促寺院大殿早期反射混响
+      const rate = this.ctx.sampleRate;
+      const len = Math.floor(rate * 1.6);
+      const buf = this.ctx.createBuffer(2, len, rate);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < len; i++) {
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4) * 0.35;
+        }
+      }
+      this.reverb = this.ctx.createConvolver();
+      this.reverb.buffer = buf;
+      const wet = this.ctx.createGain();
+      wet.gain.value = 0.24;
+      this.reverb.connect(wet);
+      wet.connect(this.master);
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+    return this.ctx;
+  }
+
+  /* 敲击木鱼：木槌瞬态冲击 + 空心木腔双共振峰 */
+  playWoodenFish(tone = 'sandalwood') {
+    if (!state.soundOn) return;
+    if (tone === 'bell') {
+      this.playTempleBell(880, 0.26, 2.2);
+      return;
+    }
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const baseF = tone === 'nanmu' ? 535 : 392;
+    const cavityF2 = baseF * 1.56;
+    const decay = tone === 'nanmu' ? 0.145 : 0.185;
+
+    // 1. 主木腔共鸣正弦波（带微幅初始瞬态俯冲模拟木壳弹性）
+    const osc1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(baseF * 1.34, now);
+    osc1.frequency.exponentialRampToValueAtTime(baseF, now + 0.016);
+
+    g1.gain.setValueAtTime(0.001, now);
+    g1.gain.linearRampToValueAtTime(0.58, now + 0.004);
+    g1.gain.exponentialRampToValueAtTime(0.0008, now + decay);
+
+    osc1.connect(g1);
+    g1.connect(this.master);
+    g1.connect(this.reverb);
+    osc1.start(now);
+    osc1.stop(now + decay + 0.03);
+
+    // 2. 第二腔体泛音（赋予真实木鱼“笃”的浑圆空腔感）
+    const osc2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(cavityF2 * 1.18, now);
+    osc2.frequency.exponentialRampToValueAtTime(cavityF2, now + 0.012);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = baseF * 3.1;
+
+    g2.gain.setValueAtTime(0.001, now);
+    g2.gain.linearRampToValueAtTime(0.24, now + 0.003);
+    g2.gain.exponentialRampToValueAtTime(0.0008, now + decay * 0.62);
+
+    osc2.connect(lp);
+    lp.connect(g2);
+    g2.connect(this.master);
+    osc2.start(now);
+    osc2.stop(now + decay);
+
+    // 3. 木槌接触木皮的短促敲击瞬态
+    const clickLen = Math.floor(ctx.sampleRate * 0.016);
+    const clickBuf = ctx.createBuffer(1, clickLen, ctx.sampleRate);
+    const cd = clickBuf.getChannelData(0);
+    for (let i = 0; i < clickLen; i++) {
+      cd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (clickLen * 0.24));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = clickBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = tone === 'nanmu' ? 2100 : 1550;
+    bp.Q.value = 2.4;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.34;
+    noise.connect(bp);
+    bp.connect(ng);
+    ng.connect(this.master);
+    noise.start(now);
+  }
+
+  /* 寺院铜磬 / 引磬泛音（用于点香敬拜礼成、108 功德圆满或引磬模式） */
+  playTempleBell(fund = 528, level = 0.28, dur = 3.6) {
+    if (!state.soundOn) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const partials = [
+      { r: 1.0,    a: 1.0,  d: dur },
+      { r: 1.0025, a: 0.55, d: dur * 0.92 },
+      { r: 2.756,  a: 0.38, d: dur * 0.62 },
+      { r: 5.404,  a: 0.15, d: dur * 0.35 },
+    ];
+
+    partials.forEach((p) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(fund * p.r, now);
+
+      g.gain.setValueAtTime(0.0005, now);
+      g.gain.linearRampToValueAtTime(level * p.a, now + 0.014);
+      g.gain.exponentialRampToValueAtTime(0.0005, now + p.d);
+
+      osc.connect(g);
+      g.connect(this.master);
+      g.connect(this.reverb);
+      osc.start(now);
+      osc.stop(now + p.d + 0.08);
+    });
+  }
+}
+
+const sound = new ZenSoundEngine();
+
+/* ================================================================
+   电子木鱼交互逻辑
+   ================================================================ */
+function updateStatsUI() {
+  $('#meritCount').textContent = state.merit.toLocaleString('en-US');
+  $('#incenseCount').textContent = state.incenseOffered.toLocaleString('en-US');
+}
+
+function knockWoodenFish() {
+  state.merit += 1;
+  safeWriteNum('wallet_blessing_merit', state.merit);
+  updateStatsUI();
+
+  const is108 = state.merit > 0 && state.merit % 108 === 0;
+  sound.playWoodenFish(state.woodTone);
+  if (is108) {
+    setTimeout(() => sound.playTempleBell(432, 0.3, 4.2), 90);
+  }
+
+  // 木鱼弹性形变 & 木鱼槌落下动画
+  const wrap = $('#muyuSvgWrap');
+  const mallet = $('#malletGroup');
+  wrap.classList.remove('knocked');
+  mallet.classList.remove('strike');
+  void wrap.offsetWidth;
+  wrap.classList.add('knocked');
+  mallet.classList.add('strike');
+
+  // 声波金环涟漪
+  const stage = $('.muyu-stage');
+  const ring = document.createElement('div');
+  ring.className = 'ripple-ring';
+  stage.appendChild(ring);
+  setTimeout(() => ring.remove(), 880);
+
+  // 漂浮祈福字
+  const layer = $('#floatLayer');
+  const item = document.createElement('div');
+  const customWord = $('#customWordInput').value.trim();
+  const word = is108
+    ? `一百零八响 · 功德圆满`
+    : (customWord || state.blessingWord);
+
+  item.className = is108 ? 'float-merit bell-108' : 'float-merit';
+  item.textContent = word;
+
+  const jitterX = (Math.random() - 0.5) * 68;
+  const driftX = (Math.random() - 0.5) * 34;
+  item.style.left = `calc(50% + ${jitterX.toFixed(1)}px)`;
+  item.style.top = `calc(50% - 76px)`;
+  item.style.setProperty('--drift', `${driftX.toFixed(1)}px`);
+
+  layer.appendChild(item);
+  setTimeout(() => item.remove(), 1280);
+}
+
+function setAutoKnock(enable) {
+  state.autoKnock = enable;
+  if (state.autoTimer) {
+    clearInterval(state.autoTimer);
+    state.autoTimer = null;
+  }
+  if (enable) {
+    knockWoodenFish();
+    state.autoTimer = setInterval(() => {
+      if (state.mode === 'muyu') {
+        knockWoodenFish();
+      }
+    }, state.autoIntervalMs);
+  }
+  $('#autoKnockBtn').classList.toggle('active-auto', enable);
+  $('#autoKnockLabel').textContent = enable ? '自动敲击：禅定中' : '自动敲击：关闭';
+}
+
+/* ================================================================
+   电子上香：宣德铜香炉 + 三拜敬香仪式 + 物理袅袅青烟 Canvas
+   ================================================================ */
+const incCanvas = $('#incenseCanvas');
+const incCtx = incCanvas.getContext('2d');
+let incW = 0, incH = 0, incDpr = 1;
+
+// 青烟粒子池与落灰粒子池
+const smokeParticles = [];
+const fallingAshes = [];
+let lastAshDropRatio = 0;
+
+function resizeIncenseCanvas() {
+  incDpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  incW = incCanvas.clientWidth;
+  incH = incCanvas.clientHeight;
+  incCanvas.width = Math.round(incW * incDpr);
+  incCanvas.height = Math.round(incH * incDpr);
+  incCtx.setTransform(incDpr, 0, 0, incDpr, 0, 0);
+}
+window.addEventListener('resize', resizeIncenseCanvas);
+
+function updateIncenseHUD() {
+  const titleEl = $('#incenseStatusTitle');
+  const subEl = $('#incenseStatusSub');
+  const btnLabel = $('#lightIncenseLabel');
+
+  if (state.incensePhase === 'unlit') {
+    titleEl.textContent = '净手整衣 · 待点清香';
+    subEl.textContent = '选择心愿签后，点击下方「点香敬拜」';
+    btnLabel.textContent = '点香敬拜';
+  } else if (state.incensePhase === 'bowing') {
+    titleEl.textContent = '虔诚三拜 · 敬献清香';
+    subEl.textContent = '一拜天地清宁 · 二拜诸愿顺遂 · 三拜心安神定';
+    btnLabel.textContent = '敬拜中…';
+  } else if (state.incensePhase === 'burning') {
+    const totalMs = state.burnTotalSec * 1000;
+    const remSec = Math.max(0, Math.ceil((totalMs - state.burnElapsedMs) / 1000));
+    const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+    const ss = String(remSec % 60).padStart(2, '0');
+    titleEl.textContent = '清香袅袅 · 祈愿上达';
+    subEl.textContent = `余香尚存 ${mm}:${ss} · 心诚则灵`;
+    btnLabel.textContent = '重新续香';
+  } else if (state.incensePhase === 'finished') {
+    titleEl.textContent = '一炉香满 · 礼成圆满';
+    subEl.textContent = '点击「重新续香」可再次敬香祈愿';
+    btnLabel.textContent = '重新续香';
+  }
+}
+
+function startIncenseRitual() {
+  if (state.incensePhase === 'bowing') return;
+  smokeParticles.length = 0;
+  fallingAshes.length = 0;
+  lastAshDropRatio = 0;
+  state.burnElapsedMs = 0;
+  state.incensePhase = 'bowing';
+  state.bowStartMs = performance.now();
+
+  state.incenseOffered += state.stickCount;
+  safeWriteNum('wallet_blessing_incense', state.incenseOffered);
+  updateStatsUI();
+  updateIncenseHUD();
+
+  // 礼敬清磬声
+  sound.playTempleBell(528, 0.25, 3.8);
+}
+
+function spawnSmokeFromTip(tx, ty, nowMs) {
+  if (smokeParticles.length > 260) return;
+  smokeParticles.push({
+    x: tx + (Math.random() - 0.5) * 2.2,
+    y: ty - 1,
+    vx: (Math.random() - 0.5) * 0.16,
+    vy: -(0.45 + Math.random() * 0.28),
+    r: 2.2 + Math.random() * 1.6,
+    grow: 0.085 + Math.random() * 0.055,
+    alpha: 0.26 + Math.random() * 0.1,
+    age: 0,
+    maxAge: 210 + Math.random() * 90,
+    seed: Math.random() * Math.PI * 2 + nowMs * 0.001,
+  });
+}
+
+function drawCenserAndIncense(nowMs) {
+  if (state.mode !== 'incense') return;
+  if (incW === 0 || incH === 0) resizeIncenseCanvas();
+
+  incCtx.clearRect(0, 0, incW, incH);
+
+  // 平滑微风阻尼
+  state.windX += (state.targetWindX - state.windX) * 0.06;
+  state.targetWindX *= 0.94;
+
+  const cx = incW * 0.5;
+  const censerY = Math.min(incH * 0.78, incH - 72);
+  const rimW = Math.min(186, Math.max(140, incW * 0.2));
+
+  // 计算燃烧比例与三拜躬身角度
+  let burnRatio = 0;
+  let bowOffsetY = 0;
+  let bowTilt = 0;
+
+  if (state.incensePhase === 'bowing') {
+    const elapsed = nowMs - state.bowStartMs;
+    const bowDur = 2100;
+    if (elapsed >= bowDur) {
+      state.incensePhase = 'burning';
+      state.lastIncenseFrameMs = nowMs;
+      sound.playTempleBell(660, 0.18, 2.8);
+      updateIncenseHUD();
+    } else {
+      // 三次庄重颔首躬身正弦曲线
+      const phase = (elapsed / bowDur) * Math.PI * 3;
+      const wave = Math.abs(Math.sin(phase));
+      bowTilt = wave * 0.16;
+      bowOffsetY = -18 + wave * 12;
+    }
+  } else if (state.incensePhase === 'burning') {
+    const dt = Math.max(0, nowMs - state.lastIncenseFrameMs);
+    state.lastIncenseFrameMs = nowMs;
+    state.burnElapsedMs += dt;
+    const totalMs = state.burnTotalSec * 1000;
+    burnRatio = Math.min(1, state.burnElapsedMs / totalMs);
+
+    if (Math.floor(state.burnElapsedMs / 1000) !== Math.floor((state.burnElapsedMs - dt) / 1000)) {
+      updateIncenseHUD();
+    }
+
+    if (burnRatio >= 1) {
+      state.incensePhase = 'finished';
+      sound.playTempleBell(432, 0.26, 4.5);
+      updateIncenseHUD();
+    }
+  } else if (state.incensePhase === 'finished') {
+    burnRatio = 1;
+  }
+
+  // 1. 香炉背后暖光晕
+  if (state.incensePhase === 'burning' || state.incensePhase === 'bowing') {
+    const amb = incCtx.createRadialGradient(cx, censerY - 120, 10, cx, censerY - 90, 240);
+    amb.addColorStop(0, 'rgba(232, 148, 72, 0.10)');
+    amb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    incCtx.fillStyle = amb;
+    incCtx.fillRect(0, 0, incW, incH);
+  }
+
+  // 2. 绘制香炉后沿与炉内银白香灰层
+  const ashRx = rimW * 0.46;
+  const ashRy = 13;
+  incCtx.beginPath();
+  incCtx.ellipse(cx, censerY - 26, rimW * 0.5, 16, 0, 0, Math.PI * 2);
+  incCtx.fillStyle = '#2d2318';
+  incCtx.strokeStyle = '#9c7844';
+  incCtx.lineWidth = 2.2;
+  incCtx.fill();
+  incCtx.stroke();
+
+  const ashGrad = incCtx.createRadialGradient(cx, censerY - 27, 6, cx, censerY - 25, ashRx);
+  ashGrad.addColorStop(0, '#cfc9be');
+  ashGrad.addColorStop(0.7, '#9e978b');
+  ashGrad.addColorStop(1, '#6f695f');
+  incCtx.beginPath();
+  incCtx.ellipse(cx, censerY - 25, ashRx, ashRy, 0, 0, Math.PI * 2);
+  incCtx.fillStyle = ashGrad;
+  incCtx.fill();
+
+  // 3. 绘制一炷或三炷清香
+  const fullLen = Math.min(220, Math.max(135, incH * 0.34));
+  const minRemainLen = 22;
+  const currentStickLen = fullLen - burnRatio * (fullLen - minRemainLen);
+
+  const offsets = state.stickCount === 3 ? [-24, 0, 24] : [0];
+  const angles = state.stickCount === 3 ? [-0.035, 0, 0.035] : [0];
+
+  // 每隔约 12% 燃烧进度触发一次香灰自然轻落
+  let shouldDropAsh = false;
+  if (state.incensePhase === 'burning' && burnRatio - lastAshDropRatio > 0.11) {
+    lastAshDropRatio = burnRatio;
+    shouldDropAsh = true;
+  }
+
+  offsets.forEach((offX, idx) => {
+    const baseX = cx + offX;
+    const baseY = censerY - 25 + bowOffsetY;
+    const ang = angles[idx] + bowTilt * (idx === 0 ? -0.3 : (idx === 2 ? 0.3 : 0.15));
+
+    const sinA = Math.sin(ang);
+    const cosA = Math.cos(ang);
+
+    // 红色竹制香脚（插入香灰部分）
+    const footLen = 28;
+    const woodStartX = baseX + sinA * footLen;
+    const woodStartY = baseY - cosA * footLen;
+
+    incCtx.beginPath();
+    incCtx.moveTo(baseX, baseY + 3);
+    incCtx.lineTo(woodStartX, woodStartY);
+    incCtx.lineWidth = 2.8;
+    incCtx.lineCap = 'round';
+    incCtx.strokeStyle = '#a82c1e';
+    incCtx.stroke();
+
+    // 檀香香体
+    const tipX = baseX + sinA * (footLen + currentStickLen);
+    const tipY = baseY - cosA * (footLen + currentStickLen);
+
+    if (state.incensePhase !== 'finished') {
+      incCtx.beginPath();
+      incCtx.moveTo(woodStartX, woodStartY);
+      incCtx.lineTo(tipX, tipY);
+      incCtx.lineWidth = 3.4;
+      incCtx.lineCap = 'round';
+      incCtx.strokeStyle = state.incensePhase === 'unlit' ? '#9c7d56' : '#8d6f49';
+      incCtx.stroke();
+    }
+
+    // 点燃后的香头积灰 + 呼吸橘红火星 + 袅袅青烟
+    if (state.incensePhase === 'burning' || state.incensePhase === 'bowing') {
+      // 顶端一小截灰白未落香灰
+      const ashStub = state.incensePhase === 'burning'
+        ? 4 + ((burnRatio * 100) % 11) * 0.75
+        : 2;
+      const ashTopX = tipX + sinA * ashStub + state.windX * 0.12;
+      const ashTopY = tipY - cosA * ashStub;
+
+      incCtx.beginPath();
+      incCtx.moveTo(tipX, tipY);
+      incCtx.lineTo(ashTopX, ashTopY);
+      incCtx.lineWidth = 3.1;
+      incCtx.strokeStyle = '#c8c3ba';
+      incCtx.stroke();
+
+      if (shouldDropAsh) {
+        fallingAshes.push({
+          x: ashTopX,
+          y: ashTopY,
+          vy: 0.6,
+          vx: (Math.random() - 0.5) * 0.35 + state.windX * 0.05,
+          alpha: 0.85,
+        });
+      }
+
+      // 呼吸明灭火星
+      const emberPulse = 0.72 + 0.28 * Math.sin(nowMs * 0.005 + idx * 1.7);
+      const emberHalo = incCtx.createRadialGradient(tipX, tipY, 0.5, tipX, tipY, 12 * emberPulse);
+      emberHalo.addColorStop(0, 'rgba(255, 220, 140, 0.95)');
+      emberHalo.addColorStop(0.35, 'rgba(255, 96, 36, 0.72)');
+      emberHalo.addColorStop(1, 'rgba(255, 60, 10, 0)');
+      incCtx.fillStyle = emberHalo;
+      incCtx.beginPath();
+      incCtx.arc(tipX, tipY, 12 * emberPulse, 0, Math.PI * 2);
+      incCtx.fill();
+
+      incCtx.fillStyle = '#fff2c6';
+      incCtx.beginPath();
+      incCtx.arc(tipX, tipY, 1.9, 0, Math.PI * 2);
+      incCtx.fill();
+
+      // 持续生成丝滑青烟粒子
+      if (Math.random() < 0.58) {
+        spawnSmokeFromTip(tipX, tipY - 2, nowMs);
+      }
+    }
+  });
+
+  // 4. 更新并绘制飘落香灰
+  for (let i = fallingAshes.length - 1; i >= 0; i--) {
+    const a = fallingAshes[i];
+    a.x += a.vx;
+    a.y += a.vy;
+    a.vy += 0.045;
+    if (a.y >= censerY - 24) {
+      fallingAshes.splice(i, 1);
+      continue;
+    }
+    incCtx.fillStyle = `rgba(210, 205, 196, ${a.alpha})`;
+    incCtx.fillRect(a.x - 1, a.y - 2, 2.2, 4.5);
+  }
+
+  // 5. 绘制袅袅青烟（双谐波卷曲流场 + 鼠标微风扰动）
+  for (let i = smokeParticles.length - 1; i >= 0; i--) {
+    const p = smokeParticles[i];
+    p.age += 1;
+    if (p.age >= p.maxAge) {
+      smokeParticles.splice(i, 1);
+      continue;
+    }
+
+    const lifeRatio = p.age / p.maxAge;
+    const curl =
+      Math.sin(p.y * 0.026 + nowMs * 0.0014 + p.seed) * (0.28 + lifeRatio * 0.55) +
+      Math.cos(p.y * 0.014 - nowMs * 0.0009) * 0.18;
+
+    p.x += p.vx + curl * 0.55 + state.windX * (0.04 + lifeRatio * 0.12);
+    p.y += p.vy * (1 - lifeRatio * 0.22);
+    p.r += p.grow * (1 + lifeRatio * 1.1);
+
+    const fadeIn = Math.min(1, p.age / 18);
+    const fadeOut = Math.pow(1 - lifeRatio, 1.45);
+    const alpha = p.alpha * fadeIn * fadeOut;
+
+    const sg = incCtx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r);
+    sg.addColorStop(0, `rgba(216, 222, 230, ${alpha.toFixed(4)})`);
+    sg.addColorStop(0.55, `rgba(186, 194, 206, ${(alpha * 0.48).toFixed(4)})`);
+    sg.addColorStop(1, 'rgba(186, 194, 206, 0)');
+
+    incCtx.fillStyle = sg;
+    incCtx.beginPath();
+    incCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    incCtx.fill();
+  }
+
+  // 6. 绘制前景宣德古铜香炉炉身与双耳三足（遮挡香脚底部，呈现立体插香感）
+  const bodyGrad = incCtx.createLinearGradient(cx - rimW * 0.52, censerY - 26, cx + rimW * 0.52, censerY + 32);
+  bodyGrad.addColorStop(0, '#5a4326');
+  bodyGrad.addColorStop(0.28, '#a6804a');
+  bodyGrad.addColorStop(0.52, '#c89e61');
+  bodyGrad.addColorStop(0.78, '#7e5e34');
+  bodyGrad.addColorStop(1, '#3d2c17');
+
+  // 炉底阴影
+  incCtx.beginPath();
+  incCtx.ellipse(cx, censerY + 36, rimW * 0.44, 10, 0, 0, Math.PI * 2);
+  incCtx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+  incCtx.fill();
+
+  // 三足铜鼎足
+  [-rimW * 0.28, 0, rimW * 0.28].forEach((fx, idx) => {
+    incCtx.beginPath();
+    const topY = censerY + 14;
+    const botY = censerY + (idx === 1 ? 35 : 33);
+    incCtx.moveTo(cx + fx - 9, topY);
+    incCtx.quadraticCurveTo(cx + fx, botY + 4, cx + fx + 9, topY);
+    incCtx.fillStyle = idx === 1 ? '#6e522d' : '#523c20';
+    incCtx.fill();
+  });
+
+  // 左右桥耳
+  [-1, 1].forEach((dir) => {
+    incCtx.beginPath();
+    const rx = cx + dir * rimW * 0.49;
+    incCtx.moveTo(rx, censerY - 18);
+    incCtx.bezierCurveTo(
+      rx + dir * 24, censerY - 24,
+      rx + dir * 22, censerY + 8,
+      rx - dir * 2, censerY + 6
+    );
+    incCtx.lineWidth = 5;
+    incCtx.strokeStyle = dir < 0 ? '#785a32' : '#9c7744';
+    incCtx.stroke();
+  });
+
+  // 香炉鼓腹主体
+  incCtx.beginPath();
+  incCtx.moveTo(cx - rimW * 0.5, censerY - 24);
+  incCtx.bezierCurveTo(
+    cx - rimW * 0.56, censerY + 14,
+    cx - rimW * 0.32, censerY + 26,
+    cx, censerY + 26
+  );
+  incCtx.bezierCurveTo(
+    cx + rimW * 0.32, censerY + 26,
+    cx + rimW * 0.56, censerY + 14,
+    cx + rimW * 0.5, censerY - 24
+  );
+  incCtx.ellipse(cx, censerY - 24, rimW * 0.5, 14, 0, 0, Math.PI, false);
+  incCtx.closePath();
+  incCtx.fillStyle = bodyGrad;
+  incCtx.fill();
+
+  // 炉唇金线与古篆装饰纹
+  incCtx.beginPath();
+  incCtx.ellipse(cx, censerY - 24, rimW * 0.5, 14, 0, 0, Math.PI, false);
+  incCtx.lineWidth = 2.4;
+  incCtx.strokeStyle = '#e5be7d';
+  incCtx.stroke();
+
+  incCtx.fillStyle = 'rgba(42, 28, 12, 0.55)';
+  incCtx.font = '600 13px "STKaiti", "Kaiti SC", serif';
+  incCtx.textAlign = 'center';
+  incCtx.fillText('心 诚 则 灵', cx, censerY + 8);
+}
+
+function loopIncense(nowMs) {
+  drawCenserAndIncense(nowMs);
+  requestAnimationFrame(loopIncense);
+}
+
+/* ================================================================
+   事件绑定
+   ================================================================ */
+// 模式 Tab 切换
+document.querySelectorAll('.mode-tab').forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const m = tab.dataset.mode;
+    if (m === state.mode) return;
+    state.mode = m;
+    document.querySelectorAll('.mode-tab').forEach((b) => {
+      const on = b === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $('#muyuPane').hidden = m !== 'muyu';
+    $('#incensePane').hidden = m !== 'incense';
+    if (m === 'incense') {
+      resizeIncenseCanvas();
+    }
+  });
+});
+
+// 音效总开关 & 归零
+$('#soundToggleBtn').addEventListener('click', () => {
+  state.soundOn = !state.soundOn;
+  $('#soundToggleBtn').classList.toggle('muted', !state.soundOn);
+  $('#soundIcon').textContent = state.soundOn ? '🔊' : '🔇';
+  $('#soundText').textContent = state.soundOn ? '禅音：开启' : '禅音：静音';
+  if (state.soundOn) {
+    sound.playWoodenFish(state.woodTone);
+  }
+});
+
+$('#resetStatsBtn').addEventListener('click', () => {
+  state.merit = 0;
+  state.incenseOffered = 0;
+  safeWriteNum('wallet_blessing_merit', 0);
+  safeWriteNum('wallet_blessing_incense', 0);
+  updateStatsUI();
+});
+
+// 木鱼点击与词条
+$('#muyuHitbox').addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  knockWoodenFish();
+});
+
+$('#blessingChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('button[data-word]');
+  if (!chip) return;
+  state.blessingWord = chip.dataset.word;
+  $('#customWordInput').value = '';
+  document.querySelectorAll('#blessingChips .choice-chip').forEach((c) =>
+    c.classList.toggle('active', c === chip)
+  );
+});
+
+$('#customWordInput').addEventListener('input', (e) => {
+  const hasVal = e.target.value.trim().length > 0;
+  if (hasVal) {
+    document.querySelectorAll('#blessingChips .choice-chip').forEach((c) => c.classList.remove('active'));
+  }
+});
+
+$('#autoKnockBtn').addEventListener('click', () => {
+  setAutoKnock(!state.autoKnock);
+});
+
+$('#autoTempoSelect').addEventListener('change', (e) => {
+  state.autoIntervalMs = Number(e.target.value);
+  if (state.autoKnock) {
+    setAutoKnock(true);
+  }
+});
+
+$('#woodToneSelect').addEventListener('change', (e) => {
+  state.woodTone = e.target.value;
+  sound.playWoodenFish(state.woodTone);
+});
+
+// 电子上香事件
+$('#lightIncenseBtn').addEventListener('click', startIncenseRitual);
+
+$('#wishChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('button[data-wish]');
+  if (!chip) return;
+  state.wishText = chip.dataset.wish;
+  $('#customWishInput').value = '';
+  $('#plaqueText').textContent = state.wishText;
+  document.querySelectorAll('#wishChips .choice-chip').forEach((c) =>
+    c.classList.toggle('active', c === chip)
+  );
+});
+
+$('#customWishInput').addEventListener('input', (e) => {
+  const val = e.target.value.trim();
+  if (val) {
+    $('#plaqueText').textContent = val;
+    document.querySelectorAll('#wishChips .choice-chip').forEach((c) => c.classList.remove('active'));
+  } else {
+    $('#plaqueText').textContent = state.wishText;
+  }
+});
+
+$('#stickCountSelect').addEventListener('change', (e) => {
+  state.stickCount = Number(e.target.value);
+});
+
+$('#burnDurationSelect').addEventListener('change', (e) => {
+  state.burnTotalSec = Number(e.target.value);
+  if (state.incensePhase === 'burning') {
+    updateIncenseHUD();
+  }
+});
+
+// 鼠标移动拂动青烟微风
+let lastMouseX = null;
+incCanvas.addEventListener('mousemove', (e) => {
+  if (lastMouseX !== null) {
+    const dx = e.clientX - lastMouseX;
+    state.targetWindX = Math.max(-6, Math.min(6, state.targetWindX + dx * 0.14));
+  }
+  lastMouseX = e.clientX;
+}, { passive: true });
+
+// 键盘快捷键
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (state.mode === 'muyu') {
+      knockWoodenFish();
+    } else {
+      startIncenseRitual();
+    }
+  } else if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    $('#soundToggleBtn').click();
+  } else if ((e.key === 'a' || e.key === 'A') && state.mode === 'muyu') {
+    e.preventDefault();
+    setAutoKnock(!state.autoKnock);
+  }
+});
+
+/* 初始化 */
+updateStatsUI();
+updateIncenseHUD();
+requestAnimationFrame(loopIncense);
+</script>
+</body>
+</html>

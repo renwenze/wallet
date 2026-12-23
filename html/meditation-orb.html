@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>发光小球冥想 — 专注力倒计时训练</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070709'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23525866' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='6' r='4.2' fill='white' opacity='0.28'/%3E%3Ccircle cx='16' cy='6' r='2.3' fill='white'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #030304;
+    --panel: rgba(18, 19, 24, 0.82);
+    --border: rgba(255, 255, 255, 0.11);
+    --border-hover: rgba(255, 255, 255, 0.24);
+    --ink: #f2f4f8;
+    --ink-dim: #949ba8;
+    --ink-faint: #4b505c;
+    --accent: #e8ecf4;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", sans-serif;
+    --serif: "STKaiti", "Kaiti SC", "KaiTi", "Songti SC", "Noto Serif SC", serif;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 50% 50%, #090a0f 0%, #020203 72%, #000000 100%);
+  }
+
+  /* 专注运行且鼠标静止时，自动淡化四周控件，仅保留发光小球 */
+  .app.zen-idle .topbar,
+  .app.zen-idle .bottombar {
+    opacity: 0.12;
+  }
+  .app.zen-idle .topbar:hover,
+  .app.zen-idle .bottombar:hover {
+    opacity: 1;
+  }
+
+  .app.immersive .topbar .left-group,
+  .app.immersive .bottombar {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ==================== 顶部控制栏 ==================== */
+  .topbar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 20px;
+    transition: opacity 0.6s ease;
+  }
+
+  .left-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: opacity 0.35s ease;
+  }
+
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .title-block p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.02em;
+  }
+
+  .right-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* 音乐控制组（显眼易操作） */
+  .audio-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 10px 4px 5px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .music-toggle {
+    appearance: none;
+    border: 0;
+    border-radius: 99px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    transition: background 0.18s ease, color 0.18s ease;
+  }
+
+  .music-toggle:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .music-toggle.muted {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink-dim);
+  }
+
+  /* 动态声波指示条 */
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+    width: 12px;
+  }
+
+  .eq-bars i {
+    display: block;
+    width: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    height: 3px;
+    transition: height 0.2s ease;
+  }
+
+  .eq-bars.playing i:nth-child(1) { animation: eqPulse 1.1s ease-in-out infinite; }
+  .eq-bars.playing i:nth-child(2) { animation: eqPulse 0.85s ease-in-out 0.2s infinite; }
+  .eq-bars.playing i:nth-child(3) { animation: eqPulse 1.25s ease-in-out 0.4s infinite; }
+
+  @keyframes eqPulse {
+    0%, 100% { height: 3px; opacity: 0.55; }
+    50% { height: 11px; opacity: 1; }
+  }
+
+  .sound-select {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-left: 1px solid var(--border);
+    padding: 3px 6px 3px 9px;
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .sound-select:hover {
+    color: var(--ink);
+  }
+
+  .sound-select option {
+    background: #14151a;
+    color: var(--ink);
+  }
+
+  .vol-slider {
+    width: 64px;
+    height: 3px;
+    accent-color: #d8dde8;
+    cursor: pointer;
+  }
+
+  .pill-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--ink-dim);
+    border-radius: 99px;
+    padding: 7px 12px;
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 0.16s, color 0.16s, background 0.16s;
+    white-space: nowrap;
+  }
+
+  .pill-btn:hover {
+    border-color: var(--border-hover);
+    color: var(--ink);
+  }
+
+  .pill-btn.active {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+  }
+
+  /* ==================== 中央发光小球与圆盘舞台 ==================== */
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  canvas#dialCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .center-hud {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 18px 24px;
+    border-radius: 16px;
+  }
+
+  /* 准备阶段大字：准备 -> 3 -> 2 -> 1 */
+  .prep-text {
+    font-size: 46px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 0 24px rgba(255, 255, 255, 0.28);
+    animation: prepPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes prepPop {
+    from { opacity: 0; transform: scale(0.86); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* 净杂念文字（还原原视频低对比度楷体） */
+  .zen-label {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+    color: rgba(255, 255, 255, 0.24);
+    transition: color 0.3s ease;
+  }
+
+  .center-hud:hover .zen-label {
+    color: rgba(255, 255, 255, 0.42);
+  }
+
+  /* 倒计时数字显示 */
+  .timer-digits {
+    font-family: var(--mono);
+    font-size: 42px;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255, 255, 255, 0.86);
+    text-shadow: 0 0 22px rgba(255, 255, 255, 0.18);
+    line-height: 1.1;
+  }
+
+  .timer-digits.done-glow {
+    color: #ffffff;
+    text-shadow: 0 0 28px rgba(255, 255, 255, 0.55);
+  }
+
+  .sub-hint {
+    margin-top: 10px;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.32);
+    transition: opacity 0.3s ease;
+  }
+
+  /* ==================== 底部控制面板 ==================== */
+  .bottombar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 20px 20px;
+    transition: opacity 0.6s ease;
+  }
+
+  /* 时长预设选择行 */
+  .preset-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 6px;
+  }
+
+  .preset-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-dim);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .preset-btn:hover {
+    color: var(--ink);
+  }
+
+  .preset-btn.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .custom-min-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 8px 0 6px;
+    border-left: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--ink-dim);
+  }
+
+  .custom-min-input {
+    width: 42px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.4);
+    color: #ffffff;
+    padding: 3px 5px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-align: center;
+    outline: none;
+  }
+
+  .custom-min-input:focus {
+    border-color: rgba(255, 255, 255, 0.42);
+  }
+
+  /* 主操作按钮行 */
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .main-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: #f4f6fa;
+    color: #08090c;
+    border-radius: 99px;
+    padding: 9px 28px;
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(255, 255, 255, 0.14);
+    transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+
+  .main-btn:hover {
+    background: #ffffff;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.26);
+  }
+
+  .main-btn:active {
+    transform: scale(0.97);
+  }
+
+  .main-btn.running {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: none;
+  }
+
+  .main-btn.running:hover {
+    background: rgba(255, 255, 255, 0.17);
+  }
+
+  .sub-ctrl-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-dim);
+    border-radius: 99px;
+    padding: 8px 15px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+
+  .sub-ctrl-btn:hover:not(:disabled) {
+    border-color: var(--border-hover);
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .sub-ctrl-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  .guide-caption {
+    font-size: 11px;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  kbd {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--ink-dim);
+  }
+</style>
+</head>
+<body>
+
+<div id="app" class="app">
+  <!-- 顶部栏 -->
+  <header class="topbar">
+    <div class="left-group">
+      <div class="title-block">
+        <h1>发光小球 · 专注冥想训练</h1>
+        <p>全身放松，自然呼吸，将意识集中在小球的缓慢运行上，走神即拉回</p>
+      </div>
+    </div>
+
+    <div class="right-group">
+      <!-- 音乐总开关 + 音景选择 + 音量（随时可手动关闭） -->
+      <div class="audio-bar">
+        <button id="musicBtn" class="music-toggle" type="button" title="手动开启或关闭背景音乐 (快捷键 M)">
+          <span id="eqBars" class="eq-bars">
+            <i></i><i></i><i></i>
+          </span>
+          <span id="musicLabel">音乐：开启</span>
+        </button>
+
+        <select id="soundSelect" class="sound-select" title="选择冥想背景音景">
+          <option value="lotus">空灵莲花 · 冥想曲</option>
+          <option value="bowl">西藏颂钵 · 泛音</option>
+          <option value="water">山谷水滴 · 静心</option>
+        </select>
+
+        <input id="volSlider" class="vol-slider" type="range" min="0" max="100" value="60" title="调节音乐音量" />
+      </div>
+
+      <button id="orbitModeBtn" class="pill-btn" type="button" title="切换小球绕行周期：全程绕行一圈 或 每分钟一圈">
+        轨迹：全程一圈
+      </button>
+
+      <button id="digitModeBtn" class="pill-btn" type="button" title="切换圆环中心显示：隐藏数字净杂念（还原原视频）或显示倒计时 (快捷键 T)">
+        中心：显示倒计时
+      </button>
+
+      <button id="immersiveBtn" class="pill-btn" type="button" title="隐藏上下面板，进入纯净全黑视野 (快捷键 F)">
+        沉浸视野
+      </button>
+    </div>
+  </header>
+
+  <!-- 中央发光小球圆盘 -->
+  <main class="stage">
+    <canvas id="dialCanvas"></canvas>
+
+    <div id="centerHud" class="center-hud" title="点击可快速切换：倒计时数字 / 净杂念文字">
+      <div id="prepDisplay" class="prep-text" hidden>准备</div>
+      <div id="zenDisplay" class="zen-label" hidden>专注力训练</div>
+      <div id="timerDisplay" class="timer-digits">10:00</div>
+      <div id="subHint" class="sub-hint">凝视上方发光小球 · 按空格开始</div>
+    </div>
+  </main>
+
+  <!-- 底部时长与控制栏 -->
+  <footer class="bottombar">
+    <div class="preset-row" id="presetRow">
+      <button class="preset-btn" data-min="1" type="button">1 分钟</button>
+      <button class="preset-btn" data-min="3" type="button">3 分钟</button>
+      <button class="preset-btn" data-min="5" type="button">5 分钟</button>
+      <button class="preset-btn active" data-min="10" type="button">10 分钟</button>
+      <button class="preset-btn" data-min="15" type="button">15 分钟</button>
+      <button class="preset-btn" data-min="20" type="button">20 分钟</button>
+      <button class="preset-btn" data-min="30" type="button">30 分钟</button>
+      <div class="custom-min-wrap">
+        <span>自定义</span>
+        <input id="customMin" class="custom-min-input" type="number" min="1" max="180" placeholder="分钟" />
+      </div>
+    </div>
+
+    <div class="transport-row">
+      <button id="startPauseBtn" class="main-btn" type="button">开始冥想</button>
+      <button id="resetBtn" class="sub-ctrl-btn" type="button" disabled>重置</button>
+    </div>
+
+    <div class="guide-caption">
+      快捷键：<kbd>Space</kbd> 开始/暂停 · <kbd>M</kbd> 开启/关闭音乐 · <kbd>T</kbd> 隐藏/显示倒计时数字 · <kbd>R</kbd> 重置 · <kbd>F</kbd> 沉浸视野
+    </div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+
+/* ================================================================
+   状态模型
+   ================================================================ */
+const state = {
+  durationSec: 10 * 60,     // 默认 10 分钟（还原 BV1gX4y1k7zY）
+  remainingMs: 10 * 60 * 1000,
+  phase: 'idle',            // 'idle' | 'prep' | 'running' | 'paused' | 'done'
+  prepStartMs: 0,
+  prepTotalMs: 3800,        // 准备(1.1s) -> 3(0.9s) -> 2(0.9s) -> 1(0.9s)
+  lastPrepLabel: '',
+  lastFrameMs: 0,
+
+  showDigits: true,         // true: 显示倒计时; false: 还原原视频「专注力训练」无数字净杂念模式
+  orbitPerMinute: false,    // false: 全程顺时针走完一圈; true: 每 60 秒顺时针一圈
+  immersive: false,
+
+  musicEnabled: true,       // 支持随时手动关闭/开启
+  soundscape: 'lotus',      // 'lotus' | 'bowl' | 'water'
+  volume: 0.60,
+};
+
+/* ================================================================
+   离线程序化冥想音频引擎（Web Audio API，零外部音频依赖）
+   ================================================================ */
+class MeditationAudioEngine {
+  constructor() {
+    this.ctx = null;
+    this.masterGain = null;
+    this.reverbNode = null;
+    this.dryGain = null;
+    this.wetGain = null;
+    this.activeNodes = [];
+    this.loopTimer = null;
+    this.isPlayingBg = false;
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = state.musicEnabled ? state.volume : 0.0001;
+      this.masterGain.connect(this.ctx.destination);
+
+      this.dryGain = this.ctx.createGain();
+      this.dryGain.gain.value = 0.55;
+      this.dryGain.connect(this.masterGain);
+
+      this.wetGain = this.ctx.createGain();
+      this.wetGain.gain.value = 0.65;
+      this.reverbNode = this.buildReverbImpulse(3.6, 2.4);
+      this.reverbNode.connect(this.wetGain);
+      this.wetGain.connect(this.masterGain);
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+    return this.ctx;
+  }
+
+  buildReverbImpulse(seconds, decay) {
+    const ctx = this.ctx;
+    const rate = ctx.sampleRate;
+    const length = Math.floor(rate * seconds);
+    const impulse = ctx.createBuffer(2, length, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        const env = Math.pow(1 - i / length, decay);
+        data[i] = (Math.random() * 2 - 1) * env * 0.5;
+      }
+    }
+    const convolver = ctx.createConvolver();
+    convolver.buffer = impulse;
+    return convolver;
+  }
+
+  syncGain() {
+    if (!this.ctx || !this.masterGain) return;
+    const now = this.ctx.currentTime;
+    const target = state.musicEnabled ? Math.max(0.0001, state.volume) : 0.0001;
+    this.masterGain.gain.cancelScheduledValues(now);
+    this.masterGain.gain.setTargetAtTime(target, now, 0.12);
+  }
+
+  stopBackground() {
+    this.isPlayingBg = false;
+    if (this.loopTimer) {
+      clearTimeout(this.loopTimer);
+      this.loopTimer = null;
+    }
+    const now = this.ctx ? this.ctx.currentTime : 0;
+    for (const item of this.activeNodes) {
+      try {
+        if (item.gain && this.ctx) {
+          item.gain.gain.cancelScheduledValues(now);
+          item.gain.gain.setTargetAtTime(0.0001, now, 0.25);
+        }
+        if (item.node && item.node.stop) {
+          item.node.stop(now + 1.2);
+        }
+      } catch (_) {}
+    }
+    this.activeNodes = [];
+  }
+
+  startBackground() {
+    this.stopBackground();
+    if (!state.musicEnabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    this.syncGain();
+    this.isPlayingBg = true;
+
+    if (state.soundscape === 'lotus') {
+      this.startLotusAmbient();
+    } else if (state.soundscape === 'bowl') {
+      this.startSingingBowlLoop();
+    } else if (state.soundscape === 'water') {
+      this.startWaterDropsLoop();
+    }
+  }
+
+  /* 1. 空灵莲花 · 冥想曲（温暖五声和弦持续垫音 + 泛音晶莹点缀） */
+  startLotusAmbient() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // 432Hz 调律系柔和和弦铺底 (F3, C4, G4, A4)
+    const padFreqs = [172.06, 257.8, 386.26, 432.0];
+    padFreqs.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const voiceGain = ctx.createGain();
+
+      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = freq;
+
+      filter.type = 'lowpass';
+      filter.frequency.value = 420 + idx * 60;
+
+      // 缓慢如呼吸的起伏包络
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.055 + idx * 0.017;
+      lfoGain.gain.value = 0.032;
+      lfo.connect(lfoGain);
+
+      voiceGain.gain.setValueAtTime(0.0001, now);
+      voiceGain.gain.linearRampToValueAtTime(0.075 / (1 + idx * 0.35), now + 3.0);
+      lfoGain.connect(voiceGain.gain);
+
+      osc.connect(filter);
+      filter.connect(voiceGain);
+      voiceGain.connect(this.dryGain);
+      voiceGain.connect(this.reverbNode);
+
+      osc.start(now);
+      lfo.start(now);
+      this.activeNodes.push({ node: osc, gain: voiceGain }, { node: lfo });
+    });
+
+    // 五声音阶空灵泛音音符定时绽放
+    const lotusNotes = [515.6, 576.65, 647.27, 772.52, 864.0, 1031.2];
+    const schedulePluck = () => {
+      if (!this.isPlayingBg || state.soundscape !== 'lotus') return;
+      const f = lotusNotes[Math.floor(Math.random() * lotusNotes.length)];
+      this.triggerSoftHarmonic(f, 0.085, 4.8);
+      const nextMs = 3400 + Math.random() * 4200;
+      this.loopTimer = setTimeout(schedulePluck, nextMs);
+    };
+    this.loopTimer = setTimeout(schedulePluck, 1200);
+  }
+
+  triggerSoftHarmonic(freq, peakGain, duration) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const sub = ctx.createOscillator();
+    const g = ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(freq * 2, now);
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.16;
+    sub.connect(subGain);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peakGain, now + 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(g);
+    subGain.connect(g);
+    g.connect(this.reverbNode);
+    g.connect(this.dryGain);
+
+    osc.start(now);
+    sub.start(now);
+    osc.stop(now + duration + 0.1);
+    sub.stop(now + duration + 0.1);
+  }
+
+  /* 2. 西藏颂钵 · 泛音（多泛音拍频共振） */
+  startSingingBowlLoop() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // 极低沉基底共鸣
+    const drone = ctx.createOscillator();
+    const droneGain = ctx.createGain();
+    drone.type = 'sine';
+    drone.frequency.value = 108.0;
+    droneGain.gain.setValueAtTime(0.0001, now);
+    droneGain.gain.linearRampToValueAtTime(0.07, now + 2.5);
+    drone.connect(droneGain);
+    droneGain.connect(this.dryGain);
+    drone.start(now);
+    this.activeNodes.push({ node: drone, gain: droneGain });
+
+    const bowlRoots = [216.0, 288.3, 324.0];
+    let step = 0;
+    const strikeLoop = () => {
+      if (!this.isPlayingBg || state.soundscape !== 'bowl') return;
+      const root = bowlRoots[step % bowlRoots.length];
+      step++;
+      this.strikeSingingBowl(root, 0.14, 8.5);
+      this.loopTimer = setTimeout(strikeLoop, 7200 + Math.random() * 3000);
+    };
+    strikeLoop();
+  }
+
+  strikeSingingBowl(baseFreq, level = 0.14, decaySec = 7.5) {
+    const ctx = this.ensureContext();
+    if (!ctx || !state.musicEnabled) return;
+    const now = ctx.currentTime;
+
+    // 颂钵非谐波泛音比 + 细微拍频温润震颤
+    const partials = [
+      { ratio: 1.0,    amp: 1.0,  dur: decaySec },
+      { ratio: 1.0035, amp: 0.65, dur: decaySec * 0.95 },
+      { ratio: 2.71,   amp: 0.34, dur: decaySec * 0.58 },
+      { ratio: 5.18,   amp: 0.12, dur: decaySec * 0.32 },
+    ];
+
+    partials.forEach((p) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(baseFreq * p.ratio, now);
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(level * p.amp, now + 0.09);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.dur);
+
+      osc.connect(g);
+      g.connect(this.dryGain);
+      g.connect(this.reverbNode);
+
+      osc.start(now);
+      osc.stop(now + p.dur + 0.1);
+    });
+  }
+
+  /* 3. 山谷水滴 · 静心（还原同系列水滴专注训练音景） */
+  startWaterDropsLoop() {
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // 极轻柔远山空气底噪
+    const bufSize = ctx.sampleRate * 2;
+    const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const out = noiseBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99765 * b0 + white * 0.099046;
+      b1 = 0.96300 * b1 + white * 0.2965164;
+      b2 = 0.57000 * b2 + white * 1.0526913;
+      out[i] = (b0 + b1 + b2 + white * 0.1848) * 0.025;
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuf;
+    noise.loop = true;
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 520;
+
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.linearRampToValueAtTime(0.09, now + 2.0);
+
+    noise.connect(lp);
+    lp.connect(ng);
+    ng.connect(this.dryGain);
+    noise.start(now);
+    this.activeNodes.push({ node: noise, gain: ng });
+
+    const dripLoop = () => {
+      if (!this.isPlayingBg || state.soundscape !== 'water') return;
+      this.triggerWaterDrop();
+      if (Math.random() < 0.28) {
+        setTimeout(() => {
+          if (this.isPlayingBg && state.soundscape === 'water') this.triggerWaterDrop(0.55);
+        }, 210 + Math.random() * 140);
+      }
+      this.loopTimer = setTimeout(dripLoop, 1700 + Math.random() * 2400);
+    };
+    this.loopTimer = setTimeout(dripLoop, 600);
+  }
+
+  triggerWaterDrop(scale = 1.0) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const startF = 520 + Math.random() * 260;
+    const endF = startF * (1.85 + Math.random() * 0.35);
+
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(startF, now);
+    osc.frequency.exponentialRampToValueAtTime(endF, now + 0.068);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.16 * scale, now + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+    osc.connect(g);
+    g.connect(this.reverbNode);
+    g.connect(this.dryGain);
+
+    osc.start(now);
+    osc.stop(now + 0.18);
+  }
+
+  playBellCue(kind = 'start') {
+    if (!state.musicEnabled) return;
+    this.ensureContext();
+    this.syncGain();
+    if (kind === 'start') {
+      this.strikeSingingBowl(324.0, 0.16, 5.5);
+    } else if (kind === 'done') {
+      this.strikeSingingBowl(288.0, 0.17, 7.5);
+      setTimeout(() => state.musicEnabled && this.strikeSingingBowl(432.0, 0.13, 8.0), 650);
+    }
+  }
+}
+
+const audio = new MeditationAudioEngine();
+
+/* ================================================================
+   圆盘刻度与发光小球高帧率 Canvas 渲染
+   ================================================================ */
+const canvas = $('#dialCanvas');
+const ctx2d = canvas.getContext('2d');
+let viewW = 0, viewH = 0, dpr = 1;
+
+function resizeCanvas() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  viewW = canvas.clientWidth;
+  viewH = canvas.clientHeight;
+  canvas.width = Math.round(viewW * dpr);
+  canvas.height = Math.round(viewH * dpr);
+  ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function computeOrbProgress() {
+  const totalMs = state.durationSec * 1000;
+  if (state.phase === 'idle' || state.phase === 'prep') return 0;
+  if (state.phase === 'done') return 1;
+  const elapsedMs = Math.max(0, totalMs - state.remainingMs);
+  if (state.orbitPerMinute) {
+    return (elapsedMs % 60000) / 60000;
+  }
+  return totalMs > 0 ? Math.min(1, elapsedMs / totalMs) : 0;
+}
+
+function drawDial(nowMs) {
+  ctx2d.clearRect(0, 0, viewW, viewH);
+
+  const cx = viewW * 0.5;
+  const cy = viewH * 0.5;
+  const minSide = Math.min(viewW, viewH);
+  const R = Math.max(110, Math.min(minSide * 0.355, 290));
+  const innerR = R - 13;
+  const tickInner = R + 12;
+
+  const progress = computeOrbProgress();
+  const startAngle = -Math.PI / 2;
+  const orbAngle = startAngle + progress * Math.PI * 2;
+
+  // 1. 外圈 60 刻度（还原原视频钟表式 60 刻度盘）
+  for (let i = 0; i < 60; i++) {
+    const frac = i / 60;
+    const ang = startAngle + frac * Math.PI * 2;
+    const isMajor = i % 5 === 0;
+    const passed = state.phase !== 'idle' && state.phase !== 'prep' && frac <= progress + 0.0005;
+
+    const len = isMajor ? 10 : 5.5;
+    const x1 = cx + Math.cos(ang) * tickInner;
+    const y1 = cy + Math.sin(ang) * tickInner;
+    const x2 = cx + Math.cos(ang) * (tickInner + len);
+    const y2 = cy + Math.sin(ang) * (tickInner + len);
+
+    ctx2d.beginPath();
+    ctx2d.moveTo(x1, y1);
+    ctx2d.lineTo(x2, y2);
+    ctx2d.lineWidth = isMajor ? 1.5 : 1;
+    if (passed) {
+      ctx2d.strokeStyle = isMajor ? 'rgba(255, 255, 255, 0.58)' : 'rgba(255, 255, 255, 0.32)';
+    } else {
+      ctx2d.strokeStyle = isMajor ? 'rgba(255, 255, 255, 0.24)' : 'rgba(255, 255, 255, 0.11)';
+    }
+    ctx2d.stroke();
+  }
+
+  // 2. 双层静谧灰色轨道圆环
+  ctx2d.beginPath();
+  ctx2d.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx2d.lineWidth = 1.3;
+  ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx2d.stroke();
+
+  ctx2d.beginPath();
+  ctx2d.arc(cx, cy, innerR, 0, Math.PI * 2);
+  ctx2d.lineWidth = 0.85;
+  ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+  ctx2d.stroke();
+
+  // 3. 已走过的顺时针轨迹亮弧 + 柔和彗尾渐变
+  if (progress > 0.0002) {
+    ctx2d.beginPath();
+    ctx2d.arc(cx, cy, R, startAngle, orbAngle, false);
+    ctx2d.lineWidth = 1.8;
+    ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+    ctx2d.stroke();
+
+    // 紧贴小球身后的高亮尾迹
+    const tailSpan = Math.min(progress * Math.PI * 2, 0.32);
+    if (tailSpan > 0.01 && state.phase === 'running') {
+      ctx2d.beginPath();
+      ctx2d.arc(cx, cy, R, orbAngle - tailSpan, orbAngle, false);
+      ctx2d.lineWidth = 2.5;
+      ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx2d.stroke();
+    }
+  }
+
+  // 4. 发光小球（多层柔和径向光晕 + 纯白炽亮核心）
+  const ox = cx + Math.cos(orbAngle) * R;
+  const oy = cy + Math.sin(orbAngle) * R;
+  const pulse = state.phase === 'running'
+    ? 1 + Math.sin(nowMs * 0.0022) * 0.05
+    : (state.phase === 'paused' ? 0.82 : 1.0);
+
+  const outerHaloR = 42 * pulse;
+  const gOuter = ctx2d.createRadialGradient(ox, oy, 1, ox, oy, outerHaloR);
+  gOuter.addColorStop(0, 'rgba(255, 255, 255, 0.55)');
+  gOuter.addColorStop(0.24, 'rgba(235, 242, 255, 0.22)');
+  gOuter.addColorStop(0.55, 'rgba(200, 218, 255, 0.06)');
+  gOuter.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+  ctx2d.fillStyle = gOuter;
+  ctx2d.beginPath();
+  ctx2d.arc(ox, oy, outerHaloR, 0, Math.PI * 2);
+  ctx2d.fill();
+
+  const coreR = 7.2 * (0.94 + 0.06 * pulse);
+  ctx2d.save();
+  ctx2d.shadowColor = 'rgba(255, 255, 255, 0.95)';
+  ctx2d.shadowBlur = 16;
+  ctx2d.fillStyle = '#ffffff';
+  ctx2d.beginPath();
+  ctx2d.arc(ox, oy, coreR, 0, Math.PI * 2);
+  ctx2d.fill();
+  ctx2d.restore();
+}
+
+/* ================================================================
+   时间格式化与界面更新
+   ================================================================ */
+function formatTime(ms, forceHours = false) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  if (forceHours || h > 0) {
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+  return `${pad(m)}:${pad(s)}`;
+}
+
+function updateCenterDisplay() {
+  const prepEl = $('#prepDisplay');
+  const zenEl = $('#zenDisplay');
+  const timerEl = $('#timerDisplay');
+  const hintEl = $('#subHint');
+
+  timerEl.classList.remove('done-glow');
+
+  if (state.phase === 'prep') {
+    prepEl.hidden = false;
+    zenEl.hidden = true;
+    timerEl.hidden = true;
+    hintEl.textContent = '调匀呼吸 · 目光锁定顶部发光小球';
+    return;
+  }
+
+  prepEl.hidden = true;
+
+  if (state.phase === 'done') {
+    zenEl.hidden = true;
+    timerEl.hidden = false;
+    timerEl.classList.add('done-glow');
+    timerEl.textContent = '00:00:00';
+    hintEl.textContent = '专注达成 · 身心归静';
+    return;
+  }
+
+  if (state.phase === 'running' || state.phase === 'paused') {
+    if (state.showDigits) {
+      zenEl.hidden = true;
+      timerEl.hidden = false;
+      timerEl.textContent = formatTime(state.remainingMs);
+    } else {
+      zenEl.hidden = false;
+      timerEl.hidden = true;
+    }
+    hintEl.textContent = state.phase === 'paused'
+      ? '已暂停 · 按空格继续'
+      : (state.showDigits ? '点击中心可隐藏数字（净杂念模式）' : '');
+    return;
+  }
+
+  // idle
+  zenEl.hidden = true;
+  timerEl.hidden = false;
+  timerEl.textContent = formatTime(state.remainingMs);
+  hintEl.textContent = '凝视上方发光小球 · 按空格开始';
+}
+
+function updateControlsUI() {
+  const startBtn = $('#startPauseBtn');
+  const resetBtn = $('#resetBtn');
+
+  if (state.phase === 'running' || state.phase === 'prep') {
+    startBtn.textContent = '暂停';
+    startBtn.classList.add('running');
+    resetBtn.disabled = false;
+  } else if (state.phase === 'paused') {
+    startBtn.textContent = '继续冥想';
+    startBtn.classList.remove('running');
+    resetBtn.disabled = false;
+  } else if (state.phase === 'done') {
+    startBtn.textContent = '再来一次';
+    startBtn.classList.remove('running');
+    resetBtn.disabled = false;
+  } else {
+    startBtn.textContent = '开始冥想';
+    startBtn.classList.remove('running');
+    resetBtn.disabled = true;
+  }
+
+  // 音乐开关状态
+  const musicBtn = $('#musicBtn');
+  const musicLabel = $('#musicLabel');
+  const eqBars = $('#eqBars');
+  musicBtn.classList.toggle('muted', !state.musicEnabled);
+  musicLabel.textContent = state.musicEnabled ? '音乐：开启' : '音乐：已关闭';
+  const activelyAudible = state.musicEnabled && (state.phase === 'running' || state.phase === 'prep' || audio.isPlayingBg);
+  eqBars.classList.toggle('playing', activelyAudible);
+
+  // 模式按钮文案
+  $('#digitModeBtn').textContent = state.showDigits ? '中心：显示倒计时' : '中心：净杂念无数字';
+  $('#digitModeBtn').classList.toggle('active', !state.showDigits);
+
+  $('#orbitModeBtn').textContent = state.orbitPerMinute ? '轨迹：每分钟一圈' : '轨迹：全程一圈';
+  $('#orbitModeBtn').classList.toggle('active', state.orbitPerMinute);
+
+  $('#immersiveBtn').classList.toggle('active', state.immersive);
+  $('#app').classList.toggle('immersive', state.immersive);
+}
+
+/* ================================================================
+   主计时循环
+   ================================================================ */
+function tick(nowMs) {
+  if (state.phase === 'prep') {
+    const elapsed = nowMs - state.prepStartMs;
+    let label = '准备';
+    if (elapsed >= 1100 && elapsed < 2000) label = '3';
+    else if (elapsed >= 2000 && elapsed < 2900) label = '2';
+    else if (elapsed >= 2900 && elapsed < state.prepTotalMs) label = '1';
+
+    if (label !== state.lastPrepLabel) {
+      state.lastPrepLabel = label;
+      const prepEl = $('#prepDisplay');
+      prepEl.textContent = label;
+      prepEl.style.animation = 'none';
+      void prepEl.offsetWidth;
+      prepEl.style.animation = '';
+    }
+
+    if (elapsed >= state.prepTotalMs) {
+      state.phase = 'running';
+      state.lastFrameMs = nowMs;
+      audio.playBellCue('start');
+      updateCenterDisplay();
+      updateControlsUI();
+    }
+  } else if (state.phase === 'running') {
+    const dt = Math.max(0, nowMs - state.lastFrameMs);
+    state.lastFrameMs = nowMs;
+    state.remainingMs = Math.max(0, state.remainingMs - dt);
+
+    if (state.showDigits) {
+      $('#timerDisplay').textContent = formatTime(state.remainingMs);
+    }
+
+    if (state.remainingMs <= 0) {
+      state.remainingMs = 0;
+      state.phase = 'done';
+      $('#app').classList.remove('zen-idle');
+      audio.stopBackground();
+      audio.playBellCue('done');
+      updateCenterDisplay();
+      updateControlsUI();
+    }
+  }
+
+  drawDial(nowMs);
+  requestAnimationFrame(tick);
+}
+
+/* ================================================================
+   交互行为控制
+   ================================================================ */
+function startOrToggleSession() {
+  if (state.phase === 'idle' || state.phase === 'done') {
+    state.remainingMs = state.durationSec * 1000;
+    state.phase = 'prep';
+    state.prepStartMs = performance.now();
+    state.lastPrepLabel = '';
+    if (state.musicEnabled) {
+      audio.startBackground();
+    }
+    scheduleIdleFade();
+  } else if (state.phase === 'running' || state.phase === 'prep') {
+    state.phase = 'paused';
+    $('#app').classList.remove('zen-idle');
+    audio.stopBackground();
+  } else if (state.phase === 'paused') {
+    state.phase = 'running';
+    state.lastFrameMs = performance.now();
+    if (state.musicEnabled) {
+      audio.startBackground();
+    }
+    scheduleIdleFade();
+  }
+  updateCenterDisplay();
+  updateControlsUI();
+}
+
+function resetSession() {
+  state.phase = 'idle';
+  state.remainingMs = state.durationSec * 1000;
+  $('#app').classList.remove('zen-idle');
+  audio.stopBackground();
+  updateCenterDisplay();
+  updateControlsUI();
+}
+
+function setDurationMinutes(mins) {
+  const clean = Math.max(1, Math.min(180, Math.round(mins)));
+  state.durationSec = clean * 60;
+  state.phase = 'idle';
+  state.remainingMs = state.durationSec * 1000;
+  $('#app').classList.remove('zen-idle');
+  audio.stopBackground();
+  updateCenterDisplay();
+  updateControlsUI();
+}
+
+function toggleMusic() {
+  state.musicEnabled = !state.musicEnabled;
+  if (!state.musicEnabled) {
+    audio.syncGain();
+    audio.stopBackground();
+  } else {
+    audio.ensureContext();
+    audio.syncGain();
+    // 无论正在冥想中还是待机试听，开启后如果在计时中立即柔和淡入音乐
+    if (state.phase === 'running' || state.phase === 'prep') {
+      audio.startBackground();
+    } else {
+      // 待机时轻敲一声颂钵反馈音乐已开启
+      audio.strikeSingingBowl(432.0, 0.08, 3.2);
+    }
+  }
+  updateControlsUI();
+}
+
+function toggleDigitMode() {
+  state.showDigits = !state.showDigits;
+  updateCenterDisplay();
+  updateControlsUI();
+}
+
+/* 鼠标静止 3.5 秒后自动弱化四周控制栏，移动即恢复 */
+let idleTimer = null;
+function scheduleIdleFade() {
+  clearTimeout(idleTimer);
+  $('#app').classList.remove('zen-idle');
+  if (state.phase === 'running' || state.phase === 'prep') {
+    idleTimer = setTimeout(() => {
+      if (state.phase === 'running' || state.phase === 'prep') {
+        $('#app').classList.add('zen-idle');
+      }
+    }, 3500);
+  }
+}
+
+document.addEventListener('mousemove', scheduleIdleFade, { passive: true });
+document.addEventListener('mousedown', scheduleIdleFade, { passive: true });
+
+/* 按钮事件绑定 */
+$('#startPauseBtn').addEventListener('click', startOrToggleSession);
+$('#resetBtn').addEventListener('click', resetSession);
+$('#musicBtn').addEventListener('click', toggleMusic);
+$('#digitModeBtn').addEventListener('click', toggleDigitMode);
+$('#centerHud').addEventListener('click', toggleDigitMode);
+
+$('#orbitModeBtn').addEventListener('click', () => {
+  state.orbitPerMinute = !state.orbitPerMinute;
+  updateControlsUI();
+});
+
+$('#immersiveBtn').addEventListener('click', () => {
+  state.immersive = !state.immersive;
+  updateControlsUI();
+});
+
+$('#soundSelect').addEventListener('change', (e) => {
+  state.soundscape = e.target.value;
+  if (state.musicEnabled && (state.phase === 'running' || state.phase === 'prep')) {
+    audio.startBackground();
+  } else if (state.musicEnabled) {
+    // 切换音景时给一个简短试听反馈
+    audio.ensureContext();
+    audio.syncGain();
+    if (state.soundscape === 'water') audio.triggerWaterDrop();
+    else if (state.soundscape === 'bowl') audio.strikeSingingBowl(288.0, 0.1, 4.0);
+    else audio.triggerSoftHarmonic(576.65, 0.08, 3.2);
+  }
+});
+
+$('#volSlider').addEventListener('input', (e) => {
+  state.volume = Number(e.target.value) / 100;
+  if (state.volume === 0 && state.musicEnabled) {
+    state.musicEnabled = false;
+  } else if (state.volume > 0 && !state.musicEnabled) {
+    state.musicEnabled = true;
+    if (state.phase === 'running' || state.phase === 'prep') {
+      audio.startBackground();
+    }
+  }
+  audio.syncGain();
+  updateControlsUI();
+});
+
+$('#presetRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-min]');
+  if (!btn) return;
+  document.querySelectorAll('#presetRow .preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
+  $('#customMin').value = '';
+  setDurationMinutes(Number(btn.dataset.min));
+});
+
+$('#customMin').addEventListener('change', (e) => {
+  const val = Number(e.target.value);
+  if (!val || val <= 0) return;
+  document.querySelectorAll('#presetRow .preset-btn').forEach((b) => b.classList.remove('active'));
+  setDurationMinutes(val);
+});
+
+/* 键盘快捷键 */
+document.addEventListener('keydown', (e) => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    startOrToggleSession();
+  } else if (e.key === 'm' || e.key === 'M') {
+    e.preventDefault();
+    toggleMusic();
+  } else if (e.key === 't' || e.key === 'T') {
+    e.preventDefault();
+    toggleDigitMode();
+  } else if (e.key === 'r' || e.key === 'R') {
+    e.preventDefault();
+    resetSession();
+  } else if (e.key === 'f' || e.key === 'F') {
+    e.preventDefault();
+    state.immersive = !state.immersive;
+    updateControlsUI();
+  } else if (e.key === 'Escape' && state.immersive) {
+    state.immersive = false;
+    updateControlsUI();
+  }
+});
+
+/* 初始化 */
+updateCenterDisplay();
+updateControlsUI();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

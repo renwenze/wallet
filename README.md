@@ -1,7 +1,8 @@
 # Wallet. — The Desktop Hub for Vibe-Coded Single-File HTML Tools
 
 <p align="center">
-  <strong>Vibe-code any personal micro-tool as a single <code>.html</code> file. Drop it into Wallet. Run it natively on macOS — zero DMG rebuilds.</strong>
+  <strong>Vibe-code any personal micro-tool as a single <code>.html</code> file. Drop it into Wallet. Run it natively on macOS — zero DMG rebuilds.</strong><br/>
+  <sub>🚧 <em>The built-in <a href="./html/README.md"><code>html/</code> tool collection</a> is continuously updated as new daily needs arise · 单文件 HTML 工具集持续更新中</em></sub>
 </p>
 
 <p align="center">
@@ -93,7 +94,9 @@ You can add or update tools anytime **without rebuilding Wallet**:
 
 ---
 
-### Included Vibe-Coded Single-File HTML Suite (`html/`)
+### Included Vibe-Coded Single-File HTML Suite (`html/` · 🚧 Continuously Updated)
+
+> 📖 **Detailed Tool Catalog**: See **[`html/README.md`](./html/README.md)** for a full bilingual guide to every standalone `.html` tool (🚧 *continuously updated with new vibe-coded utilities*).
 
 All standalone single-file HTML utilities live cleanly under [`html/`](./html) (seeded into `~/Library/Application Support/Wallet/tools/` on first launch, and freely editable/removable thereafter; optional user API keys such as DeepSeek are stored strictly in local runtime `localStorage` and never in source files):
 
@@ -181,13 +184,16 @@ Wallet 运行时读取的本地工具目录位于 macOS 标准应用数据路径
 
 ```text
 wallet/
-├── html/                         # 独立的 Vibe-Coded 单文件 HTML 工具目录（每个文件均可独立运行或热导入）
+├── html/                         # 独立的 Vibe-Coded 单文件 HTML 工具目录（🚧 持续更新中）
+│   └── README.md                 # 各单文件 HTML 工具的中英双语详细介绍图鉴
 ├── ui/                           # Wallet 宿主界面（瑞士国际主义平面网格风格，纯原生 HTML/CSS/JS）
 ├── src-tauri/                    # Tauri v2 Rust 后端（目录扫描、<head> 元数据与图标解析、文件导入导出）
 ├── scripts/
 │   └── build-dmg.sh              # macOS .app 签名与 .dmg 镜像一键打包脚本
 └── Wallet_0.1.0_aarch64.dmg      # 开箱即用的 macOS Apple Silicon 安装包（~2.0 MB）
 ```
+
+> 📖 **单文件 HTML 工具详细介绍**：查看 **[`html/README.md`](./html/README.md)** 了解每个内置 `.html` 小工具的解决痛点与交互特性（**🚧 持续更新中**）。
 
 ## License
 

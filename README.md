@@ -1,7 +1,7 @@
-# Wallet. — The Desktop Hub for Vibe-Coded Single-File HTML Tools
+# Wallet. — Cross-Platform Desktop Hub for Vibe-Coded Single-File HTML Tools
 
 <p align="center">
-  <strong>Vibe-code any personal micro-tool as a single <code>.html</code> file. Drop it into Wallet. Run it natively on macOS — zero DMG rebuilds.</strong><br/>
+  <strong>Vibe-code any personal micro-tool as a single <code>.html</code> file. Drop it into Wallet. Run it natively across macOS, Windows &amp; Linux — zero installer rebuilds.</strong><br/>
   <sub>🚧 <em>The built-in <a href="./html/README.md"><code>html/</code> tool collection</a> is continuously updated as new daily needs arise · 单文件 HTML 工具集持续更新中</em></sub>
 </p>
 
@@ -23,7 +23,7 @@ However, scattering dozens of `.html` files across `Downloads/`, Desktop, and br
 
 **Wallet** bridges these two worlds:
 1. **Vibe-Code Once as `.html`**: Generate or edit pure standalone `.html` files for each of your personal workflows — no React build step, no `node_modules`, no bundler rot.
-2. **Drop-in Desktop Integration (Zero Rebuild)**: **Wallet** is a lightweight (~2 MB), Swiss-typographic macOS desktop container built on **Tauri v2**. Drop any `.html` file into Wallet (or its local `tools/` folder) and it immediately becomes an indexed, searchable native desktop module — **never rebuild the `.dmg` just to add or update a tool**.
+2. **Drop-in Cross-Platform Desktop Integration (Zero Rebuild)**: **Wallet** is an ultra-lightweight (~2 MB), Swiss-typographic native desktop container built on **Tauri v2 + Rust** for **macOS, Windows, and Linux**. Drop any `.html` file into Wallet (or its local `tools/` folder) and it immediately becomes an indexed, searchable native desktop module — **never rebuild `.dmg` / `.exe` / `.AppImage` just to add or update a tool**.
 3. **100% Portable & Lock-in Free**: Wallet never modifies your `.html` files on disk. Every tool inside Wallet remains a pure single-file `.html` that you can still double-click in any browser or share via AirDrop/email.
 
 ```mermaid
@@ -75,10 +75,10 @@ When prompting an AI (Claude, Gemini, ChatGPT, Cursor, Antigravity, etc.) to cre
 - Wallet splits `<title>` on ` — `, ` - `, ` | `, or ` · ` into **Primary Name** and **Subtitle** in the sidebar index.
 
 #### 3. Adding or Updating HTML Tools in Wallet (3 Ways)
-All user tools live as plain `.html` files in macOS's standard Application Support directory:
-```text
-~/Library/Application Support/Wallet/tools/
-```
+All user tools live as plain `.html` files in your OS's standard application data directory:
+- **macOS**: `~/Library/Application Support/Wallet/tools/`
+- **Windows**: `%APPDATA%\Wallet\tools\`
+- **Linux**: `~/.local/share/Wallet/tools/`
 You can add or update tools anytime **without rebuilding Wallet**:
 1. **Drag & Drop**: Drag one or more `.html` files directly onto Wallet's left sidebar.
 2. **Import Button (`⌘O`)**: Click **`+ 导入 HTML 工具`** in the sidebar and pick `.html` files from anywhere on your Mac.
@@ -87,9 +87,9 @@ You can add or update tools anytime **without rebuilding Wallet**:
 #### 4. Keyboard Shortcuts
 | Shortcut | Action |
 | :--- | :--- |
-| `⌘B` | Toggle Focus Mode (collapse / expand left index sidebar) |
-| `⌘K` | Jump to tool search bar |
-| `⌘O` | Open native macOS file dialog to import `.html` tools |
+| `⌘B` / `Ctrl+B` | Toggle Focus Mode (collapse / expand left index sidebar) |
+| `⌘K` / `Ctrl+K` | Jump to tool search bar |
+| `⌘O` / `Ctrl+O` | Open native file dialog to import `.html` tools |
 | `Esc` | Clear search filter / close modal dialog |
 
 ---
@@ -127,7 +127,7 @@ All standalone single-file HTML utilities live cleanly under [`html/`](./html) (
 
 **Wallet** 的设计初衷正是把这两者完美结合：
 1. **用 Vibe Coding 产出单文件 `.html`**：只管针对自己的真实需求生成独立 `.html` 小工具，无需配置复杂的工程脚手架。
-2. **用 Wallet 一站式桌面集成（零重打包）**：**Wallet** 是基于 **Tauri v2** 构建的超轻量（安装包仅约 2 MB）、瑞士国际主义网格风 macOS 桌面端容器。写好的 `.html` 拖进 Wallet 即刻归档运行，**永远不需要为了新增或修改某个小工具而重新打包 `.dmg`**。
+2. **用 Wallet 跨平台桌面集成（零重打包）**：**Wallet** 是基于 **Tauri v2 + Rust** 构建的超轻量（仅约 2 MB）、瑞士国际主义网格风**跨平台（macOS / Windows / Linux）**桌面端容器。写好的 `.html` 拖进 Wallet 即刻归档运行，**永远不需要为了新增或修改某个小工具而重新编译打包 `.dmg` 或 `.exe`**。
 3. **原文件零侵入、随时独立分享**：Wallet 不会篡改磁盘上的 `.html` 源文件。每个工具既能在 Wallet 中统一检索与沉浸使用，也能随时单独发给别人双击用浏览器打开。
 
 ---
@@ -163,10 +163,10 @@ All standalone single-file HTML utilities live cleanly under [`html/`](./html) (
 ```
 
 #### 3. 将单文件 HTML 加入或更新到 Wallet 的 3 种方式
-Wallet 运行时读取的本地工具目录位于 macOS 标准应用数据路径：
-```text
-~/Library/Application Support/Wallet/tools/
-```
+Wallet 运行时读取的本地工具目录位于各系统标准用户数据路径下：
+- **macOS**：`~/Library/Application Support/Wallet/tools/`
+- **Windows**：`%APPDATA%\Wallet\tools\`
+- **Linux**：`~/.local/share/Wallet/tools/`
 平时新增或修改任何 HTML 工具，有 **3 种零编译热接入方式**：
 1. **直接拖拽导入**：把 `.html` 文件直接拖进 Wallet 左侧索引栏，松手即归档并打开。
 2. **文件选择器导入（`⌘O`）**：点击左侧边栏 **`导入 HTML 工具 +`** 按钮（或按 `⌘O`），支持一次多选导入。

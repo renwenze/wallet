@@ -386,10 +386,16 @@ fn delete_tool(id: String) -> Result<(), String> {
 #[tauri::command]
 fn open_tools_dir() -> Result<(), String> {
     let dir = tools_dir()?;
-    Command::new("open")
-        .arg(&dir)
+    #[cfg(target_os = "macos")]
+    let mut cmd = Command::new("open");
+    #[cfg(target_os = "windows")]
+    let mut cmd = Command::new("explorer");
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    let mut cmd = Command::new("xdg-open");
+
+    cmd.arg(&dir)
         .spawn()
-        .map_err(|e| format!("打开 Finder 失败: {e}"))?;
+        .map_err(|e| format!("打开本地工具目录失败: {e}"))?;
     Ok(())
 }
 

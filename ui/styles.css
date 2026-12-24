@@ -83,7 +83,7 @@ input {
   border-right-width: 0;
 }
 
-/* Row 1: 系统交通灯控制栏 */
+/* Row 1: 系统交通灯控制栏（非 macOS 自动收窄左侧间距） */
 .sb-windowbar {
   height: 42px;
   flex: 0 0 42px;
@@ -92,6 +92,11 @@ input {
   justify-content: space-between;
   padding: 0 12px 0 82px;
   border-bottom: 1px solid var(--rule);
+}
+
+.non-mac .sb-windowbar,
+.non-mac .focus-topbar {
+  padding-left: 14px;
 }
 
 .sys-code {

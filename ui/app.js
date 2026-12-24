@@ -510,5 +510,13 @@ window.addEventListener('message', async (e) => {
   }
 });
 
+/* 平台快捷键与顶栏留白自适应（macOS / Windows / Linux） */
+const isMacPlatform = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+if (!isMacPlatform) {
+  document.documentElement.classList.add('non-mac');
+  const kbd = $('#searchKbd');
+  if (kbd) kbd.textContent = 'Ctrl+K';
+}
+
 /* 启动加载 */
 refreshTools();

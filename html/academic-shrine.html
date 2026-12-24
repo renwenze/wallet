@@ -155,15 +155,101 @@
     color: var(--gold-bright);
   }
 
-  /* ==================== 放大版三栏大雄宝殿布局 ==================== */
+  /* ==================== 放大版大雄宝殿自适应布局（支持左栏一键收起） ==================== */
   .temple-layout {
     max-width: 1480px;
     margin: 0 auto;
-    padding: 24px 24px 56px;
+    padding: 20px 22px 56px;
     display: grid;
-    grid-template-columns: 310px minmax(0, 1fr) 310px;
-    gap: 24px;
+    grid-template-columns: 300px minmax(0, 1fr) 296px;
+    gap: 20px;
     align-items: start;
+  }
+
+  .temple-layout.venue-collapsed {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .venue-collapsed #venueAside {
+    display: none;
+  }
+
+  /* 收起时显示在中殿顶部的折叠金匾条，一秒展开切换顶会 */
+  .collapsed-venue-bar {
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(58, 27, 16, 0.95), rgba(38, 18, 11, 0.95));
+    border: 1px solid rgba(221, 176, 87, 0.42);
+    color: var(--ivory);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .collapsed-venue-bar:hover {
+    border-color: var(--gold-bright);
+    background: linear-gradient(90deg, rgba(76, 35, 20, 0.98), rgba(48, 22, 13, 0.98));
+  }
+
+  .cvb-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+
+  .cvb-title {
+    font-family: var(--serif);
+    font-weight: 900;
+    color: var(--gold-bright);
+    font-size: 14.5px;
+    letter-spacing: 0.05em;
+  }
+
+  .cvb-current {
+    font-size: 12.5px;
+    color: var(--ivory-muted);
+  }
+
+  .cvb-current strong {
+    color: var(--gold-bright);
+  }
+
+  .cvb-action {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    background: rgba(221, 176, 87, 0.15);
+    border: 1px solid rgba(221, 176, 87, 0.38);
+    padding: 4px 11px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .btn-collapse-panel {
+    appearance: none;
+    border: 1px solid rgba(221, 176, 87, 0.38);
+    background: rgba(24, 12, 8, 0.78);
+    color: var(--gold-bright);
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .btn-collapse-panel:hover {
+    border-color: var(--gold-bright);
+    background: rgba(140, 30, 22, 0.85);
   }
 
   .side-scroll-box {
@@ -1376,12 +1462,13 @@
     z-index: 90;
   }
 
-  @media (max-width: 1180px) {
-    .temple-layout {
+  @media (max-width: 960px) {
+    .temple-layout,
+    .temple-layout.venue-collapsed {
       grid-template-columns: 1fr;
     }
     .venue-grid {
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
       max-height: 280px;
     }
   }
@@ -1420,15 +1507,15 @@
   </div>
 </header>
 
-<!-- 三栏殿堂主体 -->
-<main class="temple-layout">
+<!-- 三栏殿堂主体（支持左栏「一、择定主供顶会」收起与展开） -->
+<main id="templeLayout" class="temple-layout venue-collapsed">
   <!-- ==================== 左栏：17 个独立目标顶会/顶刊名录 ==================== -->
-  <aside class="side-scroll-box">
+  <aside id="venueAside" class="side-scroll-box">
     <h2 class="panel-heading">
       <span>一、择定主供顶会</span>
-      <span style="font-size:11.5px;font-family:var(--mono);color:var(--ivory-muted)">17 尊独立牌位</span>
+      <button id="collapseVenueBtn" class="btn-collapse-panel" type="button" title="收起顶会选择栏">收起 ▴</button>
     </h2>
-    <div class="panel-note">点击任意会议或期刊，即奉入佛龛最上方正中大牌位（★ 为核心本命顶会）：</div>
+    <div class="panel-note">点击任意会议或期刊即奉入佛龛正中主位（选好后可点击右上角「收起」沉浸祈福）：</div>
 
     <div id="venueGrid" class="venue-grid"></div>
 
@@ -1461,6 +1548,15 @@
 
   <!-- ==================== 中栏：放大版红木雕花佛龛 + 左右机器人僧侣随侍 ==================== -->
   <section class="shrine-center">
+    <!-- 左栏收起时的顶部快捷展开条 -->
+    <button id="expandVenueBar" class="collapsed-venue-bar" type="button" title="点击展开切换主供目标会议与配享尊称">
+      <div class="cvb-left">
+        <span class="cvb-title">🏛 一、择定主供顶会</span>
+        <span class="cvb-current">当前正位：<strong id="collapsedCurrentVenue">ACM CCS</strong> · 配享：<span id="collapsedCurrentRoles">主编 / 审稿诸公</span></span>
+      </div>
+      <span class="cvb-action">展开切换 ▾</span>
+    </button>
+
     <div id="woodenShrine" class="wooden-shrine lamps-glowing">
       <!-- 飞檐与匾额 -->
       <div class="shrine-eaves">
@@ -2061,6 +2157,7 @@ const audio = new TempleRitualAudio();
 let state = {
   selectedVenueId: 'ccs',
   customVenueName: null,
+  venueCollapsed: true,
   editorRole: '主编 · PC Chair',
   reviewerRole: '全体审稿诸公',
   worshipTarget: 'all', // 'all' | 'venue' | 'editor' | 'reviewer'
@@ -2273,11 +2370,17 @@ function lightOrRefillEternalLamps() {
 function renderAll() {
   const { title: activeTitle, blessing: activeBlessing } = getActiveVenueDisplay();
 
-  // 1. 顶部功德统计
+  // 1. 顶部功德统计与左栏折叠状态
   $('#totalIncenseStat').textContent = String(state.totalIncense || 0);
   $('#totalMuyuStat').textContent = String(state.totalMuyu || 0);
   $('#totalBellStat').textContent = String(state.totalBell || 0);
   $('#totalLampOilStat').textContent = String(state.lampOilCount || 1);
+
+  const isCollapsed = Boolean(state.venueCollapsed);
+  $('#templeLayout').classList.toggle('venue-collapsed', isCollapsed);
+  $('#expandVenueBar').hidden = !isCollapsed;
+  $('#collapsedCurrentVenue').textContent = activeTitle;
+  $('#collapsedCurrentRoles').textContent = `${state.editorRole} · ${state.reviewerRole}`;
 
   // 2. 左栏 17 项独立顶会与期刊网格
   $('#venueGrid').innerHTML = TARGET_VENUES.map((v) => {
@@ -2579,6 +2682,16 @@ function animateAltarCanvas() {
 /* ================================================================
    事件绑定
    ================================================================ */
+function setVenuePanelCollapsed(collapsed) {
+  state.venueCollapsed = collapsed;
+  saveState();
+  renderAll();
+  requestAnimationFrame(resizeCanvas);
+}
+
+$('#collapseVenueBtn').addEventListener('click', () => setVenuePanelCollapsed(true));
+$('#expandVenueBar').addEventListener('click', () => setVenuePanelCollapsed(false));
+
 $('#venueGrid').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-venue-id]');
   if (!btn) return;

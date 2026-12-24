@@ -155,31 +155,26 @@
     color: var(--gold-bright);
   }
 
-  /* ==================== 放大版大雄宝殿自适应布局（支持左栏一键收起） ==================== */
+  /* ==================== 中轴对称上下排列大雄宝殿布局 ==================== */
   .temple-layout {
-    max-width: 1480px;
+    max-width: 980px;
     margin: 0 auto;
-    padding: 20px 22px 56px;
-    display: grid;
-    grid-template-columns: 300px minmax(0, 1fr) 296px;
-    gap: 20px;
-    align-items: start;
-  }
-
-  .temple-layout.venue-collapsed {
-    grid-template-columns: minmax(0, 1fr) 300px;
+    padding: 20px 20px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
   }
 
   .venue-collapsed #venueAside {
     display: none;
   }
 
-  /* 收起时显示在中殿顶部的折叠金匾条，一秒展开切换顶会 */
+  /* 收起时显示在最上方的折叠金匾条，一秒展开切换顶会 */
   .collapsed-venue-bar {
     width: 100%;
-    margin-bottom: 12px;
-    padding: 10px 16px;
-    border-radius: 12px;
+    margin-bottom: 0;
+    padding: 12px 18px;
+    border-radius: 14px;
     background: linear-gradient(90deg, rgba(58, 27, 16, 0.95), rgba(38, 18, 11, 0.95));
     border: 1px solid rgba(221, 176, 87, 0.42);
     color: var(--ivory);
@@ -281,12 +276,12 @@
     line-height: 1.55;
   }
 
-  /* ==================== 左栏：17 个独立目标顶会与期刊网格 ==================== */
+  /* ==================== 顶部一：17 个独立目标顶会与期刊网格（横向多列紧凑排布） ==================== */
   .venue-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
     gap: 8px;
-    max-height: 540px;
+    max-height: 320px;
     overflow-y: auto;
     padding-right: 3px;
   }
@@ -366,9 +361,9 @@
     margin-top: 14px;
     padding-top: 13px;
     border-top: 1px solid rgba(221, 176, 87, 0.2);
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .role-select {
@@ -715,16 +710,16 @@
     z-index: 9;
   }
 
-  /* 左右随侍机器人僧侣（赛博机巧沙弥） */
+  /* 左右随侍机器人僧侣（底部留足间距并置于供桌前景，绝不遮挡铭牌） */
   .monks-flank-row {
     width: 100%;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    padding: 0 18px;
-    margin-bottom: -10px;
+    padding: 0 28px;
+    margin-bottom: 14px;
     position: relative;
-    z-index: 7;
+    z-index: 11;
   }
 
   .cyber-monk {
@@ -766,15 +761,16 @@
   }
 
   .monk-nameplate {
-    margin-top: 2px;
-    padding: 2px 9px;
+    margin-top: 4px;
+    padding: 3.5px 11px;
     border-radius: 99px;
-    background: rgba(20, 12, 8, 0.88);
-    border: 1px solid rgba(125, 226, 209, 0.4);
-    font-size: 11px;
-    font-weight: 700;
+    background: rgba(20, 12, 8, 0.96);
+    border: 1px solid rgba(125, 226, 209, 0.55);
+    font-size: 11.5px;
+    font-weight: 750;
     color: var(--cyan-bot);
     letter-spacing: 0.04em;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
   }
 
   .monk-nameplate.right-guard {
@@ -814,18 +810,18 @@
     to   { opacity: 1; transform: translateY(0); }
   }
 
-  /* ==================== 放大版供桌台面（长明灯 + 供果 + 香炉 + 雕花木鱼） ==================== */
+  /* ==================== 放大版供桌台面（三栏对称 Grid：锁死正中香炉与主牌位严丝合缝对齐） ==================== */
   .altar-table-top {
     width: 100%;
-    min-height: 112px;
+    min-height: 114px;
     background: linear-gradient(180deg, #562818 0%, #38180e 65%, #261009 100%);
     border: 2px solid #82462a;
     border-top: 3px solid var(--gold-mid);
     border-radius: 12px;
     padding: 12px 22px 14px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
     gap: 12px;
     position: relative;
     z-index: 8;
@@ -836,6 +832,14 @@
     display: flex;
     align-items: flex-end;
     gap: 14px;
+  }
+
+  .altar-side-cluster.left-side {
+    justify-self: start;
+  }
+
+  .altar-side-cluster.right-side {
+    justify-self: end;
   }
 
   /* 莲花琉璃长明灯 */
@@ -992,6 +996,7 @@
     z-index: 4;
   }
 
+  /* 三炷清香端正垂直挺立（不歪斜），火星严格居中于香头 */
   .incense-stick {
     width: 3.5px;
     height: 50px;
@@ -1001,15 +1006,13 @@
     transform-origin: bottom center;
   }
 
-  .incense-stick:nth-child(1) { transform: rotate(-4deg); }
-  .incense-stick:nth-child(3) { transform: rotate(4deg); }
-
   .incense-ember {
     position: absolute;
     top: -3.5px;
-    left: -1.5px;
+    left: 50%;
     width: 7px;
     height: 7px;
+    transform: translateX(-50%);
     border-radius: 50%;
     background: radial-gradient(circle, #fff9ce 0%, #ff6a14 55%, #9e1b0b 100%);
     box-shadow: 0 0 12px 3.5px rgba(255, 108, 26, 0.88);
@@ -1017,8 +1020,8 @@
   }
 
   @keyframes emberPulse {
-    from { opacity: 0.72; transform: scale(0.88); }
-    to   { opacity: 1; transform: scale(1.18); }
+    from { opacity: 0.72; transform: translateX(-50%) scale(0.88); }
+    to   { opacity: 1; transform: translateX(-50%) scale(1.18); }
   }
 
   .bronze-censer {
@@ -1271,14 +1274,21 @@
     letter-spacing: 0.06em;
   }
 
-  /* ==================== 右栏：祈愿疏文与许愿红绸牌架 ==================== */
+  /* ==================== 底部三：祈愿疏文与许愿红牌架（紧凑左右并排，消除底部留白） ==================== */
+  .vow-split-body {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
   .vow-form {
     display: flex;
     flex-direction: column;
     gap: 9px;
-    margin-bottom: 16px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid rgba(221, 176, 87, 0.2);
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
   }
 
   .vow-input, .vow-textarea, .vow-stage-select {
@@ -1322,10 +1332,11 @@
   }
 
   .vow-plaques-rack {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
     gap: 10px;
-    max-height: 410px;
+    align-content: start;
+    max-height: 240px;
     overflow-y: auto;
     padding-right: 2px;
   }
@@ -1462,14 +1473,16 @@
     z-index: 90;
   }
 
-  @media (max-width: 960px) {
-    .temple-layout,
-    .temple-layout.venue-collapsed {
+  @media (max-width: 780px) {
+    .vow-split-body,
+    .role-picker-group {
       grid-template-columns: 1fr;
     }
-    .venue-grid {
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      max-height: 280px;
+    .altar-table-top {
+      padding: 12px 10px 14px;
+    }
+    .altar-side-cluster {
+      gap: 6px;
     }
   }
 
@@ -1507,9 +1520,17 @@
   </div>
 </header>
 
-<!-- 三栏殿堂主体（支持左栏「一、择定主供顶会」收起与展开） -->
+<!-- 中轴对称上下排列殿堂主体 -->
 <main id="templeLayout" class="temple-layout venue-collapsed">
-  <!-- ==================== 左栏：17 个独立目标顶会/顶刊名录 ==================== -->
+  <!-- ==================== 第一层：择定主供顶会（支持一键收起与展开） ==================== -->
+  <button id="expandVenueBar" class="collapsed-venue-bar" type="button" title="点击展开切换主供目标会议与配享尊称">
+    <div class="cvb-left">
+      <span class="cvb-title">🏛 一、择定主供顶会</span>
+      <span class="cvb-current">当前正位：<strong id="collapsedCurrentVenue">ACM CCS</strong> · 配享：<span id="collapsedCurrentRoles">主编 / 审稿诸公</span></span>
+    </div>
+    <span class="cvb-action">展开切换 ▾</span>
+  </button>
+
   <aside id="venueAside" class="side-scroll-box">
     <h2 class="panel-heading">
       <span>一、择定主供顶会</span>
@@ -1546,17 +1567,8 @@
     </div>
   </aside>
 
-  <!-- ==================== 中栏：放大版红木雕花佛龛 + 左右机器人僧侣随侍 ==================== -->
+  <!-- ==================== 第二层：正中红木雕花佛龛 + 左右机器人僧侣随侍 + 随堂法器 ==================== -->
   <section class="shrine-center">
-    <!-- 左栏收起时的顶部快捷展开条 -->
-    <button id="expandVenueBar" class="collapsed-venue-bar" type="button" title="点击展开切换主供目标会议与配享尊称">
-      <div class="cvb-left">
-        <span class="cvb-title">🏛 一、择定主供顶会</span>
-        <span class="cvb-current">当前正位：<strong id="collapsedCurrentVenue">ACM CCS</strong> · 配享：<span id="collapsedCurrentRoles">主编 / 审稿诸公</span></span>
-      </div>
-      <span class="cvb-action">展开切换 ▾</span>
-    </button>
-
     <div id="woodenShrine" class="wooden-shrine lamps-glowing">
       <!-- 飞檐与匾额 -->
       <div class="shrine-eaves">
@@ -1713,9 +1725,9 @@
           </div>
         </div>
 
-        <!-- 供桌主台面：左长明灯 + 供茶 + 正中大香炉 + 雕花木鱼 + 供果 + 右长明灯 -->
+        <!-- 供桌主台面：三栏对称 Grid 保证正中大香炉永远严格居中 -->
         <div class="altar-table-top">
-          <div class="altar-side-cluster">
+          <div class="altar-side-cluster left-side">
             <button id="leftLampBtn" class="oil-lamp" type="button" title="点击点亮/熄灭左长明琉璃灯">
               <span class="lamp-flame-wrap"><span class="lamp-flame"></span></span>
               <span class="lamp-lotus-cup"></span>
@@ -1741,7 +1753,7 @@
             </div>
           </div>
 
-          <div class="altar-side-cluster">
+          <div class="altar-side-cluster right-side">
             <!-- 供案上的紫檀雕花木鱼（直接点击敲击） -->
             <button id="altarMuyuBtn" class="wooden-fish-altar" type="button" title="点击敲击木鱼静心积功德 (快捷键 M)">
               <span id="muyuFloatAnchor"></span>
@@ -1837,28 +1849,30 @@
     </div>
   </section>
 
-  <!-- ==================== 右栏：祈愿疏文与许愿红牌架 ==================== -->
+  <!-- ==================== 第三层：祈愿疏文与许愿红牌架（底部横向双栏饱满排布，不留空洞） ==================== -->
   <aside class="side-scroll-box">
     <h2 class="panel-heading">
       <span>三、祈愿疏文 · 许愿牌</span>
       <span id="vowCountLabel" style="font-size:11.5px;font-family:var(--mono);color:var(--ivory-muted)">0 枚</span>
     </h2>
-    <div class="panel-note">写下当前投稿或撰写的论文心愿，悬挂于佛龛侧架祈福（仅存本机）：</div>
+    <div class="panel-note">写下当前投稿或撰写的论文心愿，悬挂于祈愿牌架（仅保存在本机）：</div>
 
-    <div class="vow-form">
-      <input id="vowPaperInput" class="vow-input" type="text" placeholder="论文代号 / 简称（如 Paper #128）" />
-      <select id="vowStageSelect" class="vow-stage-select">
-        <option value="实验与撰稿顺遂">阶段：实验与撰稿顺遂</option>
-        <option value="初投稳过不 Desk Reject">阶段：初投稳过不 Desk Reject</option>
-        <option value="外审皆遇温和审稿人" selected>阶段：外审皆遇温和审稿人</option>
-        <option value="Rebuttal 全盘接纳转正">阶段：Rebuttal 全盘接纳转正</option>
-        <option value="Camera Ready 圆满中稿">阶段：Camera Ready 圆满中稿</option>
-      </select>
-      <textarea id="vowWishInput" class="vow-textarea" placeholder="默念心愿：愿逻辑澄明、实验扎实，主编慧眼识珠，审稿人温柔高抬贵手，顺利 Accept！"></textarea>
-      <button id="hangVowBtn" class="btn-hang-vow" type="button">🧧 呈奉疏文 · 悬挂祈福牌</button>
+    <div class="vow-split-body">
+      <div class="vow-form">
+        <input id="vowPaperInput" class="vow-input" type="text" placeholder="论文代号 / 简称（如 Paper #128）" />
+        <select id="vowStageSelect" class="vow-stage-select">
+          <option value="实验与撰稿顺遂">阶段：实验与撰稿顺遂</option>
+          <option value="初投稳过不 Desk Reject">阶段：初投稳过不 Desk Reject</option>
+          <option value="外审皆遇温和审稿人" selected>阶段：外审皆遇温和审稿人</option>
+          <option value="Rebuttal 全盘接纳转正">阶段：Rebuttal 全盘接纳转正</option>
+          <option value="Camera Ready 圆满中稿">阶段：Camera Ready 圆满中稿</option>
+        </select>
+        <textarea id="vowWishInput" class="vow-textarea" placeholder="默念心愿：愿逻辑澄明、实验扎实，主编慧眼识珠，审稿人温柔高抬贵手，顺利 Accept！"></textarea>
+        <button id="hangVowBtn" class="btn-hang-vow" type="button">🧧 呈奉疏文 · 悬挂祈福牌</button>
+      </div>
+
+      <div id="vowPlaquesRack" class="vow-plaques-rack"></div>
     </div>
-
-    <div id="vowPlaquesRack" class="vow-plaques-rack"></div>
   </aside>
 </main>
 
@@ -2445,8 +2459,8 @@ function renderAll() {
   const rack = $('#vowPlaquesRack');
   if (state.vows.length === 0) {
     rack.innerHTML = `
-      <div style="padding:28px 14px;text-align:center;color:var(--ivory-muted);font-size:12.5px;border:1px dashed rgba(221,176,87,0.24);border-radius:10px;line-height:1.7">
-        牌架尚空<br/>敬香后可在上方写下本篇论文祈愿并悬挂于此
+      <div style="grid-column:1 / -1;height:100%;min-height:192px;display:grid;place-items:center;padding:24px 16px;text-align:center;color:var(--ivory-muted);font-size:12.5px;border:1px dashed rgba(221,176,87,0.24);border-radius:10px;line-height:1.7">
+        <div>祈愿牌架尚空<br/>在左侧写下本篇论文心愿，点击「呈奉疏文」即可悬挂于此</div>
       </div>
     `;
   } else {
@@ -2594,27 +2608,47 @@ function resizeCanvas() {
 }
 window.addEventListener('resize', resizeCanvas);
 
-function spawnSmokeParticle(offsetX = 0, boost = false) {
+/* 实时读取三炷清香顶端火星在 Canvas 内的真实像素坐标，确保青烟 100% 从香头笔直冒出 */
+function getEmberCanvasCoords() {
+  const cRect = canvas.getBoundingClientRect();
+  const embers = document.querySelectorAll('#sticksHolder .incense-ember');
+  if (cRect.width > 0 && embers.length > 0) {
+    return Array.from(embers).map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left + r.width / 2 - cRect.left,
+        y: r.top + r.height / 2 - cRect.top,
+      };
+    });
+  }
   const w = canvas.clientWidth || 620;
   const h = canvas.clientHeight || 350;
+  return [-13.5, 0, 13.5].map((ox) => ({ x: w / 2 + ox, y: h - 72 }));
+}
+
+function spawnSmokeParticle(stickIndex = 1, boost = false) {
+  const coords = getEmberCanvasCoords();
+  const pt = coords[stickIndex % coords.length];
   smokeParticles.push({
-    x: w / 2 + offsetX + (Math.random() - 0.5) * 4,
-    y: h - 58,
-    vx: (Math.random() - 0.5) * 0.22,
-    vy: -(0.52 + Math.random() * 0.38) * (boost ? 1.35 : 1),
-    r: 3.5 + Math.random() * 3.8,
-    grow: 0.12 + Math.random() * 0.09,
-    alpha: boost ? 0.35 : 0.25,
+    x: pt.x + (Math.random() - 0.5) * 2.2,
+    y: pt.y - 2,
+    vx: (Math.random() - 0.5) * 0.14,
+    vy: -(0.52 + Math.random() * 0.36) * (boost ? 1.3 : 1),
+    r: 3.2 + Math.random() * 3.4,
+    grow: 0.11 + Math.random() * 0.08,
+    alpha: boost ? 0.34 : 0.24,
     life: 0,
-    maxLife: 205 + Math.random() * 85,
+    maxLife: 205 + Math.random() * 80,
     seed: Math.random() * 10,
   });
 }
 
 function spawnRitualSmokeBurst() {
-  for (let i = 0; i < 24; i++) {
-    [-12, 0, 12].forEach((ox) => spawnSmokeParticle(ox, true));
-  }
+  requestAnimationFrame(() => {
+    for (let i = 0; i < 20; i++) {
+      [0, 1, 2].forEach((idx) => spawnSmokeParticle(idx, true));
+    }
+  });
 }
 
 let frameTick = 0;
@@ -2639,9 +2673,8 @@ function animateAltarCanvas() {
   }
 
   if (isBurningNow() && frameTick % 4 === 0) {
-    const offsets = [-12, 0, 12];
-    const pickOx = offsets[(frameTick / 4) % 3 | 0];
-    spawnSmokeParticle(pickOx, false);
+    const stickIdx = (frameTick / 4) % 3 | 0;
+    spawnSmokeParticle(stickIdx, false);
   }
 
   for (let i = smokeParticles.length - 1; i >= 0; i--) {
@@ -2652,12 +2685,8 @@ function animateAltarCanvas() {
       continue;
     }
     const progress = p.life / p.maxLife;
-    let targetPull = 0;
-    if (state.worshipTarget === 'editor') targetPull = -0.18;
-    else if (state.worshipTarget === 'reviewer') targetPull = 0.18;
-
-    const wave = Math.sin(p.life * 0.045 + p.seed) * (0.28 + progress * 0.68);
-    p.x += p.vx + wave * 0.45 + targetPull;
+    const wave = Math.sin(p.life * 0.045 + p.seed) * (0.22 + progress * 0.45);
+    p.x += p.vx * 0.5 + wave * 0.35;
     p.y += p.vy;
     p.r += p.grow;
 

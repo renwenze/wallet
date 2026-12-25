@@ -10,27 +10,16 @@ permissions:
   contents: write
 
 jobs:
-  build-tauri:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos-latest
-            args: ''
-          - platform: windows-latest
-            args: ''
-          - platform: ubuntu-22.04
-            args: ''
-
-    runs-on: ${{ matrix.platform }}
+  build-windows:
+    name: Build Windows (.exe & .msi)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Linux WebKitGTK dependencies
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Setup Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -39,14 +28,111 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Build Wallet Desktop Installer (Windows / macOS / Linux)
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build Tauri Windows Bundles (NSIS .exe + MSI)
+        run: npx --yes @tauri-apps/cli@2 build --bundles nsis,msi
+
+      - name: Collect Windows Deliverables
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/*.exe" -Destination "dist/"
+          Copy-Item "src-tauri/target/release/bundle/msi/*.msi" -Destination "dist/"
+          Copy-Item "src-tauri/target/release/wallet.exe" -Destination "dist/Wallet_0.1.0_x64_portable.exe"
+          Get-ChildItem dist
+
+      - name: Upload Windows Artifacts
+        uses: actions/upload-artifact@v4
         with:
-          tagName: v__VERSION__
-          releaseName: 'Wallet v__VERSION__'
-          releaseBody: 'Cross-platform Tauri v2 desktop container for Vibe-Coded single-file HTML tools (Windows / macOS / Linux).'
-          releaseDraft: true
+          name: wallet-windows-x64
+          path: dist/*
+
+  build-macos:
+    name: Build macOS (.dmg)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Build Tauri macOS DMG
+        run: npx --yes @tauri-apps/cli@2 build --bundles dmg
+
+      - name: Upload macOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallet-macos-arm64
+          path: src-tauri/target/release/bundle/dmg/*.dmg
+
+  build-linux:
+    name: Build Linux (.deb)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux WebKitGTK dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Build Tauri Linux DEB
+        run: npx --yes @tauri-apps/cli@2 build --bundles deb
+
+      - name: Upload Linux Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallet-linux-x64
+          path: src-tauri/target/release/bundle/deb/*.deb
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-windows, build-macos, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download All Platform Installers
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: List Release Assets
+        run: ls -lh release-assets
+
+      - name: Create or Update GitHub Release v0.1.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.1.0' }}
+          name: "Wallet v0.1.0 — Cross-Platform Modular HTML Desktop Container"
+          body: |
+            ## Wallet v0.1.0 (Windows / macOS / Linux)
+            Lightweight (~2 MB) native Tauri v2 + Rust Swiss-style desktop container for Vibe-Coded single-file `.html` utilities. Drag & drop any standalone `.html` tool to hot-load instantly without rebuilding installers.
+
+            ### 📦 Downloads / 安装包下载
+            - **Windows (x64 Installer)**: `Wallet_0.1.0_x64-setup.exe` (recommended) or `Wallet_0.1.0_x64_en-US.msi`
+            - **Windows (x64 Portable / 免安装单文件版)**: `Wallet_0.1.0_x64_portable.exe`
+            - **macOS (Apple Silicon)**: `Wallet_0.1.0_aarch64.dmg`
+            - **Linux (Debian / Ubuntu x64)**: `Wallet_0.1.0_amd64.deb`
+          draft: false
           prerelease: false
-          args: ${{ matrix.args }}
+          files: release-assets/*

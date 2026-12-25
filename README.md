@@ -50,7 +50,10 @@ flowchart LR
 ### Concrete Usage Guide
 
 #### 1. Installing & Launching Wallet
-- **Option A — Install from DMG**: Open `Wallet_0.1.0_aarch64.dmg` (Apple Silicon) and drag **Wallet.app** into `/Applications`.
+- **Option A — Direct Prebuilt Installers (Repo Root & [GitHub Releases](https://github.com/renwenze/wallet/releases/tag/v0.1.0))**:
+  - **Windows (x64)**: Run [`Wallet_0.1.0_x64-setup.exe`](./Wallet_0.1.0_x64-setup.exe) (~1.5 MB one-click NSIS installer), or double-click [`Wallet_0.1.0_x64_portable.exe`](./Wallet_0.1.0_x64_portable.exe) (zero-install portable `.exe`).
+  - **macOS (Apple Silicon)**: Open [`Wallet_0.1.0_aarch64.dmg`](./Wallet_0.1.0_aarch64.dmg) (~1.8 MB) and drag **Wallet.app** into `/Applications`.
+  - **Linux (Debian / Ubuntu x64)**: Download `Wallet_0.1.0_amd64.deb` from [GitHub Releases](https://github.com/renwenze/wallet/releases/tag/v0.1.0).
 - **Option B — Run / Build from Source**:
   ```bash
   # Prerequisites: Rust toolchain (cargo) on macOS
@@ -135,7 +138,10 @@ All standalone single-file HTML utilities live cleanly under [`html/`](./html) (
 ### 具体使用方法
 
 #### 1. 安装与启动 Wallet
-- **方式一（直接安装 DMG）**：打开安装包 `Wallet_0.1.0_aarch64.dmg`（Apple Silicon），将 **Wallet.app** 拖入 `Applications` 即可。
+- **方式一（直接下载现成安装包 —— 仓库根目录及 [GitHub Releases](https://github.com/renwenze/wallet/releases/tag/v0.1.0)）**：
+  - **Windows (x64)**：直接运行 [`Wallet_0.1.0_x64-setup.exe`](./Wallet_0.1.0_x64-setup.exe)（仅约 1.5 MB 安装包），或直接双击免安装绿色单文件版 [`Wallet_0.1.0_x64_portable.exe`](./Wallet_0.1.0_x64_portable.exe)。
+  - **macOS (Apple Silicon)**：打开 [`Wallet_0.1.0_aarch64.dmg`](./Wallet_0.1.0_aarch64.dmg)（约 1.8 MB），将 **Wallet.app** 拖入 `Applications` 即可。
+  - **Linux (Debian / Ubuntu x64)**：前往 [GitHub Releases](https://github.com/renwenze/wallet/releases/tag/v0.1.0) 下载 `Wallet_0.1.0_amd64.deb`。
 - **方式二（从源码运行或自行打包）**：
   ```bash
   # 环境要求：macOS + Rust (cargo)

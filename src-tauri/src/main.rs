@@ -17,6 +17,7 @@ const SEED_CALL_FOR_RANDOM: &str = include_str!("../../html/call-for-random.html
 const SEED_WAITING_LOUNGE: &str = include_str!("../../html/waiting-lounge.html");
 const SEED_HUMAN_BENCHMARK: &str = include_str!("../../html/human-benchmark.html");
 const SEED_ACADEMIC_SHRINE: &str = include_str!("../../html/academic-shrine.html");
+const SEED_BIB_DIFF: &str = include_str!("../../html/bib-diff.html");
 
 #[derive(Debug, Serialize)]
 pub struct ToolMeta {
@@ -121,6 +122,15 @@ fn ensure_seeded(dir: &Path) {
             let _ = fs::write(&target, SEED_ACADEMIC_SHRINE);
         }
         let _ = fs::write(&v10, "1");
+    }
+
+    let v11 = dir.join(".seeded_v11");
+    if !v11.exists() {
+        let target = dir.join("bib-diff.html");
+        if !target.exists() {
+            let _ = fs::write(&target, SEED_BIB_DIFF);
+        }
+        let _ = fs::write(&v11, "1");
     }
 }
 
@@ -530,6 +540,16 @@ mod tests {
         assert_eq!(title, "电子佛龛");
         assert_eq!(subtitle, "顶会·主编·审稿人祈福殿");
         let icon_uri = icon.expect("应识别出电子佛龛 SVG 图标");
+        assert!(icon_uri.starts_with("data:image/svg+xml,"));
+        assert!(icon_uri.ends_with("%3C/svg%3E"));
+    }
+
+    #[test]
+    fn parses_bib_diff_metadata() {
+        let (title, subtitle, icon) = extract_html_meta("bib-diff.html", SEED_BIB_DIFF);
+        assert_eq!(title, "BibTeX 改动对比");
+        assert_eq!(subtitle, "文献条目级 diff");
+        let icon_uri = icon.expect("应识别出 BibTeX 改动对比 @ SVG 图标");
         assert!(icon_uri.starts_with("data:image/svg+xml,"));
         assert!(icon_uri.ends_with("%3C/svg%3E"));
     }

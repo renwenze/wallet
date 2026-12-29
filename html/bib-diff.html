@@ -1,0 +1,3719 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BibTeX 改动对比 — 文献条目级 diff</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a5f'/%3E%3Ctext x='16' y='22.5' font-size='18' font-weight='bold' font-family='monospace' fill='white' text-anchor='middle'%3E%40%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --surface:#ffffff;
+    --ink:#1c2230;
+    --ink-2:#454e5e;
+    --muted:#8a93a1;
+    --hairline:#e6e9ef;
+    --accent:#0d7a5f;
+    --accent-soft:#e8f6f2;
+    --del-line:#fdf1f0;
+    --del-tok:#f7d0ca;
+    --del-ink:#9c1f14;
+    --add-line:#f1f9f3;
+    --add-tok:#cdecd6;
+    --add-ink:#136b3a;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Microsoft YaHei", sans-serif;
+    --rowh: 26px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;display:flex;flex-direction:column;overflow:hidden;
+    background:var(--bg);color:var(--ink);
+    font-family:var(--sans);font-size:13px;line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit}
+  [hidden]{display:none !important}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:9px 16px;background:var(--surface);
+    border-bottom:1px solid var(--hairline);
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:230px}
+  .logo{
+    width:32px;height:32px;border-radius:9px;flex:none;
+    background:linear-gradient(135deg,#0d7a5f 0%,#28a888 100%);
+    color:#fff;font:600 17px/1 var(--mono);
+    display:grid;place-items:center;
+    box-shadow:0 2px 6px rgba(13,122,95,.28);
+  }
+  .brand h1{font-size:15px;font-weight:650;margin:0;letter-spacing:.01em}
+  .brand p{margin:1px 0 0;font-size:11px;color:var(--muted)}
+  .stats{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex:1;min-width:0}
+  .chip{
+    display:inline-flex;align-items:center;padding:3px 9px;border-radius:99px;
+    font-size:11.5px;border:1px solid var(--hairline);background:#fbfcfe;
+    color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;
+  }
+  .chip.add{background:#eff8f1;border-color:#d7ecdd;color:#14763c}
+  .chip.del{background:#fdf2f1;border-color:#f2d8d3;color:#a02318}
+  .chip.mod{background:#fdf7e8;border-color:#efe3c2;color:#8a5c0a}
+  .chip.same{background:#eff8f1;border-color:#d7ecdd;color:#14763c;font-weight:600}
+  .actions{display:flex;align-items:center;gap:8px}
+  .btn{
+    appearance:none;display:inline-flex;align-items:center;gap:6px;
+    border:1px solid var(--hairline);background:#fff;color:var(--ink-2);
+    border-radius:8px;padding:6px 11px;font-size:12px;line-height:1.2;
+    cursor:pointer;transition:background .12s,border-color .12s,color .12s;
+    white-space:nowrap;
+  }
+  .btn:hover{background:#f6f8fb;border-color:#d3d9e2}
+  .btn:active{transform:translateY(.5px)}
+  .btn:disabled{opacity:.45;cursor:default;transform:none}
+  .btn.primary{
+    background:var(--accent);border-color:var(--accent);color:#fff;
+    box-shadow:0 2px 6px rgba(13,122,95,.25);
+  }
+  .btn.primary:hover{background:#0a634d;border-color:#0a634d}
+  .btn.on{background:var(--accent-soft);border-color:#c9d4fb;color:var(--accent)}
+  .btn.small{padding:3px 8px;font-size:11px;border-radius:6px}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:7px 16px;background:var(--surface);
+    border-bottom:1px solid var(--hairline);
+  }
+  .seg{display:inline-flex;background:#eef1f6;border-radius:9px;padding:2px;gap:2px}
+  .seg button{
+    border:0;background:transparent;padding:5px 13px;border-radius:7px;
+    font-size:12px;color:var(--muted);cursor:pointer;transition:color .1s;
+  }
+  .seg button.active{
+    background:#fff;color:var(--ink);font-weight:600;
+    box-shadow:0 1px 3px rgba(20,25,40,.12);
+  }
+  .switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none}
+  .switch input{accent-color:var(--accent);width:14px;height:14px;margin:0;cursor:pointer}
+  .sp{flex:1}
+  .nav{display:inline-flex;align-items:stretch;border:1px solid var(--hairline);background:#fff;border-radius:8px;overflow:hidden}
+  .nav button{border:0;background:transparent;color:var(--ink-2);font-size:12px;padding:6px 11px;cursor:pointer}
+  .nav button:hover{background:#f4f6fa}
+  .nav .pos{
+    display:flex;align-items:center;justify-content:center;min-width:80px;
+    padding:0 8px;border-left:1px solid var(--hairline);border-right:1px solid var(--hairline);
+    font:11px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+
+  /* ---------- input panel ---------- */
+  #inputPanel{display:none;background:var(--surface);border-bottom:1px solid var(--hairline);padding:12px 16px 10px}
+  #inputPanel.open{display:block}
+  .io-grid{display:grid;grid-template-columns:minmax(0,1fr) 152px minmax(0,1fr);gap:14px}
+  .io-card{
+    display:flex;flex-direction:column;min-width:0;
+    border:1px solid var(--hairline);border-radius:10px;overflow:hidden;background:#fff;
+    transition:box-shadow .15s,border-color .15s;
+  }
+  .io-card.drag{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .io-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fafbfd;border-bottom:1px solid var(--hairline);min-width:0}
+  .io-title{font-size:12px;font-weight:600;white-space:nowrap}
+  .io-file{flex:1;min-width:0;font:10.5px var(--mono);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .io-meta{font:10.5px var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  textarea.io{
+    width:100%;flex:1;height:30vh;min-height:200px;max-height:40vh;
+    border:0;outline:0;resize:none;padding:10px 12px;
+    font:12.5px/1.65 var(--mono);background:#fff;color:var(--ink);
+  }
+  .io-actions{display:flex;flex-direction:column;justify-content:center;gap:9px;padding:4px}
+  .io-actions .btn{justify-content:center}
+  .panel-tip{margin-top:8px;font-size:11px;color:var(--muted)}
+  kbd{
+    font:10px var(--mono);border:1px solid var(--hairline);border-bottom-width:2px;
+    border-radius:4px;padding:0 4px;background:#fafbfd;color:var(--ink-2);
+  }
+
+  /* ---------- pane header ---------- */
+  .panehead{
+    flex:none;display:grid;grid-template-columns:56px minmax(0,1fr) 56px minmax(0,1fr);
+    background:#fbfcfe;border-bottom:1px solid var(--hairline);
+  }
+  .panehead.uni{grid-template-columns:56px minmax(0,1fr)}
+  .panehead .ph{
+    display:flex;align-items:center;gap:8px;padding:7px 14px;
+    font-size:12px;font-weight:600;color:var(--ink-2);min-width:0;
+  }
+  .panehead .ph + .ph{border-left:2px solid var(--hairline)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .dot.del{background:#e2726a}
+  .dot.add{background:#4aa96f}
+  .dot.mod{background:#d8a83c}
+  .fname{font:10.5px var(--mono);font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .plines{margin-left:auto;font:10.5px var(--mono);font-weight:400;color:var(--muted);white-space:nowrap}
+
+  /* ---------- diff area ---------- */
+  .diffwrap{flex:1;display:flex;min-height:0}
+  .diffcol{flex:1;display:flex;flex-direction:column;min-width:0}
+  #diffScroll{flex:1;overflow-y:auto;overflow-x:hidden;background:var(--surface);position:relative}
+  #diffGrid{min-height:100%}
+  #diffGrid .row{display:grid;min-height:var(--rowh)}
+  #diffGrid.side .row{grid-template-columns:56px minmax(0,1fr) 56px minmax(0,1fr)}
+  #diffGrid.unified .row{grid-template-columns:56px minmax(0,1fr)}
+
+  .ln{
+    font-size:11px;line-height:21.6px;color:#a8aeb9;text-align:right;
+    padding:2px 9px 2px 0;user-select:none;font-variant-numeric:tabular-nums;
+    overflow:hidden;font-family:var(--mono);
+  }
+  .code{
+    padding:2px 14px;font:13.5px/21.6px var(--mono);
+    white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;color:#252a37;min-width:0;
+  }
+  .ln.r{border-left:2px solid #e3e7ee}
+
+  /* side view colors */
+  #diffGrid.side .row.mod .code.l,
+  #diffGrid.side .row.mod .ln.l,
+  #diffGrid.side .row.del .code.l,
+  #diffGrid.side .row.del .ln.l{background:var(--del-line)}
+  #diffGrid.side .row.mod .code.r,
+  #diffGrid.side .row.mod .ln.r,
+  #diffGrid.side .row.add .code.r,
+  #diffGrid.side .row.add .ln.r{background:var(--add-line)}
+  #diffGrid.side .row.mod .ln.l,
+  #diffGrid.side .row.del .ln.l{color:#c98880}
+  #diffGrid.side .row.mod .ln.r,
+  #diffGrid.side .row.add .ln.r{color:#7fae8f}
+  .void{background:repeating-linear-gradient(135deg,#fbfbfd 0 6px,#f2f4f7 6px 12px)}
+
+  /* token highlight */
+  .t-del{background:var(--del-tok);color:var(--del-ink);border-radius:3px;padding:0 1px}
+  .t-ins{background:var(--add-tok);color:var(--add-ink);border-radius:3px;padding:0 1px}
+
+  /* unified view */
+  #diffGrid.unified .row.mod .ln,
+  #diffGrid.unified .row.mod .code{background:#fbfcfd}
+  #diffGrid.unified .row.del .code,
+  #diffGrid.unified .row.del .ln{background:var(--del-line)}
+  #diffGrid.unified .row.add .code,
+  #diffGrid.unified .row.add .ln{background:var(--add-line)}
+  #diffGrid.unified .t-del{
+    text-decoration:line-through;text-decoration-thickness:1px;
+    text-decoration-color:rgba(156,31,20,.65);
+  }
+  #diffGrid.unified .t-ins{
+    text-decoration:underline;text-underline-offset:2px;
+    text-decoration-color:rgba(19,107,58,.55);
+  }
+
+  /* expander row */
+  .row.exp{display:block !important}
+  .row.exp button{
+    display:flex;width:100%;align-items:center;justify-content:center;gap:6px;
+    padding:4px 0;border:0;border-top:1px dashed var(--hairline);border-bottom:1px dashed var(--hairline);
+    background:#fafbfd;color:var(--muted);font-size:11px;cursor:pointer;
+  }
+  .row.exp button:hover{color:var(--accent);background:var(--accent-soft)}
+
+  /* same banner */
+  .same-banner{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:16px;font-size:13px;font-weight:600;color:#1d7a46;
+    background:#f2faf5;border-bottom:1px dashed #cfe8d8;
+  }
+
+  /* placeholder */
+  .placeholder{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:100px 30px;color:var(--muted);text-align:center;
+  }
+  .placeholder .big{font-size:42px;line-height:1;color:#c9cfdb;font-family:var(--mono)}
+  .placeholder .hint{font-size:12.5px;max-width:420px}
+
+  /* flash on jump */
+  .row.flash .code{animation:rowflash 1.5s ease-out}
+  @keyframes rowflash{
+    0%{box-shadow:inset 0 0 0 9999px rgba(255,202,40,.34)}
+    100%{box-shadow:inset 0 0 0 9999px rgba(255,202,40,0)}
+  }
+
+  /* ---------- minimap ---------- */
+  .minimap{
+    position:relative;width:26px;flex:0 0 26px;
+    border-left:1px solid var(--hairline);background:#f9fafc;cursor:pointer;
+  }
+  #marks{position:absolute;inset:0}
+  .mm-mark{position:absolute;left:6px;right:6px;border-radius:2px;min-height:3px;cursor:pointer}
+  .mm-add{background:#7cc79a}
+  .mm-del{background:#e79a92}
+  .mm-mod{background:#e3bd6d}
+  .mm-mark:hover{filter:brightness(.9)}
+  #mmViewport{
+    position:absolute;left:1px;right:1px;
+    background:rgba(53,86,232,.06);
+    border:1px solid rgba(53,86,232,.28);border-radius:3px;
+    pointer-events:none;
+  }
+
+  /* ---------- statusbar ---------- */
+  .statusbar{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:5px 16px;background:var(--surface);border-top:1px solid var(--hairline);
+    font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;
+  }
+  .statusbar .left{overflow:hidden;text-overflow:ellipsis}
+  .statusbar .right{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---------- hunk divider (diff-only view) ---------- */
+  .row.hunk-sep{display:block !important}
+  .hunk-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:4px 14px;background:#f5f7fb;
+    border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+    font:11px/1.4 var(--mono);color:var(--ink-2);
+  }
+  .hunk-bar .hunk-tag{font-weight:600;color:var(--accent)}
+  .hunk-bar .hunk-sec{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- BibTeX entry-first diff cards ---------- */
+  .bib-list{padding:12px 16px;display:flex;flex-direction:column;gap:10px;background:#f6f8fb;min-height:100%}
+  .bib-card{
+    border:1px solid var(--hairline);border-radius:10px;background:#fff;overflow:hidden;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .bib-card.mod{border-color:#ead9b0}
+  .bib-card.add{border-color:#cbe7d4}
+  .bib-card.del{border-color:#f0cdc8}
+  .bib-card.flash{animation:rowflash 1.5s ease-out}
+  .bib-head{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:7px 13px;background:#fafbfd;border-bottom:1px solid var(--hairline);
+    font-size:12px;
+  }
+  .bib-card.add .bib-head{background:#f2faf4;border-bottom-color:#d8eee0}
+  .bib-card.del .bib-head{background:#fdf3f2;border-bottom-color:#f4d8d4}
+  .bib-card.mod .bib-head{background:#fdf9ef;border-bottom-color:#efe3c4}
+  .bib-badge{
+    display:inline-flex;align-items:center;padding:2px 8px;border-radius:5px;
+    font:600 11px/1.35 var(--mono);white-space:nowrap;
+  }
+  .bib-badge.add{background:var(--add-tok);color:var(--add-ink)}
+  .bib-badge.del{background:var(--del-tok);color:var(--del-ink)}
+  .bib-badge.mod{background:#f6e6be;color:#7c5208}
+  .bib-badge.eq{background:#eef1f6;color:var(--muted)}
+  .bib-key{font:650 13px/1.35 var(--mono);color:var(--ink)}
+  .bib-ftags{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+  .bib-ftag{
+    padding:1px 6px;border-radius:4px;font:500 10.5px/1.35 var(--mono);
+    background:#fff;border:1px solid var(--hairline);color:var(--ink-2);
+  }
+  .bib-pos-pill{
+    display:inline-flex;align-items:center;padding:1.5px 7px;border-radius:4px;
+    font:600 10.8px/1.35 var(--mono);background:#eef2f7;border:1px solid #d8e0ec;color:#334155;
+    white-space:nowrap;
+  }
+  .bib-pos-pill.no{background:#e8f6f2;border-color:#b6e3d6;color:#0b6851}
+  .bib-title-preview{
+    margin-left:auto;max-width:44%;font-size:11.5px;color:var(--muted);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .bib-fields{display:flex;flex-direction:column}
+  .bib-frow{
+    display:grid;min-height:26px;border-bottom:1px solid #f1f3f8;
+    font:12.5px/1.6 var(--mono);
+  }
+  .bib-frow:last-child{border-bottom:0}
+  .bib-frow.side{grid-template-columns:138px minmax(0,1fr) 138px minmax(0,1fr)}
+  .bib-frow.unified{grid-template-columns:156px minmax(0,1fr)}
+  .bib-fname{
+    padding:3px 10px;color:var(--muted);background:#fcfdff;
+    border-right:1px solid #eef1f6;text-align:right;user-select:none;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;
+  }
+  .bib-fname.r{border-left:2px solid #e3e7ee}
+  .bib-fval{padding:3px 12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#252a37;min-width:0}
+  .bib-frow.del .bib-fname.l,.bib-frow.del .bib-fval.l,
+  .bib-frow.mod .bib-fname.l,.bib-frow.mod .bib-fval.l{background:var(--del-line)}
+  .bib-frow.add .bib-fname.r,.bib-frow.add .bib-fval.r,
+  .bib-frow.mod .bib-fname.r,.bib-frow.mod .bib-fval.r{background:var(--add-line)}
+  .bib-frow.unified.del .bib-fname,.bib-frow.unified.del .bib-fval{background:var(--del-line)}
+  .bib-frow.unified.add .bib-fname,.bib-frow.unified.add .bib-fval{background:var(--add-line)}
+  .bib-frow.unified.mod .bib-fname,.bib-frow.unified.mod .bib-fval{background:#fffdf8}
+  .bib-exp{
+    border:1px dashed #d5dbe6;border-radius:8px;background:#fafbfd;
+  }
+  .bib-exp button{
+    width:100%;border:0;background:transparent;padding:7px 12px;
+    font-size:11.5px;color:var(--muted);cursor:pointer;
+  }
+  .bib-exp button:hover{color:var(--accent);background:var(--accent-soft);border-radius:8px}
+  .fallback-sec-head{
+    margin-top:6px;padding:6px 12px;border-radius:7px;
+    background:#eef2ff;border:1px solid #d7e0fe;
+    font:600 11.5px/1.4 var(--sans);color:#2b47d8;
+  }
+  .fallback-card{
+    border:1px solid var(--hairline);border-radius:9px;overflow:hidden;background:#fff;
+  }
+
+  /* ---------- export diff-only modal ---------- */
+  .modal-mask{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(17,22,34,.42);backdrop-filter:blur(2px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-card{
+    width:min(820px,100%);max-height:min(86vh,760px);
+    display:flex;flex-direction:column;
+    background:var(--surface);border:1px solid var(--hairline);
+    border-radius:12px;box-shadow:0 20px 50px rgba(15,20,35,.22);overflow:hidden;
+  }
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 16px;border-bottom:1px solid var(--hairline);background:#fafbfd;
+  }
+  .modal-head h2{margin:0;font-size:14px;font-weight:650;color:var(--ink)}
+  .modal-head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .modal-opts{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:9px 16px;border-bottom:1px solid var(--hairline);background:#fff;
+  }
+  .modal-body{
+    flex:1;min-height:0;display:flex;flex-direction:column;background:#fbfcfe;
+  }
+  .export-preview{
+    width:100%;flex:1;min-height:280px;border:0;outline:0;resize:none;
+    padding:12px 16px;background:#fbfcfe;color:var(--ink);
+    font:12.5px/1.65 var(--mono);white-space:pre-wrap;overflow-y:auto;
+  }
+  .export-html-preview{
+    width:100%;flex:1;min-height:280px;border:0;background:#fff;
+  }
+  .export-pdf-preview{
+    width:100%;flex:1;min-height:280px;overflow-y:auto;
+    padding:18px;background:#e4e7ee;
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+  }
+  .export-pdf-preview img{
+    width:min(680px,100%);height:auto;display:block;
+    background:#fff;border-radius:4px;
+    box-shadow:0 6px 20px rgba(15,20,35,.16);
+  }
+  .modal-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:10px 16px;border-top:1px solid var(--hairline);background:#fafbfd;
+  }
+  .modal-meta{font:11.5px var(--mono);color:var(--muted)}
+  .modal-btns{display:flex;align-items:center;gap:8px}
+  .btn.accent-outline{
+    border-color:#a7dfd0;background:#e8f6f2;color:#0b6851;font-weight:600;
+  }
+  .btn.accent-outline:hover{background:#d6efe8;border-color:#7bcbb6}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">@</div>
+    <div>
+      <h1 id="brandTitle">BibTeX 改动对比</h1>
+      <p id="brandSub">优先按 @entry{key} 文献条目与字段展示 · 无条目自动回退行号对比</p>
+    </div>
+  </div>
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <div class="actions">
+    <div class="seg" id="langSeg" title="切换界面与导出语言 / Switch UI & Export Language">
+      <button type="button" data-lang="zh" class="active">中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button class="btn accent-outline" id="exportDiffOnlyBtn" title="导出仅含差异部分的 Diff Result（优先按 Bib 条目组织，无条目按行号，支持 PDF）">⤓ 导出差异结果</button>
+    <button class="btn" id="exportBtn" title="导出带变动注释标记的完整 .bib / 参考文献文件">⤓ 导出完整带注 .bib</button>
+    <button class="btn primary" id="editBtn" title="打开输入面板">✎ 编辑输入</button>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="seg" id="viewSeg">
+    <button data-view="side" id="viewSideBtn" class="active">并排</button>
+    <button data-view="unified" id="viewUniBtn">合并</button>
+  </div>
+  <div class="seg" id="modeSeg" title="存在 BibTeX 条目时优先按文献条目聚合对比；无 Bib 条目时自动回退按行号对比">
+    <button data-mode="auto" id="modeAutoBtn" class="active">自动 (优先 Bib 条目)</button>
+    <button data-mode="line" id="modeLineBtn">仅按行号</button>
+  </div>
+  <label class="switch"><input type="checkbox" id="collapseChk" checked> <span id="collapseLbl">折叠未改动</span></label>
+  <label class="switch" id="diffOnlyViewWrap" title="完全隐藏所有相同条目/相同行，仅展示差异部分"><input type="checkbox" id="diffOnlyViewChk"> <span id="diffOnlyViewLbl">仅看差异</span></label>
+  <div class="sp"></div>
+  <div class="nav">
+    <button id="prevBtn" title="上一处改动 (P)">↑ 上一处</button>
+    <span class="pos" id="navPos">0 / 0</span>
+    <button id="nextBtn" title="下一处改动 (N)">下一处 ↓</button>
+  </div>
+</div>
+
+<section id="inputPanel">
+  <div class="io-grid">
+    <div class="io-card" id="cardL">
+      <div class="io-head">
+        <span class="io-title" id="ioTitleL">原始 BibTeX</span>
+        <span class="io-file" id="ioNameL">references-v1.bib</span>
+        <span class="io-meta" id="ioMetaL"></span>
+        <button class="btn small" id="pickL" title="载入 .bib / .txt / .tex 文件">载入文件</button>
+        <input type="file" id="fileL" accept=".bib,.txt,.tex,text/plain" hidden>
+      </div>
+      <textarea class="io" id="taL" spellcheck="false" placeholder="粘贴原始 .bib 参考文献（或无 Bib 条目的纯文本参考文献列表），也可拖入文件…"></textarea>
+    </div>
+
+    <div class="io-actions">
+      <button class="btn primary" id="compareBtn" style="padding:9px 14px;font-size:13px">开始比较 →</button>
+      <button class="btn" id="swapBtn" title="交换左右内容">⇄ 交换左右</button>
+      <button class="btn" id="demoBibBtn">↺ Bib 条目示例</button>
+      <button class="btn" id="demoBtn" title="测试无 @entry 条目时自动回退按行号展示">📄 无条目回退示例</button>
+      <button class="btn" id="clearBtn">清空</button>
+      <button class="btn" id="panelCloseBtn">收起面板</button>
+    </div>
+
+    <div class="io-card" id="cardR">
+      <div class="io-head">
+        <span class="io-title" id="ioTitleR">修改后的 BibTeX</span>
+        <span class="io-file" id="ioNameR">references-v2.bib</span>
+        <span class="io-meta" id="ioMetaR"></span>
+        <button class="btn small" id="pickR" title="载入 .bib / .txt / .tex 文件">载入文件</button>
+        <input type="file" id="fileR" accept=".bib,.txt,.tex,text/plain" hidden>
+      </div>
+      <textarea class="io" id="taR" spellcheck="false" placeholder="粘贴修改后的 .bib 参考文献（或无 Bib 条目的纯文本参考文献列表），也可拖入文件…"></textarea>
+    </div>
+  </div>
+  <div class="panel-tip" id="panelTip">支持 .bib / .txt · 优先按 <code>@type{key}</code> 文献条目对比与导出，无条目自动按行号展示 · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> 快速比较</div>
+</section>
+
+<div class="panehead" id="paneHead"></div>
+
+<div class="diffwrap">
+  <div class="diffcol">
+    <div id="diffScroll">
+      <div id="diffGrid" class="side"></div>
+    </div>
+  </div>
+  <div class="minimap" id="minimap">
+    <div id="marks"></div>
+    <div id="mmViewport"></div>
+  </div>
+</div>
+
+<footer class="statusbar">
+  <div class="left" id="statusLeft">
+    <kbd>N</kbd> / <kbd>P</kbd> 在改动之间跳转 · <kbd>⌘⏎</kbd> 比较 · 点击右侧缩略图可快速定位 · 拖入 .tex 文件直接载入
+  </div>
+  <div class="right" id="timing"></div>
+</footer>
+
+<!-- 仅差异结果导出弹窗 -->
+<div class="modal-mask" id="diffExportModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="diffExportTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="diffExportTitle">导出 Diff Result（仅含差异部分 · 优先按 Bib 条目展示）</h2>
+        <p id="diffExportDesc">存在 BibTeX 条目时优先按文献条目聚合差异，无 Bib 条目时按行号展示；所有相同内容均已自动剔除</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="seg" id="modalLangSeg" title="切换导出语言 / Switch Export Language">
+          <button type="button" data-lang="zh" class="active">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="btn small" id="closeExportModalBtn" title="关闭 (Esc)">✕ 关闭</button>
+      </div>
+    </div>
+
+    <div class="modal-opts">
+      <div class="seg" id="exportFmtSeg">
+        <button type="button" data-fmt="pdf" id="fmtPdfBtn" class="active">PDF 报告 (.pdf)</button>
+        <button type="button" data-fmt="md" id="fmtMdBtn">差异清单 (.md)</button>
+        <button type="button" data-fmt="html" id="fmtHtmlBtn">彩色网页 (.html)</button>
+        <button type="button" data-fmt="tex" id="exportFmtTexBtn">Bib 仅差异 (.bib)</button>
+        <button type="button" data-fmt="patch" id="fmtPatchBtn">零上下文补丁 (.diff)</button>
+      </div>
+      <label class="switch" id="inlineTrimWrap" title="开启后，同一行内未改动的相同文字也会省略，只提取真正发生变化的词句标示">
+        <input type="checkbox" id="inlineTrimChk" checked> <span id="inlineTrimLbl">行内相同文字也省略（仅保留差异片段）</span>
+      </label>
+    </div>
+
+    <div class="modal-body">
+      <textarea class="export-preview" id="exportPreviewTa" readonly spellcheck="false" hidden></textarea>
+      <iframe class="export-html-preview" id="exportPreviewFrame" title="HTML 差异报告预览" hidden></iframe>
+      <div class="export-pdf-preview" id="exportPreviewPdf"></div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="modal-meta" id="exportMetaInfo"></span>
+      <div class="modal-btns">
+        <button class="btn" id="copyDiffResultBtn">📋 复制差异内容</button>
+        <button class="btn primary" id="downloadDiffResultBtn">⤓ 下载差异文件</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+window.__errors = [];
+window.addEventListener('error', e => window.__errors.push(String(e.message)));
+
+const $ = s => document.querySelector(s);
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/* ================================================================
+   Myers diff（线性空间双向搜索，O((N+M)·D)）
+   输出 op: ['=', ai, bi] | ['-', ai, -1] | ['+', -1, bi]
+   ================================================================ */
+function bisectRange(A, a0, a1, B, b0, b1, eq) {
+  const n = a1 - a0, m = b1 - b0;
+  if (n === 0 || m === 0) return null;
+  const maxD = Math.ceil((n + m) / 2);
+  const delta = n - m;
+  const odd = (delta & 1) === 1;
+  const OFF = m + 1;
+  const size = n + m + 4;
+  const Vf = new Int32Array(size).fill(-1);
+  const Vb = new Int32Array(size).fill(-1);
+  Vf[OFF + 1] = 0;
+  Vb[OFF + 1] = 0;
+
+  for (let d = 0; d <= maxD; d++) {
+    // 正向层：从 (0,0) 出发
+    for (let k = -d; k <= d; k += 2) {
+      if (k < -m || k > n) continue;
+      let x;
+      if (k === -d) {
+        x = Vf[OFF + k + 1];
+      } else if (k === d) {
+        x = Vf[OFF + k - 1];
+        if (x >= 0) x += 1;
+      } else {
+        const xl = Vf[OFF + k - 1];
+        const xr = Vf[OFF + k + 1];
+        const candL = xl >= 0 ? xl + 1 : -1;
+        if (xr < 0 && candL < 0) { Vf[OFF + k] = -1; continue; }
+        x = (xr >= candL && xr >= 0) ? xr : candL;
+      }
+      if (x < 0) { Vf[OFF + k] = -1; continue; }
+      let y = x - k;
+      if (x > n || y < 0 || y > m) { Vf[OFF + k] = -1; continue; }
+      while (x < n && y < m && eq(A[a0 + x], B[b0 + y])) { x++; y++; }
+      Vf[OFF + k] = x;
+      if (odd) {
+        const kb = delta - k;
+        const xb = Vb[OFF + kb];
+        if (xb >= 0 && x + xb >= n) return { x, y };
+      }
+    }
+    // 反向层：从 (n,m) 出发（在反转序列上搜索）
+    for (let k = -d; k <= d; k += 2) {
+      if (k < -m || k > n) continue;
+      let x;
+      if (k === -d) {
+        x = Vb[OFF + k + 1];
+      } else if (k === d) {
+        x = Vb[OFF + k - 1];
+        if (x >= 0) x += 1;
+      } else {
+        const xl = Vb[OFF + k - 1];
+        const xr = Vb[OFF + k + 1];
+        const candL = xl >= 0 ? xl + 1 : -1;
+        if (xr < 0 && candL < 0) { Vb[OFF + k] = -1; continue; }
+        x = (xr >= candL && xr >= 0) ? xr : candL;
+      }
+      if (x < 0) { Vb[OFF + k] = -1; continue; }
+      let y = x - k;
+      if (x > n || y < 0 || y > m) { Vb[OFF + k] = -1; continue; }
+      while (x < n && y < m && eq(A[a1 - 1 - x], B[b1 - 1 - y])) { x++; y++; }
+      Vb[OFF + k] = x;
+      if (!odd) {
+        const kf = delta - k;
+        const xf = Vf[OFF + kf];
+        if (xf >= 0 && xf + x >= n) return { x: xf, y: xf - kf };
+      }
+    }
+  }
+  return null;
+}
+
+function diffSequences(A, B, eq) {
+  const ops = [];
+  const stack = [{ a0: 0, a1: A.length, b0: 0, b1: B.length }];
+  while (stack.length) {
+    const it = stack.pop();
+    if (it.emitSuffix) {
+      for (let t = 0; t < it.s; t++) ops.push(['=', it.ae + t, it.be + t]);
+      continue;
+    }
+    let { a0, a1, b0, b1 } = it;
+    while (a0 < a1 && b0 < b1 && eq(A[a0], B[b0])) { ops.push(['=', a0, b0]); a0++; b0++; }
+    let s = 0;
+    while (a1 - s > a0 && b1 - s > b0 && eq(A[a1 - 1 - s], B[b1 - 1 - s])) s++;
+    const ae = a1 - s, be = b1 - s;
+    if (a0 >= ae || b0 >= be) {
+      for (let i = a0; i < ae; i++) ops.push(['-', i, -1]);
+      for (let j = b0; j < be; j++) ops.push(['+', -1, j]);
+    } else {
+      const sp = bisectRange(A, a0, ae, B, b0, be, eq);
+      const x = sp ? sp.x : -1, y = sp ? sp.y : -1;
+      if (!sp || ((x <= 0 && y <= 0) || (x >= ae - a0 && y >= be - b0))) {
+        for (let i = a0; i < ae; i++) ops.push(['-', i, -1]);
+        for (let j = b0; j < be; j++) ops.push(['+', -1, j]);
+      } else {
+        stack.push({ emitSuffix: true, ae, be, s });
+        stack.push({ a0: a0 + x, a1: ae, b0: b0 + y, b1: be });
+        stack.push({ a0, a1: a0 + x, b0, b1: b0 + y });
+        continue;
+      }
+    }
+    for (let t = 0; t < s; t++) ops.push(['=', ae + t, be + t]);
+  }
+  return ops;
+}
+
+/* ---------------- tokenizer（LaTeX 友好） ---------------- */
+function tokenize(s) {
+  const re = /\\[a-zA-Z@]+\*?|\\[\s\S]|\s+|\d+(?:\.\d+)?|[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*|[^\s]/gu;
+  return s.match(re) || [];
+}
+
+/* ---------------- 无 Bib 条目时的纯文本参考文献回退示例 ---------------- */
+const DEMO_LEFT = String.raw`[1] A. Vaswani, N. Shazeer, N. Parmar, et al. Attention Is All You Need. NeurIPS, 2017.
+[2] W. Lin and M. Zhao. Efficient Sparse Attention for Long-Context Language Models. arXiv:2309.04128, 2023.
+[3] J. Zhang and L. Wang. Memory-Augmented Agents for Scientific Workflows. ACM TOCHI, 31(2):1-28, 2024.
+[4] D. Miller. Legacy Recurrent Baseline for Short Text Classification. ACL, pp. 110-118, 2019.`;
+
+const DEMO_RIGHT = String.raw`[1] A. Vaswani, N. Shazeer, N. Parmar, et al. Attention Is All You Need. NeurIPS, 2017.
+[2] W. Lin, M. Zhao, and Y. Chen. Efficient Sparse Attention for Million-Token Language Models. ICML, pp. 14210-14226, 2024.
+[3] J. Zhang, L. Wang, and D. Han. Memory-Augmented Agents for Scientific Workflows. ACM TOCHI, 31(4):1-34, 2024.
+[4] Y. Chen and W. Ren. Zero-Rebuild Single-File HTML Micro-Tools in Academic Workbenches. CHI, pp. 1-14, 2025.`;
+
+const DEMO_BIB_LEFT = String.raw`@inproceedings{vaswani2017attention,
+  title     = {Attention Is All You Need},
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {30},
+  year      = {2017}
+}
+
+@misc{sparse2023window,
+  title         = {Efficient Sparse Attention for Long-Context Language Models},
+  author        = {Lin, Wei and Zhao, Meiling},
+  year          = {2023},
+  eprint        = {2309.04128},
+  archivePrefix = {arXiv},
+  note          = {arXiv preprint arXiv:2309.04128}
+}
+
+@article{zhang2024agent,
+  title   = {Memory-Augmented Agents for Interactive Scientific Workflows},
+  author  = {Zhang, Jiongyan and Wang, Lifan},
+  journal = {ACM Transactions on Computer-Human Interaction},
+  volume  = {31},
+  number  = {2},
+  pages   = {1--28},
+  year    = {2024}
+}
+
+@inproceedings{old2019baseline,
+  title     = {Legacy Recurrent Baseline for Short Text Classification},
+  author    = {Miller, David},
+  booktitle = {Proceedings of ACL},
+  pages     = {110--118},
+  year      = {2019}
+}`;
+
+const DEMO_BIB_RIGHT = String.raw`@inproceedings{sparse2023window,
+  title     = {Efficient Sparse Attention for Million-Token Language Models},
+  author    = {Lin, Wei and Zhao, Meiling and Chen, Yutong},
+  booktitle = {Forty-first International Conference on Machine Learning (ICML)},
+  pages     = {14210--14226},
+  year      = {2024}
+}
+
+@inproceedings{vaswani2017attention,
+  title     = {Attention Is All You Need},
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {30},
+  year      = {2017}
+}
+
+@article{zhang2024agent,
+  title   = {Memory-Augmented Agents for Interactive Scientific Workflows},
+  author  = {Zhang, Jiongyan and Wang, Lifan and Han, Du},
+  journal = {ACM Transactions on Computer-Human Interaction (TOCHI)},
+  volume  = {31},
+  number  = {4},
+  pages   = {1--34},
+  doi     = {10.1145/3654321},
+  year    = {2024}
+}
+
+@inproceedings{chen2025hci,
+  title     = {Zero-Rebuild Single-File HTML Micro-Tools in Academic Workbenches},
+  author    = {Chen, Yutong and Ren, Wenze},
+  booktitle = {Proceedings of the CHI Conference on Human Factors in Computing Systems},
+  pages     = {1--14},
+  year      = {2025}
+}`;
+
+/* ---------------- 状态 ---------------- */
+let savedBibLang = 'zh';
+try {
+  if (localStorage.getItem('wallet_bib_diff_lang') === 'en') savedBibLang = 'en';
+} catch (_) { /* ignore storage restrictions */ }
+
+const state = {
+  lang: savedBibLang,
+  leftText: '', rightText: '',
+  nameL: 'references-v1.bib', nameR: 'references-v2.bib',
+  view: 'side',
+  diffMode: 'auto', // 'auto' (优先 Bib 条目，无则按行号) | 'line' (强制按行号)
+  bibActive: false,
+  bibItems: [],
+  bibExpanded: new Set(),
+  bibStats: { add: 0, del: 0, mod: 0, eq: 0 },
+  lineBlockCount: 0,
+  collapse: true,
+  diffOnlyView: false,
+  exportFmt: 'pdf',
+  inlineTrim: true,
+  rows: [],
+  rowBlock: [],
+  blocks: [],
+  current: -1,
+  expanded: new Set(),
+  ms: 0,
+  hasResult: false,
+  leftLines: [], rightLines: [],
+  stats: { add: 0, del: 0, mod: 0 },
+};
+
+const isEn = () => state.lang === 'en';
+
+/* ================================================================
+   BibTeX 条目解析与条目级/字段级智能对比引擎
+   ================================================================ */
+const BIB_IGNORE_TYPES = new Set(['comment', 'string', 'preamble']);
+
+function cleanBibWhitespace(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeTitleForMatch(s) {
+  return String(s || '')
+    .toLowerCase()
+    .replace(/[{}"]/g, '')
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '');
+}
+
+function parseBibFields(bodyStr, baseOffset, lineAtOffset) {
+  const fields = [];
+  const fieldMap = new Map();
+  const fieldLineMap = new Map();
+  let i = 0;
+  const n = bodyStr.length;
+
+  while (i < n) {
+    while (i < n && /[\s,]/.test(bodyStr[i])) i++;
+    if (i >= n) break;
+    // 跳过行内 % 注释
+    if (bodyStr[i] === '%') {
+      while (i < n && bodyStr[i] !== '\n') i++;
+      continue;
+    }
+
+    const nameStart = i;
+    while (i < n && /[a-zA-Z0-9_:-]/.test(bodyStr[i])) i++;
+    const rawName = bodyStr.slice(nameStart, i).trim();
+    if (!rawName) { i++; continue; }
+    const fieldLn = lineAtOffset ? lineAtOffset(baseOffset + nameStart) : null;
+
+    while (i < n && /\s/.test(bodyStr[i])) i++;
+    if (bodyStr[i] !== '=') {
+      while (i < n && bodyStr[i] !== ',') i++;
+      continue;
+    }
+    i++; // skip '='
+    while (i < n && /\s/.test(bodyStr[i])) i++;
+
+    // 读取字段值（支持嵌套 {...}、"..."、以及 # 拼接与裸数字/宏名）
+    const parts = [];
+    while (i < n) {
+      while (i < n && /\s/.test(bodyStr[i])) i++;
+      if (i >= n || bodyStr[i] === ',') break;
+
+      if (bodyStr[i] === '{') {
+        let depth = 0;
+        const vStart = i + 1;
+        while (i < n) {
+          if (bodyStr[i] === '\\') { i += 2; continue; }
+          if (bodyStr[i] === '{') depth++;
+          else if (bodyStr[i] === '}') {
+            depth--;
+            if (depth === 0) {
+              parts.push(bodyStr.slice(vStart, i));
+              i++;
+              break;
+            }
+          }
+          i++;
+        }
+      } else if (bodyStr[i] === '"') {
+        let braceDepth = 0;
+        const vStart = i + 1;
+        i++;
+        while (i < n) {
+          if (bodyStr[i] === '\\') { i += 2; continue; }
+          if (bodyStr[i] === '{') braceDepth++;
+          else if (bodyStr[i] === '}' && braceDepth > 0) braceDepth--;
+          else if (bodyStr[i] === '"' && braceDepth === 0) {
+            parts.push(bodyStr.slice(vStart, i));
+            i++;
+            break;
+          }
+          i++;
+        }
+      } else {
+        const vStart = i;
+        while (i < n && !/[,\s#]/.test(bodyStr[i])) i++;
+        parts.push(bodyStr.slice(vStart, i));
+      }
+
+      while (i < n && /\s/.test(bodyStr[i])) i++;
+      if (bodyStr[i] === '#') { i++; continue; }
+      break;
+    }
+
+    if (bodyStr[i] === ',') i++;
+    const keyLower = rawName.toLowerCase();
+    const valClean = cleanBibWhitespace(parts.join(' '));
+    if (!fieldMap.has(keyLower)) fields.push(keyLower);
+    fieldMap.set(keyLower, valClean);
+    if (fieldLn !== null) fieldLineMap.set(keyLower, fieldLn);
+  }
+  return { fields, fieldMap, fieldLineMap };
+}
+
+function parseBibDocument(text) {
+  const lines = text === '' ? [] : text.split('\n');
+  const lineStarts = [];
+  let acc = 0;
+  for (let idx = 0; idx < lines.length; idx++) {
+    lineStarts.push(acc);
+    acc += lines[idx].length + 1;
+  }
+  const lineAtOffset = (off) => {
+    let lo = 0, hi = lineStarts.length - 1, ans = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (lineStarts[mid] <= off) { ans = mid; lo = mid + 1; }
+      else hi = mid - 1;
+    }
+    return ans + 1; // 1-based
+  };
+
+  const entries = [];
+  const coveredLines = new Set();
+  const n = text.length;
+  let i = 0;
+
+  while (i < n) {
+    // 跳过行首被 % 注释掉的伪条目
+    if (text[i] === '%') {
+      while (i < n && text[i] !== '\n') i++;
+      continue;
+    }
+    if (text[i] !== '@') { i++; continue; }
+
+    const atPos = i;
+    const headMatch = text.slice(i).match(/^@([a-zA-Z]+)\s*([{(])/);
+    if (!headMatch) { i++; continue; }
+
+    const rawType = headMatch[1];
+    const typeLower = rawType.toLowerCase();
+    const openCh = headMatch[2];
+    const closeCh = openCh === '{' ? '}' : ')';
+    const bodyOpenPos = i + headMatch[0].length;
+
+    // 寻找匹配的闭合括号
+    let depth = 1;
+    let p = bodyOpenPos;
+    let inQuote = false;
+    while (p < n && depth > 0) {
+      const ch = text[p];
+      if (ch === '\\') { p += 2; continue; }
+      if (ch === '"' && depth === 1) inQuote = !inQuote;
+      else if (!inQuote) {
+        if (ch === openCh || ch === '{') depth++;
+        else if (ch === closeCh || ch === '}') depth--;
+      }
+      p++;
+    }
+    if (depth !== 0) { i = bodyOpenPos; continue; }
+
+    const endPos = p; // exclusive
+    if (BIB_IGNORE_TYPES.has(typeLower)) {
+      if (typeLower === 'comment') {
+        const sLn = lineAtOffset(atPos), eLn = lineAtOffset(endPos - 1);
+        for (let ln = sLn; ln <= eLn; ln++) coveredLines.add(ln);
+      }
+      i = endPos;
+      continue;
+    }
+
+    const inner = text.slice(bodyOpenPos, endPos - 1);
+    const commaIdx = inner.indexOf(',');
+    if (commaIdx < 0) { i = endPos; continue; }
+
+    const citeKey = inner.slice(0, commaIdx).trim();
+    // 合法的 BibTeX Citation Key 不应含空白或换行
+    if (!citeKey || /\s/.test(citeKey)) { i = endPos; continue; }
+
+    const fieldsBody = inner.slice(commaIdx + 1);
+    const fieldsBaseOffset = bodyOpenPos + commaIdx + 1;
+    const { fields, fieldMap, fieldLineMap } = parseBibFields(fieldsBody, fieldsBaseOffset, lineAtOffset);
+    const startLine = lineAtOffset(atPos);
+    const endLine = lineAtOffset(endPos - 1);
+    for (let ln = startLine; ln <= endLine; ln++) coveredLines.add(ln);
+
+    entries.push({
+      entryNo: entries.length + 1, // 文中实际第几条 Bib 文献（1-based）
+      rawType,
+      typeLower,
+      key: citeKey,
+      fields,
+      fieldMap,
+      fieldLineMap,
+      title: (fieldMap.get('title') || '').replace(/^[{}]+|[{}]+$/g, ''),
+      doi: (fieldMap.get('doi') || '').toLowerCase().trim(),
+      startLine,
+      endLine,
+      rawText: text.slice(atPos, endPos).trim(),
+    });
+    i = endPos;
+  }
+
+  // 收集不在任何 Bib 条目内的非空残余行（用于混合文档回退行号对比）
+  const residualLines = [];
+  for (let ln = 1; ln <= lines.length; ln++) {
+    if (coveredLines.has(ln)) continue;
+    const raw = lines[ln - 1];
+    if (raw.trim() === '') continue;
+    residualLines.push({ ln, text: raw });
+  }
+
+  return { entries, residualLines };
+}
+
+function diffBibEntryPair(eL, eR) {
+  const fieldRows = [];
+  const changedFields = [];
+
+  if (eL.typeLower !== eR.typeLower) {
+    const vL = '@' + eL.rawType;
+    const vR = '@' + eR.rawType;
+    const ta = tokenize(vL), tb = tokenize(vR);
+    fieldRows.push({
+      field: '@type',
+      status: 'mod',
+      lnL: eL.startLine,
+      lnR: eR.startLine,
+      valL: vL,
+      valR: vR,
+      ta, tb,
+      tokOps: diffSequences(ta, tb, (x, y) => x === y),
+    });
+    changedFields.push('@type');
+  }
+
+  if (eL.key !== eR.key) {
+    const ta = tokenize(eL.key), tb = tokenize(eR.key);
+    fieldRows.push({
+      field: 'key',
+      status: 'mod',
+      lnL: eL.startLine,
+      lnR: eR.startLine,
+      valL: eL.key,
+      valR: eR.key,
+      ta, tb,
+      tokOps: diffSequences(ta, tb, (x, y) => x === y),
+    });
+    changedFields.push('key');
+  }
+
+  const allFieldNames = [];
+  const seen = new Set();
+  for (const f of [...eL.fields, ...eR.fields]) {
+    if (!seen.has(f)) { seen.add(f); allFieldNames.push(f); }
+  }
+
+  for (const f of allFieldNames) {
+    const hasL = eL.fieldMap.has(f);
+    const hasR = eR.fieldMap.has(f);
+    const vL = eL.fieldMap.get(f) || '';
+    const vR = eR.fieldMap.get(f) || '';
+    const lnL = eL.fieldLineMap.get(f) || eL.startLine;
+    const lnR = eR.fieldLineMap.get(f) || eR.startLine;
+
+    if (hasL && hasR) {
+      if (vL === vR) {
+        fieldRows.push({ field: f, status: 'eq', lnL, lnR, valL: vL, valR: vR });
+      } else {
+        const ta = tokenize(vL), tb = tokenize(vR);
+        fieldRows.push({
+          field: f,
+          status: 'mod',
+          lnL, lnR,
+          valL: vL,
+          valR: vR,
+          ta, tb,
+          tokOps: diffSequences(ta, tb, (x, y) => x === y),
+        });
+        changedFields.push(f);
+      }
+    } else if (hasL) {
+      fieldRows.push({ field: f, status: 'del', lnL, lnR: null, valL: vL, valR: '' });
+      changedFields.push('−' + f);
+    } else {
+      fieldRows.push({ field: f, status: 'add', lnL: null, lnR, valL: '', valR: vR });
+      changedFields.push('+' + f);
+    }
+  }
+
+  return {
+    isModified: changedFields.length > 0,
+    fieldRows,
+    changedFields,
+  };
+}
+
+function buildBibComparison(parsedL, parsedR) {
+  const L = parsedL.entries;
+  const R = parsedR.entries;
+  const matchedL = new Array(L.length).fill(-1);
+  const matchedR = new Array(R.length).fill(-1);
+
+  // 1. 按 Citation Key 精确配对（支持顺序打乱后的条目无损对齐）
+  const bucketsR = new Map();
+  R.forEach((e, idx) => {
+    if (!bucketsR.has(e.key)) bucketsR.set(e.key, []);
+    bucketsR.get(e.key).push(idx);
+  });
+  L.forEach((e, idxL) => {
+    const q = bucketsR.get(e.key);
+    if (q && q.length) {
+      const idxR = q.shift();
+      matchedL[idxL] = idxR;
+      matchedR[idxR] = idxL;
+    }
+  });
+
+  // 2. 对未配对条目做智能 DOI / 论文标题匹配（识别修改了 Citation Key 的同一篇文献）
+  for (let idxL = 0; idxL < L.length; idxL++) {
+    if (matchedL[idxL] >= 0) continue;
+    const eL = L[idxL];
+    const normTitleL = normalizeTitleForMatch(eL.title);
+    for (let idxR = 0; idxR < R.length; idxR++) {
+      if (matchedR[idxR] >= 0) continue;
+      const eR = R[idxR];
+      const doiSame = eL.doi && eR.doi && eL.doi === eR.doi;
+      const titleSame = normTitleL.length >= 10 && normTitleL === normalizeTitleForMatch(eR.title);
+      if (doiSame || titleSame) {
+        matchedL[idxL] = idxR;
+        matchedR[idxR] = idxL;
+        break;
+      }
+    }
+  }
+
+  // 3. 按修改稿顺序为主、穿插已删除原稿条目的自然顺序生成条目对比流
+  const items = [];
+  const emittedL = new Set();
+  let ptrL = 0;
+
+  for (let idxR = 0; idxR < R.length; idxR++) {
+    const pairL = matchedR[idxR];
+    if (pairL >= 0) {
+      while (ptrL < pairL) {
+        if (matchedL[ptrL] < 0 && !emittedL.has(ptrL)) {
+          emittedL.add(ptrL);
+          items.push({ kind: 'del', eL: L[ptrL], eR: null });
+        }
+        ptrL++;
+      }
+      emittedL.add(pairL);
+      const eL = L[pairL], eR = R[idxR];
+      const diff = diffBibEntryPair(eL, eR);
+      items.push({
+        kind: diff.isModified ? 'mod' : 'eq',
+        eL, eR,
+        fieldRows: diff.fieldRows,
+        changedFields: diff.changedFields,
+      });
+    } else {
+      items.push({ kind: 'add', eL: null, eR: R[idxR] });
+    }
+  }
+
+  for (let idxL = 0; idxL < L.length; idxL++) {
+    if (matchedL[idxL] < 0 && !emittedL.has(idxL)) {
+      items.push({ kind: 'del', eL: L[idxL], eR: null });
+    }
+  }
+
+  // 构建残余非 Bib 行的标准行级 diff（保留真实原始行号！）
+  const resL = parsedL.residualLines;
+  const resR = parsedR.residualLines;
+  const resOps = diffSequences(resL, resR, (a, b) => a.text === b.text);
+  const resRows = [];
+  let ri = 0;
+  while (ri < resOps.length) {
+    const op = resOps[ri];
+    if (op[0] === '=') {
+      resRows.push({ kind: 'ctx', lnL: resL[op[1]].ln, lnR: resR[op[2]].ln, text: resL[op[1]].text });
+      ri++;
+    } else {
+      const dels = [], adds = [];
+      while (ri < resOps.length && resOps[ri][0] !== '=') {
+        if (resOps[ri][0] === '-') dels.push(resL[resOps[ri][1]]);
+        else adds.push(resR[resOps[ri][2]]);
+        ri++;
+      }
+      const mLen = Math.max(dels.length, adds.length);
+      for (let p = 0; p < mLen; p++) {
+        if (p < dels.length && p < adds.length) {
+          const ta = tokenize(dels[p].text), tb = tokenize(adds[p].text);
+          resRows.push({
+            kind: 'mod',
+            lnL: dels[p].ln,
+            lnR: adds[p].ln,
+            ta, tb,
+            tokOps: diffSequences(ta, tb, (x, y) => x === y),
+          });
+        } else if (p < dels.length) {
+          resRows.push({ kind: 'del', lnL: dels[p].ln, text: dels[p].text });
+        } else {
+          resRows.push({ kind: 'add', lnR: adds[p].ln, text: adds[p].text });
+        }
+      }
+    }
+  }
+
+  return { items, resRows };
+}
+
+function formatBibEntryHeaderLabel(item) {
+  if (item.kind === 'add') return `@${item.eR.rawType}{${item.eR.key}}`;
+  if (item.kind === 'del') return `@${item.eL.rawType}{${item.eL.key}}`;
+  const lblL = `@${item.eL.rawType}{${item.eL.key}}`;
+  const lblR = `@${item.eR.rawType}{${item.eR.key}}`;
+  return lblL === lblR ? lblR : `${lblL} → ${lblR}`;
+}
+
+function formatBibEntryTitle(item) {
+  const t = (item.eR && item.eR.title) || (item.eL && item.eL.title) || '';
+  return t;
+}
+
+/**
+ * 格式化该 Bib 条目在原文/修改稿中的「实际文献条目编号」（第几条）与「实际起止行号」
+ */
+function formatBibActualNumbering(item) {
+  if (isEn()) {
+    if (item.kind === 'add') return `Rev Entry #${item.eR.entryNo}`;
+    if (item.kind === 'del') return `Orig Entry #${item.eL.entryNo}`;
+    return item.eL.entryNo === item.eR.entryNo
+      ? `Entry #${item.eR.entryNo}`
+      : `Orig #${item.eL.entryNo} → Rev #${item.eR.entryNo}`;
+  }
+  if (item.kind === 'add') return `修改稿第 ${item.eR.entryNo} 条`;
+  if (item.kind === 'del') return `原稿第 ${item.eL.entryNo} 条`;
+  return item.eL.entryNo === item.eR.entryNo
+    ? `文中第 ${item.eR.entryNo} 条`
+    : `原第 ${item.eL.entryNo} 条 → 改第 ${item.eR.entryNo} 条`;
+}
+
+function formatBibActualLineRange(item) {
+  const spanStr = (e) => e.startLine === e.endLine ? `L${e.startLine}` : `L${e.startLine}–${e.endLine}`;
+  if (isEn()) {
+    if (item.kind === 'add') return `Rev ${spanStr(item.eR)}`;
+    if (item.kind === 'del') return `Orig ${spanStr(item.eL)}`;
+    return `Orig ${spanStr(item.eL)} → Rev ${spanStr(item.eR)}`;
+  }
+  if (item.kind === 'add') return `修改稿 ${spanStr(item.eR)}`;
+  if (item.kind === 'del') return `原稿 ${spanStr(item.eL)}`;
+  return `原 ${spanStr(item.eL)} → 改 ${spanStr(item.eR)}`;
+}
+
+/**
+ * 从无 Bib 条目的普通参考文献行中识别文中实际编号（如 [2]、(3)、12.、\bibitem{key}）
+ */
+function extractPlainRefNumber(line) {
+  const s = String(line || '').trim();
+  const en = isEn();
+  let m = s.match(/^\\bibitem(?:\[([^\]]+)\])?\{([^}]+)\}/);
+  if (m) return m[1] ? `${en ? 'Ref' : '文献'} [${m[1]}] (${m[2]})` : `\\bibitem{${m[2]}}`;
+  m = s.match(/^(\[\d+\]|\(\d+\)|\d+\.)(?=\s|$)/);
+  if (m) return `${en ? 'Ref' : '文献'} ${m[1]}`;
+  return '';
+}
+
+/* ---------------- 构建行模型 ---------------- */
+function buildRows(aLines, bLines) {
+  const ops = diffSequences(aLines, bLines, (x, y) => x === y);
+  const rows = [];
+  let i = 0;
+  while (i < ops.length) {
+    const op = ops[i];
+    if (op[0] === '=') {
+      rows.push({
+        kind: 'ctx',
+        lnL: op[1] + 1,
+        lnR: op[2] + 1,
+        text: aLines[op[1]],
+      });
+      i++;
+    } else {
+      const dels = [], adds = [];
+      while (i < ops.length && ops[i][0] !== '=') {
+        if (ops[i][0] === '-') dels.push(ops[i][1]);
+        else adds.push(ops[i][2]);
+        i++;
+      }
+      const maxLen = Math.max(dels.length, adds.length);
+      for (let p = 0; p < maxLen; p++) {
+        if (p < dels.length && p < adds.length) {
+          const ta = tokenize(aLines[dels[p]]);
+          const tb = tokenize(bLines[adds[p]]);
+          rows.push({
+            kind: 'mod',
+            lnL: dels[p] + 1,
+            lnR: adds[p] + 1,
+            ta, tb,
+            tokOps: diffSequences(ta, tb, (x, y) => x === y),
+          });
+        } else if (p < dels.length) {
+          rows.push({ kind: 'del', lnL: dels[p] + 1, text: aLines[dels[p]] });
+        } else {
+          rows.push({ kind: 'add', lnR: adds[p] + 1, text: bLines[adds[p]] });
+        }
+      }
+    }
+  }
+  return rows;
+}
+
+function buildBlocks(rows) {
+  const blocks = [];
+  const rowBlock = new Array(rows.length).fill(-1);
+  let cur = null;
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.kind === 'ctx') { cur = null; continue; }
+    if (!cur) {
+      cur = { unitKind: 'line', first: i, last: i, add: 0, del: 0, mod: 0 };
+      blocks.push(cur);
+    }
+    cur.last = i;
+    rowBlock[i] = blocks.length - 1;
+    if (r.kind === 'add') cur.add++;
+    else if (r.kind === 'del') cur.del++;
+    else cur.mod++;
+  }
+  return { blocks, rowBlock };
+}
+
+/* ---------------- 渲染 ---------------- */
+function sideCellLeft(row) {
+  const out = [];
+  for (const op of row.tokOps) {
+    if (op[0] === '=') out.push(esc(row.ta[op[1]]));
+    else if (op[0] === '-') out.push(`<span class="t-del">${esc(row.ta[op[1]])}</span>`);
+  }
+  return out.join('');
+}
+function sideCellRight(row) {
+  const out = [];
+  for (const op of row.tokOps) {
+    if (op[0] === '=') out.push(esc(row.tb[op[2]]));
+    else if (op[0] === '+') out.push(`<span class="t-ins">${esc(row.tb[op[2]])}</span>`);
+  }
+  return out.join('');
+}
+function unifiedCell(row) {
+  const out = [];
+  for (const op of row.tokOps) {
+    if (op[0] === '=') out.push(esc(row.ta[op[1]]));
+    else if (op[0] === '-') out.push(`<span class="t-del">${esc(row.ta[op[1]])}</span>`);
+    else out.push(`<span class="t-ins">${esc(row.tb[op[2]])}</span>`);
+  }
+  return out.join('');
+}
+
+function rowHtml(row, idx) {
+  const block = state.rowBlock[idx] !== undefined ? state.rowBlock[idx] : -1;
+  const blk = block >= 0 ? ` data-block="${block}"` : '';
+  const side = state.view === 'side';
+
+  if (row.kind === 'ctx') {
+    if (side) {
+      return `<div class="row ctx" data-i="${idx}"><div class="ln l">${row.lnL}</div><div class="code l">${esc(row.text)}</div><div class="ln r">${row.lnR}</div><div class="code r">${esc(row.text)}</div></div>`;
+    }
+    return `<div class="row ctx" data-i="${idx}"><div class="ln u">${row.lnR}</div><div class="code u">${esc(row.text)}</div></div>`;
+  }
+
+  if (row.kind === 'del') {
+    if (side) {
+      return `<div class="row del" data-i="${idx}"${blk}><div class="ln l">${row.lnL}</div><div class="code l">${esc(row.text)}</div><div class="ln r void"></div><div class="code r void"></div></div>`;
+    }
+    return `<div class="row del" data-i="${idx}"${blk}><div class="ln u">${row.lnL}</div><div class="code u"><span class="t-del">${esc(row.text)}</span></div></div>`;
+  }
+
+  if (row.kind === 'add') {
+    if (side) {
+      return `<div class="row add" data-i="${idx}"${blk}><div class="ln l void"></div><div class="code l void"></div><div class="ln r">${row.lnR}</div><div class="code r">${esc(row.text)}</div></div>`;
+    }
+    return `<div class="row add" data-i="${idx}"${blk}><div class="ln u">${row.lnR}</div><div class="code u"><span class="t-ins">${esc(row.text)}</span></div></div>`;
+  }
+
+  // mod
+  if (side) {
+    return `<div class="row mod" data-i="${idx}"${blk}><div class="ln l">${row.lnL}</div><div class="code l">${sideCellLeft(row)}</div><div class="ln r">${row.lnR}</div><div class="code r">${sideCellRight(row)}</div></div>`;
+  }
+  return `<div class="row mod" data-i="${idx}"${blk}><div class="ln u">${row.lnR}</div><div class="code u">${unifiedCell(row)}</div></div>`;
+}
+
+function placeholderHtml(msg, hint) {
+  const btnLbl = isEn() ? '✎ Open Input Panel' : '✎ 打开输入面板';
+  return `<div class="placeholder"><div class="big">⇆</div><div style="font-weight:600;color:var(--ink-2)">${esc(msg)}</div><div class="hint">${esc(hint)}</div><button class="btn primary" id="phEditBtn" style="padding:8px 14px;font-size:13px">${btnLbl}</button></div>`;
+}
+
+function renderBibFieldRowsHtml(item) {
+  const side = state.view === 'side';
+  const en = isEn();
+  const out = [];
+
+  if (item.kind === 'add' || item.kind === 'del') {
+    const entry = item.kind === 'add' ? item.eR : item.eL;
+    const cls = item.kind;
+    for (const f of entry.fields) {
+      const val = esc(entry.fieldMap.get(f) || '');
+      const fln = entry.fieldLineMap.get(f) || entry.startLine;
+      if (side) {
+        if (item.kind === 'del') {
+          out.push(`<div class="bib-frow side del"><div class="bib-fname l">L${fln} · ${esc(f)}</div><div class="bib-fval l">${val}</div><div class="bib-fname r void"></div><div class="bib-fval r void"></div></div>`);
+        } else {
+          out.push(`<div class="bib-frow side add"><div class="bib-fname l void"></div><div class="bib-fval l void"></div><div class="bib-fname r">L${fln} · ${esc(f)}</div><div class="bib-fval r">${val}</div></div>`);
+        }
+      } else {
+        const tokCls = item.kind === 'del' ? 't-del' : 't-ins';
+        const prefix = item.kind === 'del'
+          ? (en ? `Orig L${fln}` : `原L${fln}`)
+          : (en ? `Rev L${fln}` : `改L${fln}`);
+        out.push(`<div class="bib-frow unified ${cls}"><div class="bib-fname">${prefix} · ${esc(f)}</div><div class="bib-fval"><span class="${tokCls}">${val}</span></div></div>`);
+      }
+    }
+    return out.join('');
+  }
+
+  if (item.kind === 'eq') {
+    const entryL = item.eL, entryR = item.eR;
+    for (const f of entryR.fields) {
+      const val = esc(entryR.fieldMap.get(f) || '');
+      const lnL = entryL.fieldLineMap.get(f) || entryL.startLine;
+      const lnR = entryR.fieldLineMap.get(f) || entryR.startLine;
+      if (side) {
+        out.push(`<div class="bib-frow side"><div class="bib-fname l">L${lnL} · ${esc(f)}</div><div class="bib-fval l">${val}</div><div class="bib-fname r">L${lnR} · ${esc(f)}</div><div class="bib-fval r">${val}</div></div>`);
+      } else {
+        out.push(`<div class="bib-frow unified"><div class="bib-fname">L${lnR} · ${esc(f)}</div><div class="bib-fval">${val}</div></div>`);
+      }
+    }
+    return out.join('');
+  }
+
+  // item.kind === 'mod'
+  for (const fr of item.fieldRows) {
+    if (fr.status === 'eq' && state.diffOnlyView) continue;
+    if (fr.status === 'eq') {
+      const val = esc(fr.valR);
+      if (side) {
+        out.push(`<div class="bib-frow side"><div class="bib-fname l">L${fr.lnL} · ${esc(fr.field)}</div><div class="bib-fval l">${val}</div><div class="bib-fname r">L${fr.lnR} · ${esc(fr.field)}</div><div class="bib-fval r">${val}</div></div>`);
+      } else {
+        out.push(`<div class="bib-frow unified"><div class="bib-fname">L${fr.lnR} · ${esc(fr.field)}</div><div class="bib-fval">${val}</div></div>`);
+      }
+    } else if (fr.status === 'del') {
+      const val = esc(fr.valL);
+      if (side) {
+        out.push(`<div class="bib-frow side del"><div class="bib-fname l">L${fr.lnL} · ${esc(fr.field)}</div><div class="bib-fval l"><span class="t-del">${val}</span></div><div class="bib-fname r void"></div><div class="bib-fval r void"></div></div>`);
+      } else {
+        const pfx = en ? `− Orig L${fr.lnL}` : `− 原L${fr.lnL}`;
+        out.push(`<div class="bib-frow unified del"><div class="bib-fname">${pfx} · ${esc(fr.field)}</div><div class="bib-fval"><span class="t-del">${val}</span></div></div>`);
+      }
+    } else if (fr.status === 'add') {
+      const val = esc(fr.valR);
+      if (side) {
+        out.push(`<div class="bib-frow side add"><div class="bib-fname l void"></div><div class="bib-fval l void"></div><div class="bib-fname r">L${fr.lnR} · ${esc(fr.field)}</div><div class="bib-fval r"><span class="t-ins">${val}</span></div></div>`);
+      } else {
+        const pfx = en ? `+ Rev L${fr.lnR}` : `+ 改L${fr.lnR}`;
+        out.push(`<div class="bib-frow unified add"><div class="bib-fname">${pfx} · ${esc(fr.field)}</div><div class="bib-fval"><span class="t-ins">${val}</span></div></div>`);
+      }
+    } else {
+      if (side) {
+        out.push(`<div class="bib-frow side mod"><div class="bib-fname l">L${fr.lnL} · ${esc(fr.field)}</div><div class="bib-fval l">${sideCellLeft(fr)}</div><div class="bib-fname r">L${fr.lnR} · ${esc(fr.field)}</div><div class="bib-fval r">${sideCellRight(fr)}</div></div>`);
+      } else {
+        out.push(`<div class="bib-frow unified mod"><div class="bib-fname">~ L${fr.lnL}→L${fr.lnR} · ${esc(fr.field)}</div><div class="bib-fval">${unifiedCell(fr)}</div></div>`);
+      }
+    }
+  }
+  return out.join('');
+}
+
+function renderBibCardHtml(item) {
+  const en = isEn();
+  const blkAttr = item.blockId !== undefined && item.blockId >= 0 ? ` data-block="${item.blockId}"` : '';
+  const badgeMap = en
+    ? {
+        add: '<span class="bib-badge add">+ Added Entry</span>',
+        del: '<span class="bib-badge del">− Deleted Entry</span>',
+        mod: '<span class="bib-badge mod">~ Modified Entry</span>',
+        eq:  '<span class="bib-badge eq">= Unchanged Entry</span>',
+      }
+    : {
+        add: '<span class="bib-badge add">+ 新增条目</span>',
+        del: '<span class="bib-badge del">− 删除条目</span>',
+        mod: '<span class="bib-badge mod">~ 修改条目</span>',
+        eq:  '<span class="bib-badge eq">= 未改动条目</span>',
+      };
+  const keyLabel = esc(formatBibEntryHeaderLabel(item));
+  const actualNo = esc(formatBibActualNumbering(item));
+  const actualLines = esc(formatBibActualLineRange(item));
+  const titleStr = formatBibEntryTitle(item);
+  const ftags = (item.changedFields && item.changedFields.length)
+    ? `<span class="bib-ftags">${item.changedFields.map(f => `<span class="bib-ftag">${esc(f)}</span>`).join('')}</span>`
+    : '';
+  const noTip = en ? 'Actual entry index in the .bib file' : '该文献在文件中的实际条目序号';
+  const lnTip = en ? 'Actual start-to-end line numbers in the .bib file' : '该文献在文件中的实际起止行号';
+  const quotedTitle = titleStr
+    ? (en ? `"${esc(titleStr)}"` : `“${esc(titleStr)}”`)
+    : '';
+  return `<article class="bib-card ${item.kind} row" data-bib="1"${blkAttr}>
+    <header class="bib-head">
+      ${badgeMap[item.kind]}
+      <span class="bib-pos-pill no" title="${noTip}">${actualNo}</span>
+      <span class="bib-pos-pill" title="${lnTip}">${actualLines}</span>
+      <span class="bib-key">${keyLabel}</span>
+      ${ftags}
+      ${quotedTitle ? `<span class="bib-title-preview" title="${esc(titleStr)}">${quotedTitle}</span>` : ''}
+    </header>
+    <div class="bib-fields">${renderBibFieldRowsHtml(item)}</div>
+  </article>`;
+}
+
+function render() {
+  const grid = $('#diffGrid');
+  const en = isEn();
+  grid.className = state.view;
+
+  // 动态更新导出弹窗中第 4 个按钮文案（纯 Bib 时导出 .bib，否则导出 .txt）
+  const fmtTexBtn = $('#exportFmtTexBtn');
+  if (fmtTexBtn) {
+    fmtTexBtn.textContent = en
+      ? (state.bibActive ? 'Bib Diff (.bib)' : 'Text Diff (.txt)')
+      : (state.bibActive ? 'Bib 仅差异 (.bib)' : '行级仅差异 (.txt)');
+  }
+
+  if (!state.hasResult) {
+    grid.innerHTML = en
+      ? placeholderHtml('Nothing to compare yet', 'Click "Edit Input" in the top-right corner, paste or drop two .bib or .txt files, then click "Compare".')
+      : placeholderHtml('还没有可对比的内容', '点击右上角「编辑输入」，粘贴或拖入两份 .tex 或 .bib 文件，然后点击「开始比较」。');
+    bindPlaceholder();
+    updatePaneHead();
+    updateChips();
+    updateNav();
+    $('#exportBtn').disabled = true;
+    $('#exportDiffOnlyBtn').disabled = true;
+    $('#marks').innerHTML = '';
+    updateMinimapViewport();
+    return;
+  }
+
+  if (state.leftLines.length === 0 && state.rightLines.length === 0) {
+    grid.innerHTML = en
+      ? placeholderHtml('Both sides are empty', 'Open the input panel, paste or drop two .bib or .txt files, and run Compare.')
+      : placeholderHtml('两侧都是空的', '打开输入面板，粘贴或拖入两份 .tex 或 .bib 文件再开始比较。');
+    bindPlaceholder();
+    updatePaneHead();
+    updateChips();
+    updateNav();
+    $('#exportBtn').disabled = true;
+    $('#exportDiffOnlyBtn').disabled = true;
+    $('#marks').innerHTML = '';
+    updateMinimapViewport();
+    return;
+  }
+
+  const noChange = state.blocks.length === 0;
+
+  // ======== 模式 A：优先按 BibTeX 条目展示（若存在非条目残余改动，追加在下方按行号展示） ========
+  if (state.bibActive) {
+    const cards = [];
+    const items = state.bibItems;
+    let i = 0;
+    while (i < items.length) {
+      if (items[i].kind === 'eq') {
+        let j = i;
+        while (j < items.length && items[j].kind === 'eq') j++;
+        if (state.diffOnlyView) {
+          // 仅看差异时直接隐藏全部相同 Bib 条目
+        } else if (state.collapse && !state.bibExpanded.has(i)) {
+          const cnt = j - i;
+          const sampleKey = `@${items[i].eR.rawType}{${items[i].eR.key}}`;
+          const expLbl = en
+            ? `⋯ ${cnt} identical BibTeX ${cnt > 1 ? 'entries' : 'entry'} collapsed (incl. ${esc(sampleKey)}${cnt > 1 ? ', etc.' : ''}) · Click to expand`
+            : `⋯ 已折叠 ${cnt} 条相同的 BibTeX 条目（含 ${esc(sampleKey)}${cnt > 1 ? ' 等' : ''}） · 点击展开`;
+          cards.push(`<div class="bib-exp row"><button type="button" data-bib-exp="${i}">${expLbl}</button></div>`);
+        } else {
+          for (let k = i; k < j; k++) cards.push(renderBibCardHtml(items[k]));
+        }
+        i = j;
+      } else {
+        cards.push(renderBibCardHtml(items[i]));
+        i++;
+      }
+    }
+
+    // 若除了 Bib 条目外还有非 Bib 源码行的改动，回退按行号展示在条目下方
+    const lineBlocks = state.blocks.filter(b => b.unitKind === 'line');
+    if (lineBlocks.length > 0) {
+      cards.push(`<div class="fallback-sec-head">${en ? 'Non-BibTeX source changes below (no matching Bib entry, displayed by line numbers)' : '以下为非 BibTeX 条目区域的源码改动（无对应 Bib 条目，按行号展示）'}</div>`);
+      for (const blk of lineBlocks) {
+        const loc = formatBlockRange(blk);
+        const sec = findSectionLandmark(blk);
+        const rowParts = [];
+        rowParts.push(`<div class="row hunk-sep"><div class="hunk-bar"><span class="hunk-tag">${en ? 'Line Change' : '行级改动'} · ${esc(loc)}</span><span class="hunk-sec">${sec ? esc(sec) : ''}</span></div></div>`);
+        for (let k = blk.first; k <= blk.last; k++) rowParts.push(rowHtml(state.rows[k], k));
+        cards.push(`<div class="fallback-card">${rowParts.join('')}</div>`);
+      }
+    }
+
+    const banner = noChange
+      ? (en
+          ? '<div class="same-banner">✓ Both BibTeX documents have identical entries and fields (reordered entries are automatically aligned)</div>'
+          : '<div class="same-banner">✓ 两份文档的 BibTeX 条目与内容完全一致（即使条目顺序不同也已自动对齐识别）</div>')
+      : '';
+    grid.innerHTML = banner + `<div class="bib-list">${cards.join('')}</div>`;
+
+    updatePaneHead();
+    updateChips();
+    updateNav();
+    $('#exportBtn').disabled = noChange;
+    $('#exportDiffOnlyBtn').disabled = noChange;
+    buildMinimap();
+    return;
+  }
+
+  // ======== 模式 B：无 BibTeX 条目（或用户手动切至“仅按行号”），按行号展示 ========
+  const parts = [];
+  const rows = state.rows;
+  if (state.diffOnlyView) {
+    for (let bIdx = 0; bIdx < state.blocks.length; bIdx++) {
+      const blk = state.blocks[bIdx];
+      const loc = formatBlockRange(blk);
+      const sec = findSectionLandmark(blk);
+      parts.push(
+        `<div class="row hunk-sep"><div class="hunk-bar"><span class="hunk-tag">${en ? 'Change' : '改动'} #${bIdx + 1} · ${esc(loc)}</span><span class="hunk-sec">${sec ? esc(sec) : ''}</span></div></div>`
+      );
+      for (let k = blk.first; k <= blk.last; k++) {
+        parts.push(rowHtml(rows[k], k));
+      }
+    }
+  } else {
+    let i = 0;
+    const collapse = state.collapse;
+    while (i < rows.length) {
+      if (collapse && rows[i].kind === 'ctx') {
+        let j = i;
+        while (j < rows.length && rows[j].kind === 'ctx') j++;
+        const len = j - i;
+        const head = 2, tail = 2;
+        if (len > 8 && !state.expanded.has(i)) {
+          for (let k = i; k < i + head; k++) parts.push(rowHtml(rows[k], k));
+          const hiddenN = len - head - tail;
+          const expRowLbl = en
+            ? `⋯ ${hiddenN} unchanged lines collapsed · Click to expand`
+            : `⋯ 已折叠 ${hiddenN} 行未改动 · 点击展开`;
+          parts.push(`<div class="row exp"><button type="button" data-exp="${i}">${expRowLbl}</button></div>`);
+          for (let k = j - tail; k < j; k++) parts.push(rowHtml(rows[k], k));
+        } else {
+          for (let k = i; k < j; k++) parts.push(rowHtml(rows[k], k));
+        }
+        i = j;
+      } else {
+        parts.push(rowHtml(rows[i], i));
+        i++;
+      }
+    }
+  }
+
+  const lineSameBanner = en
+    ? '<div class="same-banner">✓ Both files are identical — no differences found</div>'
+    : '<div class="same-banner">✓ 两份参考文献完全一致，没有需要对比的改动</div>';
+  grid.innerHTML = (noChange ? lineSameBanner : '') + parts.join('');
+
+  updatePaneHead();
+  updateChips();
+  updateNav();
+  $('#exportBtn').disabled = noChange;
+  $('#exportDiffOnlyBtn').disabled = noChange;
+  buildMinimap();
+}
+
+function bindPlaceholder() {
+  const b = $('#phEditBtn');
+  if (b) b.addEventListener('click', () => setPanel(true));
+}
+
+function updatePaneHead() {
+  const ph = $('#paneHead');
+  const en = isEn();
+  const modeTag = en
+    ? (state.bibActive ? '📚 Bib Entry Priority' : '📄 Line-by-Line Mode')
+    : (state.bibActive ? '📚 Bib 条目优先模式' : '📄 行号对比模式');
+  const lineUnit = en ? 'lines' : '行';
+  const unloaded = en ? 'Not loaded' : '未加载';
+  const lineInfo = state.hasResult
+    ? (state.view === 'side'
+      ? ''
+      : `${modeTag} · ${state.leftLines.length} → ${state.rightLines.length} ${lineUnit}`)
+    : '';
+  if (state.view === 'unified') {
+    ph.className = 'panehead uni';
+    const desc = en
+      ? (state.bibActive ? 'Grouped by BibTeX entries & fields' : 'Red = deleted · Green = added · Line numbers follow revised version')
+      : (state.bibActive ? '按 BibTeX 文献条目与字段聚合对比' : '红色为删除 · 绿色为新增 · 行号取修改后的版本');
+    ph.innerHTML = `<div class="ph" style="grid-column:1/3"><span class="dot mod"></span>${en ? 'Unified View' : '合并视图'}<span class="fname">${desc}</span><span class="plines">${lineInfo}</span></div>`;
+  } else {
+    ph.className = 'panehead';
+    ph.innerHTML = `
+      <div class="ph" style="grid-column:1/3"><span class="dot del"></span>${en ? 'Original' : '原始版本'}<span class="fname">${esc(state.nameL || unloaded)}</span><span class="plines">${state.hasResult ? modeTag + ' · ' + state.leftLines.length + ' ' + lineUnit : ''}</span></div>
+      <div class="ph" style="grid-column:3/5"><span class="dot add"></span>${en ? 'Revised' : '修改版本'}<span class="fname">${esc(state.nameR || unloaded)}</span><span class="plines">${state.hasResult ? state.rightLines.length + ' ' + lineUnit : ''}</span></div>`;
+  }
+}
+
+function updateChips() {
+  const el = $('#stats');
+  const en = isEn();
+  if (!state.hasResult) { el.innerHTML = ''; return; }
+  if (state.blocks.length === 0) {
+    el.innerHTML = `<span class="chip same">✓ ${en ? (state.bibActive ? 'Bib Entries Identical' : 'Identical') : (state.bibActive ? 'Bib 条目完全一致' : '两侧一致')}</span>`;
+    return;
+  }
+  const parts = [];
+  if (state.bibActive) {
+    const bs = state.bibStats;
+    parts.push(`<span class="chip" style="background:#eef2ff;border-color:#c7d2fe;color:#2b47d8;font-weight:600">${en ? '📚 Bib Entry Priority' : '📚 按 Bib 条目优先'}</span>`);
+    if (bs.add) parts.push(`<span class="chip add">+${bs.add} ${en ? 'added' : '新增条目'}</span>`);
+    if (bs.del) parts.push(`<span class="chip del">−${bs.del} ${en ? 'deleted' : '删除条目'}</span>`);
+    if (bs.mod) parts.push(`<span class="chip mod">~${bs.mod} ${en ? 'modified' : '修改条目'}</span>`);
+    if (state.lineBlockCount > 0) parts.push(`<span class="chip">+${state.lineBlockCount} ${en ? 'line block(s)' : '处行级改动'}</span>`);
+  } else {
+    const s = state.stats;
+    if (s.add) parts.push(`<span class="chip add">+${s.add} ${en ? 'line(s) added' : '行新增'}</span>`);
+    if (s.del) parts.push(`<span class="chip del">−${s.del} ${en ? 'line(s) deleted' : '行删除'}</span>`);
+    if (s.mod) parts.push(`<span class="chip mod">~${s.mod} ${en ? 'line(s) modified' : '行修改'}</span>`);
+    parts.push(`<span class="chip">${state.blocks.length} ${en ? 'change(s)' : '处改动'}</span>`);
+  }
+  el.innerHTML = parts.join('');
+}
+
+function updateNav() {
+  const n = state.blocks.length;
+  $('#navPos').textContent = n
+    ? `${state.current >= 0 ? state.current + 1 : '–'} / ${n}`
+    : '0 / 0';
+}
+
+/* ---------------- minimap ---------------- */
+function buildMinimap() {
+  const marks = $('#marks');
+  marks.innerHTML = '';
+  if (!state.hasResult || !state.blocks.length) { updateMinimapViewport(); return; }
+
+  const allRows = [...document.querySelectorAll('#diffGrid .row')];
+  const totalR = allRows.length || 1;
+  const posByBlock = new Map();
+  allRows.forEach((el, pos) => {
+    const b = el.dataset.block;
+    if (b === undefined) return;
+    const id = +b;
+    const p = posByBlock.get(id);
+    if (!p) posByBlock.set(id, { first: pos, last: pos });
+    else p.last = pos;
+  });
+
+  for (const [id, p] of posByBlock) {
+    const block = state.blocks[id];
+    const el = document.createElement('div');
+    const cls = block.mod > 0 ? 'mm-mod' : (block.del === 0 ? 'mm-add' : (block.add === 0 ? 'mm-del' : 'mm-mod'));
+    el.className = 'mm-mark ' + cls;
+    el.style.top = (p.first / totalR) * 100 + '%';
+    el.style.height = Math.max(((p.last - p.first + 1) / totalR) * 100, 0.9) + '%';
+    el.title = block.unitKind === 'bib'
+      ? `${isEn() ? 'Bib Entry' : 'Bib 条目'} #${id + 1} · ${formatBibEntryHeaderLabel(block.bibItem)}`
+      : ((isEn() ? `Change #${id + 1}` : `第 ${id + 1} 处`)
+        + (block.add ? ` · +${block.add}` : '')
+        + (block.del ? ` · −${block.del}` : '')
+        + (block.mod ? ` · ~${block.mod}` : ''));
+    el.addEventListener('click', () => jumpTo(id));
+    marks.appendChild(el);
+  }
+  updateMinimapViewport();
+}
+
+function updateMinimapViewport() {
+  const sc = $('#diffScroll');
+  const vp = $('#mmViewport');
+  if (!sc.scrollHeight) { vp.style.height = '0'; return; }
+  const top = (sc.scrollTop / sc.scrollHeight) * 100;
+  const h = Math.min((sc.clientHeight / sc.scrollHeight) * 100, 100);
+  vp.style.top = top + '%';
+  vp.style.height = h + '%';
+}
+
+/* ---------------- 导航 ---------------- */
+function jumpTo(id) {
+  state.current = id;
+  updateNav();
+  const rows = document.querySelectorAll(`#diffGrid .row[data-block="${id}"]`);
+  if (!rows.length) return;
+  rows[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+  rows.forEach(r => {
+    r.classList.remove('flash');
+    void r.offsetWidth;
+    r.classList.add('flash');
+  });
+}
+
+function stepChange(dir) {
+  const n = state.blocks.length;
+  if (!n) return;
+  if (state.current < 0) state.current = dir > 0 ? 0 : n - 1;
+  else state.current = (state.current + dir + n) % n;
+  jumpTo(state.current);
+}
+
+/* ---------------- 比较入口（自动检测 BibTeX 条目优先，无条目则回退行号） ---------------- */
+function compare(leftText, rightText) {
+  const norm = t => t.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '');
+  const lt = norm(leftText);
+  const rt = norm(rightText);
+  const aLines = lt === '' ? [] : lt.split('\n');
+  const bLines = rt === '' ? [] : rt.split('\n');
+
+  const t0 = performance.now();
+  const parsedL = parseBibDocument(lt);
+  const parsedR = parseBibDocument(rt);
+  const hasBib = parsedL.entries.length > 0 || parsedR.entries.length > 0;
+  const useBib = state.diffMode !== 'line' && hasBib;
+
+  let rows = [];
+  let blocks = [];
+  let rowBlock = [];
+  let bibItems = [];
+  const bibStats = { add: 0, del: 0, mod: 0, eq: 0 };
+  let lineBlockCount = 0;
+
+  if (useBib) {
+    const bibCmp = buildBibComparison(parsedL, parsedR);
+    bibItems = bibCmp.items;
+    rows = bibCmp.resRows;
+
+    // 1. 优先推入所有发生变动的 BibTeX 条目块
+    for (const item of bibItems) {
+      bibStats[item.kind]++;
+      if (item.kind !== 'eq') {
+        item.blockId = blocks.length;
+        blocks.push({
+          unitKind: 'bib',
+          bibItem: item,
+          add: item.kind === 'add' ? 1 : 0,
+          del: item.kind === 'del' ? 1 : 0,
+          mod: item.kind === 'mod' ? 1 : 0,
+        });
+      } else {
+        item.blockId = -1;
+      }
+    }
+
+    // 2. 没有归属到 Bib 条目的残余变动行，回退按行号推入在后方
+    const resBuilt = buildBlocks(rows);
+    rowBlock = new Array(rows.length).fill(-1);
+    for (const lb of resBuilt.blocks) {
+      const newId = blocks.length;
+      for (let k = lb.first; k <= lb.last; k++) rowBlock[k] = newId;
+      blocks.push(lb);
+      lineBlockCount++;
+    }
+  } else {
+    rows = (aLines.length === 0 && bLines.length === 0) ? [] : buildRows(aLines, bLines);
+    const built = buildBlocks(rows);
+    blocks = built.blocks;
+    rowBlock = built.rowBlock;
+    lineBlockCount = blocks.length;
+  }
+
+  state.ms = performance.now() - t0;
+  state.leftText = lt;
+  state.rightText = rt;
+  state.leftLines = aLines;
+  state.rightLines = bLines;
+  state.bibActive = useBib;
+  state.bibItems = bibItems;
+  state.bibStats = bibStats;
+  state.bibExpanded = new Set();
+  state.lineBlockCount = lineBlockCount;
+  state.rows = rows;
+  state.blocks = blocks;
+  state.rowBlock = rowBlock;
+  state.current = -1;
+  state.expanded = new Set();
+  state.hasResult = true;
+
+  const s = { add: 0, del: 0, mod: 0 };
+  for (const r of rows) {
+    if (r.kind === 'add') s.add++;
+    else if (r.kind === 'del') s.del++;
+    else if (r.kind === 'mod') s.mod++;
+  }
+  state.stats = s;
+
+  render();
+  $('#diffScroll').scrollTop = 0;
+  updateTiming();
+}
+
+function updateTiming() {
+  if (!state.hasResult) { $('#timing').textContent = ''; return; }
+  if (isEn()) {
+    const modeStr = state.bibActive
+      ? `Bib Entry Priority (${state.bibItems.length} entries)`
+      : 'Line-by-Line';
+    $('#timing').textContent = `${modeStr} · ${state.ms.toFixed(1)} ms · ${state.leftLines.length} / ${state.rightLines.length} lines`;
+    return;
+  }
+  const modeStr = state.bibActive
+    ? `Bib 条目优先（识别 ${state.bibItems.length} 条文献）`
+    : '按行号对比';
+  $('#timing').textContent = `${modeStr} · 计算 ${state.ms.toFixed(1)} ms · ${state.leftLines.length} / ${state.rightLines.length} 行`;
+}
+
+/* ---------------- 输入面板 ---------------- */
+const panel = $('#inputPanel');
+const taL = $('#taL');
+const taR = $('#taR');
+
+function unloadedName() {
+  return isEn() ? 'Not loaded' : '未加载';
+}
+
+function setPanel(open) {
+  panel.classList.toggle('open', open);
+  $('#editBtn').classList.toggle('on', open);
+  if (open) {
+    if (!panel.dataset.dirty) {
+      taL.value = state.leftText;
+      taR.value = state.rightText;
+    }
+    $('#ioNameL').textContent = state.nameL || unloadedName();
+    $('#ioNameR').textContent = state.nameR || unloadedName();
+    updateIoMeta();
+  }
+}
+
+function updateIoMeta() {
+  const en = isEn();
+  const meta = (el, s) => {
+    const chars = s.length;
+    const lines = s ? s.split('\n').length : 0;
+    el.textContent = en
+      ? `${chars.toLocaleString('en-US')} chars · ${lines} lines`
+      : `${chars.toLocaleString('en-US')} 字符 · ${lines} 行`;
+  };
+  meta($('#ioMetaL'), taL.value);
+  meta($('#ioMetaR'), taR.value);
+}
+
+function markDirty() {
+  panel.dataset.dirty = '1';
+  updateIoMeta();
+}
+
+function loadFileTo(side, file) {
+  if (!file) return;
+  file.text().then(t => {
+    const clean = t.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    if (side === 'L') {
+      taL.value = clean;
+      state.nameL = file.name;
+      $('#ioNameL').textContent = file.name;
+    } else {
+      taR.value = clean;
+      state.nameR = file.name;
+      $('#ioNameR').textContent = file.name;
+    }
+    markDirty();
+  });
+}
+
+function runCompare() {
+  const open = panel.classList.contains('open');
+  let lt = state.leftText, rt = state.rightText;
+  if (open || panel.dataset.dirty) {
+    lt = taL.value;
+    rt = taR.value;
+    delete panel.dataset.dirty;
+  }
+  compare(lt, rt);
+  setPanel(false);
+}
+
+/* 面板交互 */
+$('#editBtn').addEventListener('click', () => {
+  setPanel(!panel.classList.contains('open'));
+});
+$('#panelCloseBtn').addEventListener('click', () => setPanel(false));
+$('#compareBtn').addEventListener('click', runCompare);
+$('#swapBtn').addEventListener('click', () => {
+  const t = taL.value; taL.value = taR.value; taR.value = t;
+  const n = state.nameL; state.nameL = state.nameR; state.nameR = n;
+  $('#ioNameL').textContent = state.nameL || unloadedName();
+  $('#ioNameR').textContent = state.nameR || unloadedName();
+  markDirty();
+});
+$('#clearBtn').addEventListener('click', () => {
+  taL.value = ''; taR.value = '';
+  state.nameL = ''; state.nameR = '';
+  $('#ioNameL').textContent = unloadedName();
+  $('#ioNameR').textContent = unloadedName();
+  markDirty();
+});
+function loadBibDemo(andRun = false) {
+  taL.value = DEMO_BIB_LEFT;
+  taR.value = DEMO_BIB_RIGHT;
+  state.nameL = 'references-v1.bib';
+  state.nameR = 'references-v2.bib';
+  $('#ioNameL').textContent = state.nameL;
+  $('#ioNameR').textContent = state.nameR;
+  markDirty();
+  if (andRun) {
+    delete panel.dataset.dirty;
+    compare(DEMO_BIB_LEFT, DEMO_BIB_RIGHT);
+    setPanel(false);
+  }
+}
+
+$('#demoBtn').addEventListener('click', () => {
+  taL.value = DEMO_LEFT;
+  taR.value = DEMO_RIGHT;
+  state.nameL = 'plain-refs-v1.txt';
+  state.nameR = 'plain-refs-v2.txt';
+  $('#ioNameL').textContent = state.nameL;
+  $('#ioNameR').textContent = state.nameR;
+  markDirty();
+});
+$('#demoBibBtn').addEventListener('click', () => loadBibDemo(false));
+taL.addEventListener('input', markDirty);
+taR.addEventListener('input', markDirty);
+
+$('#pickL').addEventListener('click', () => $('#fileL').click());
+$('#pickR').addEventListener('click', () => $('#fileR').click());
+$('#fileL').addEventListener('change', e => loadFileTo('L', e.target.files[0]));
+$('#fileR').addEventListener('change', e => loadFileTo('R', e.target.files[0]));
+
+for (const [cardId, side] of [['cardL', 'L'], ['cardR', 'R']]) {
+  const card = document.getElementById(cardId);
+  card.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drag'); });
+  card.addEventListener('dragleave', () => card.classList.remove('drag'));
+  card.addEventListener('drop', e => {
+    e.preventDefault();
+    card.classList.remove('drag');
+    loadFileTo(side, e.dataTransfer.files[0]);
+  });
+}
+
+/* 视图切换 / 折叠 */
+$('#viewSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-view]');
+  if (!btn) return;
+  state.view = btn.dataset.view;
+  document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b === btn));
+  render();
+});
+$('#modeSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-mode]');
+  if (!btn) return;
+  state.diffMode = btn.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('active', b === btn));
+  if (state.hasResult) compare(state.leftText, state.rightText);
+});
+$('#collapseChk').addEventListener('change', e => {
+  state.collapse = e.target.checked;
+  render();
+});
+$('#diffOnlyViewChk').addEventListener('change', e => {
+  state.diffOnlyView = e.target.checked;
+  $('#collapseChk').disabled = state.diffOnlyView;
+  render();
+});
+
+/* 导航 */
+$('#prevBtn').addEventListener('click', () => stepChange(-1));
+$('#nextBtn').addEventListener('click', () => stepChange(1));
+
+/* 展开折叠 */
+$('#diffGrid').addEventListener('click', e => {
+  const ex = e.target.closest('[data-exp]');
+  if (ex) {
+    state.expanded.add(+ex.dataset.exp);
+    render();
+    return;
+  }
+  const bex = e.target.closest('[data-bib-exp]');
+  if (bex) {
+    state.bibExpanded.add(+bex.dataset.bibExp);
+    render();
+  }
+});
+
+/* 缩略图点击 */
+$('#minimap').addEventListener('click', e => {
+  if (e.target.closest('.mm-mark')) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const ratio = (e.clientY - rect.top) / rect.height;
+  const sc = $('#diffScroll');
+  sc.scrollTop = ratio * (sc.scrollHeight - sc.clientHeight);
+});
+
+/* 滚动联动 */
+let rafPending = false;
+$('#diffScroll').addEventListener('scroll', () => {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => { rafPending = false; updateMinimapViewport(); });
+}, { passive: true });
+window.addEventListener('resize', updateMinimapViewport);
+
+/* 键盘 */
+document.addEventListener('keydown', e => {
+  const tag = (e.target.tagName || '').toLowerCase();
+  const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runCompare();
+    return;
+  }
+  if (e.key === 'Escape' && !$('#diffExportModal').hidden) {
+    closeDiffExportModal();
+    return;
+  }
+  if (e.key === 'Escape' && panel.classList.contains('open')) {
+    setPanel(false);
+    return;
+  }
+  if (typing) return;
+  if (e.key === 'n' || e.key === 'N') { e.preventDefault(); stepChange(1); }
+  else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); stepChange(-1); }
+});
+
+/* ---------------- 辅助：章节定位与行内纯差异提取 ---------------- */
+function triggerBlobDownload(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function getBlockLineSpan(blk) {
+  let lMin = Infinity, lMax = -1, rMin = Infinity, rMax = -1;
+  for (let i = blk.first; i <= blk.last; i++) {
+    const r = state.rows[i];
+    if (r.lnL) { if (r.lnL < lMin) lMin = r.lnL; if (r.lnL > lMax) lMax = r.lnL; }
+    if (r.lnR) { if (r.lnR < rMin) rMin = r.lnR; if (r.lnR > rMax) rMax = r.lnR; }
+  }
+  return {
+    lStart: lMin === Infinity ? null : lMin,
+    lEnd: lMax < 0 ? null : lMax,
+    rStart: rMin === Infinity ? null : rMin,
+    rEnd: rMax < 0 ? null : rMax,
+  };
+}
+
+function formatBlockRange(blk) {
+  const sp = getBlockLineSpan(blk);
+  if (isEn()) {
+    const lPart = sp.lStart !== null
+      ? (sp.lStart === sp.lEnd ? `Orig L${sp.lStart}` : `Orig L${sp.lStart}–${sp.lEnd}`)
+      : 'Not in Orig';
+    const rPart = sp.rStart !== null
+      ? (sp.rStart === sp.rEnd ? `Rev L${sp.rStart}` : `Rev L${sp.rStart}–${sp.rEnd}`)
+      : 'Deleted in Rev';
+    return `${lPart} → ${rPart}`;
+  }
+  const lPart = sp.lStart !== null
+    ? (sp.lStart === sp.lEnd ? `原稿 L${sp.lStart}` : `原稿 L${sp.lStart}–${sp.lEnd}`)
+    : '原稿无此段';
+  const rPart = sp.rStart !== null
+    ? (sp.rStart === sp.rEnd ? `修改稿 L${sp.rStart}` : `修改稿 L${sp.rStart}–${sp.rEnd}`)
+    : '修改稿已删';
+  return `${lPart} → ${rPart}`;
+}
+
+function findSectionLandmark(blk) {
+  const sp = getBlockLineSpan(blk);
+  const reLandmark = /\\(?:part|chapter|section|subsection|subsubsection|paragraph|title|bibitem)\*?(?:\[[^\]]*\])?\{[^}]*\}|\\begin\{(?:abstract|equation\*?|align\*?|figure\*?|table\*?|theorem|lemma|algorithm|thebibliography)\}/;
+  if (sp.rStart !== null) {
+    for (let idx = sp.rStart - 1; idx >= 0; idx--) {
+      const m = (state.rightLines[idx] || '').match(reLandmark);
+      if (m) return m[0];
+    }
+  }
+  if (sp.lStart !== null) {
+    for (let idx = sp.lStart - 1; idx >= 0; idx--) {
+      const m = (state.leftLines[idx] || '').match(reLandmark);
+      if (m) return m[0];
+    }
+  }
+  return '';
+}
+
+/**
+ * 统一抽取所有差异导出单元：
+ * 优先按 BibTeX 条目组织（unitKind === 'bib'），没有 Bib 条目（或非条目残余行）则按行号组织（unitKind === 'line'）！
+ */
+function buildUnifiedDiffUnits(inlineTrim) {
+  const en = isEn();
+  const sepText = en ? '  ;  ' : '  ；  ';
+  const sepHtml = en ? '<span class="sep">;</span>' : '<span class="sep">；</span>';
+  const stripRefPfx = (r) => r.replace(/^(?:文献 |Ref )/, '');
+  const units = [];
+  let bibSeq = 0;
+  let lineSeq = 0;
+
+  for (const blk of state.blocks) {
+    if (blk.unitKind === 'bib') {
+      bibSeq++;
+      const it = blk.bibItem;
+      const entryLabel = formatBibEntryHeaderLabel(it);
+      const actualNo = formatBibActualNumbering(it);
+      const actualLines = formatBibActualLineRange(it);
+      const entryTitle = formatBibEntryTitle(it);
+      const items = [];
+
+      if (it.kind === 'add') {
+        const e = it.eR;
+        items.push({
+          rowKind: 'add',
+          badgeKind: 'add',
+          badgeText: en ? `+ Add Rev L${e.startLine}` : `+ 新增 改L${e.startLine}`,
+          runs: [{ kind: 'add', text: `@${e.rawType}{${e.key}}` }],
+          mdLine: en
+            ? `- \`[+ Added Entry · Rev Entry #${e.entryNo} · Rev L${e.startLine}–${e.endLine}]\` \`@${e.rawType}{${e.key}}\``
+            : `- \`[+ 新增条目 · 修改稿第 ${e.entryNo} 条 · 改L${e.startLine}–${e.endLine}]\` \`@${e.rawType}{${e.key}}\``,
+          htmlCode: `<span class="tok-add">@${esc(e.rawType)}{${esc(e.key)}}</span>`,
+        });
+        for (const f of e.fields) {
+          const v = e.fieldMap.get(f) || '';
+          const fln = e.fieldLineMap.get(f) || e.startLine;
+          items.push({
+            rowKind: 'add',
+            badgeKind: 'add',
+            badgeText: en ? `+ ${f} (Rev L${fln})` : `+ ${f} (改L${fln})`,
+            runs: [{ kind: 'add', text: v }],
+            mdLine: en ? `  - \`[Rev L${fln}] ${f}\`: [+ ${v} +]` : `  - \`[改L${fln}] ${f}\`: [+ ${v} +]`,
+            htmlCode: `<span class="tok-add">${esc(v)}</span>`,
+          });
+        }
+      } else if (it.kind === 'del') {
+        const e = it.eL;
+        items.push({
+          rowKind: 'del',
+          badgeKind: 'del',
+          badgeText: en ? `− Del Orig L${e.startLine}` : `− 删除 原L${e.startLine}`,
+          runs: [{ kind: 'del', text: `@${e.rawType}{${e.key}}` }],
+          mdLine: en
+            ? `- \`[- Deleted Entry · Orig Entry #${e.entryNo} · Orig L${e.startLine}–${e.endLine}]\` \`@${e.rawType}{${e.key}}\``
+            : `- \`[- 删除条目 · 原稿第 ${e.entryNo} 条 · 原L${e.startLine}–${e.endLine}]\` \`@${e.rawType}{${e.key}}\``,
+          htmlCode: `<span class="tok-del">@${esc(e.rawType)}{${esc(e.key)}}</span>`,
+        });
+        for (const f of e.fields) {
+          const v = e.fieldMap.get(f) || '';
+          const fln = e.fieldLineMap.get(f) || e.startLine;
+          items.push({
+            rowKind: 'del',
+            badgeKind: 'del',
+            badgeText: en ? `− ${f} (Orig L${fln})` : `− ${f} (原L${fln})`,
+            runs: [{ kind: 'del', text: v }],
+            mdLine: en ? `  - \`[Orig L${fln}] ${f}\`: [- ${v} -]` : `  - \`[原L${fln}] ${f}\`: [- ${v} -]`,
+            htmlCode: `<span class="tok-del">${esc(v)}</span>`,
+          });
+        }
+      } else {
+        // 修改条目：只输出发生变化的字段，并附带该字段在原文/修改稿中的真实行号
+        for (const fr of it.fieldRows) {
+          if (fr.status === 'eq') continue;
+          if (fr.status === 'add') {
+            items.push({
+              rowKind: 'add',
+              badgeKind: 'add',
+              badgeText: en ? `+ ${fr.field} (Rev L${fr.lnR})` : `+ ${fr.field} (改L${fr.lnR})`,
+              runs: [{ kind: 'add', text: fr.valR }],
+              mdLine: en
+                ? `- \`[+ Added Field ${fr.field} · Rev L${fr.lnR}]\` [+ ${fr.valR} +]`
+                : `- \`[+ 新增字段 ${fr.field} · 改L${fr.lnR}]\` [+ ${fr.valR} +]`,
+              htmlCode: `<span class="tok-add">${esc(fr.valR)}</span>`,
+            });
+          } else if (fr.status === 'del') {
+            items.push({
+              rowKind: 'del',
+              badgeKind: 'del',
+              badgeText: en ? `− ${fr.field} (Orig L${fr.lnL})` : `− ${fr.field} (原L${fr.lnL})`,
+              runs: [{ kind: 'del', text: fr.valL }],
+              mdLine: en
+                ? `- \`[- Deleted Field ${fr.field} · Orig L${fr.lnL}]\` [- ${fr.valL} -]`
+                : `- \`[- 删除字段 ${fr.field} · 原L${fr.lnL}]\` [- ${fr.valL} -]`,
+              htmlCode: `<span class="tok-del">${esc(fr.valL)}</span>`,
+            });
+          } else {
+            const runs = [];
+            let mdBody = '';
+            let htmlBody = '';
+            if (inlineTrim) {
+              const spans = extractInlineDiffSpans(fr);
+              spans.forEach((sp, sIdx) => {
+                if (sIdx > 0) runs.push({ kind: 'muted', text: sepText });
+                if (sp.del && sp.add) {
+                  runs.push({ kind: 'del', text: sp.del });
+                  runs.push({ kind: 'muted', text: ' → ' });
+                  runs.push({ kind: 'add', text: sp.add });
+                } else if (sp.del) {
+                  runs.push({ kind: 'del', text: sp.del });
+                } else {
+                  runs.push({ kind: 'add', text: sp.add });
+                }
+              });
+              mdBody = spans.map(sp => (sp.del && sp.add) ? `[- ${sp.del} -] → [+ ${sp.add} +]` : (sp.del ? `[- ${sp.del} -]` : `[+ ${sp.add} +]`)).join(sepText);
+              htmlBody = spans.map(sp => (sp.del && sp.add) ? `<span class="tok-del">${esc(sp.del)}</span> <span class="arr">→</span> <span class="tok-add">${esc(sp.add)}</span>` : (sp.del ? `<span class="tok-del">${esc(sp.del)}</span>` : `<span class="tok-add">${esc(sp.add)}</span>`)).join(sepHtml);
+            } else {
+              let mode = '=', buf = '';
+              const flush = () => {
+                if (!buf) return;
+                runs.push({ kind: mode === '-' ? 'del' : (mode === '+' ? 'add' : 'eq'), text: buf });
+                buf = '';
+              };
+              for (const op of fr.tokOps) {
+                if (op[0] !== mode) { flush(); mode = op[0]; }
+                buf += op[0] === '+' ? fr.tb[op[2]] : fr.ta[op[1]];
+              }
+              flush();
+              mdBody = formatModLineInlineMarked(fr, '[-', '-]', '[+', '+]');
+              htmlBody = unifiedCell(fr);
+            }
+            items.push({
+              rowKind: 'mod',
+              badgeKind: 'mod',
+              badgeText: `~ ${fr.field} (L${fr.lnL}→L${fr.lnR})`,
+              runs,
+              mdLine: en
+                ? `- \`[~ Modified Field ${fr.field} · Orig L${fr.lnL}→Rev L${fr.lnR}]\` ${mdBody}`
+                : `- \`[~ 修改字段 ${fr.field} · 原L${fr.lnL}→改L${fr.lnR}]\` ${mdBody}`,
+              htmlCode: htmlBody,
+            });
+          }
+        }
+      }
+
+      units.push({
+        unitKind: 'bib',
+        title: en ? `Diff #${bibSeq}` : `差异 #${bibSeq}`,
+        loc: entryLabel,
+        docPos: `${actualNo} · ${actualLines}`,
+        sec: entryTitle ? (en ? `"${entryTitle}"` : `“${entryTitle}”`) : '',
+        bibItem: it,
+        items,
+      });
+    } else {
+      // 回退：按行号组织（并提取文中显式文献编号如 [2]、\bibitem{...}）
+      lineSeq++;
+      const loc = formatBlockRange(blk);
+      const sec = findSectionLandmark(blk);
+      const refNums = [];
+      const items = [];
+
+      for (let i = blk.first; i <= blk.last; i++) {
+        const row = state.rows[i];
+        const refL = row.lnL ? extractPlainRefNumber(state.leftLines[row.lnL - 1]) : '';
+        const refR = row.lnR ? extractPlainRefNumber(state.rightLines[row.lnR - 1]) : '';
+        const refTag = refR || refL;
+        if (refTag && !refNums.includes(refTag)) refNums.push(refTag);
+
+        if (row.kind === 'del') {
+          items.push({
+            rowKind: 'del',
+            badgeKind: 'del',
+            badgeText: en
+              ? `− Orig L${row.lnL}${refL ? ' ' + stripRefPfx(refL) : ''}`
+              : `− 原L${row.lnL}${refL ? ' ' + stripRefPfx(refL) : ''}`,
+            runs: [{ kind: 'del', text: row.text || ' ' }],
+            mdLine: en
+              ? `- \`[- Deleted · Orig L${row.lnL}${refL ? ' · ' + refL : ''}]\` ${row.text}`
+              : `- \`[- 删除 · 原稿 L${row.lnL}${refL ? ' · ' + refL : ''}]\` ${row.text}`,
+            htmlCode: esc(row.text),
+          });
+        } else if (row.kind === 'add') {
+          items.push({
+            rowKind: 'add',
+            badgeKind: 'add',
+            badgeText: en
+              ? `+ Rev L${row.lnR}${refR ? ' ' + stripRefPfx(refR) : ''}`
+              : `+ 改L${row.lnR}${refR ? ' ' + stripRefPfx(refR) : ''}`,
+            runs: [{ kind: 'add', text: row.text || ' ' }],
+            mdLine: en
+              ? `- \`[+ Added · Rev L${row.lnR}${refR ? ' · ' + refR : ''}]\` ${row.text}`
+              : `- \`[+ 新增 · 修改稿 L${row.lnR}${refR ? ' · ' + refR : ''}]\` ${row.text}`,
+            htmlCode: esc(row.text),
+          });
+        } else {
+          const runs = [];
+          let mdBody = '';
+          let htmlBody = '';
+          if (inlineTrim) {
+            const spans = extractInlineDiffSpans(row);
+            spans.forEach((sp, sIdx) => {
+              if (sIdx > 0) runs.push({ kind: 'muted', text: sepText });
+              if (sp.del && sp.add) {
+                runs.push({ kind: 'del', text: sp.del });
+                runs.push({ kind: 'muted', text: ' → ' });
+                runs.push({ kind: 'add', text: sp.add });
+              } else if (sp.del) {
+                runs.push({ kind: 'del', text: sp.del });
+              } else {
+                runs.push({ kind: 'add', text: sp.add });
+              }
+            });
+            mdBody = spans.map(sp => (sp.del && sp.add) ? `[- ${sp.del} -] → [+ ${sp.add} +]` : (sp.del ? `[- ${sp.del} -]` : `[+ ${sp.add} +]`)).join(sepText);
+            htmlBody = spans.map(sp => (sp.del && sp.add) ? `<span class="tok-del">${esc(sp.del)}</span> <span class="arr">→</span> <span class="tok-add">${esc(sp.add)}</span>` : (sp.del ? `<span class="tok-del">${esc(sp.del)}</span>` : `<span class="tok-add">${esc(sp.add)}</span>`)).join(sepHtml);
+          } else {
+            let mode = '=', buf = '';
+            const flush = () => {
+              if (!buf) return;
+              runs.push({ kind: mode === '-' ? 'del' : (mode === '+' ? 'add' : 'eq'), text: buf });
+              buf = '';
+            };
+            for (const op of row.tokOps) {
+              if (op[0] !== mode) { flush(); mode = op[0]; }
+              buf += op[0] === '+' ? row.tb[op[2]] : row.ta[op[1]];
+            }
+            flush();
+            mdBody = formatModLineInlineMarked(row, '[-', '-]', '[+', '+]');
+            htmlBody = unifiedCell(row);
+          }
+          const shortRef = refTag ? ' ' + stripRefPfx(refTag) : '';
+          items.push({
+            rowKind: 'mod',
+            badgeKind: 'mod',
+            badgeText: en ? `~ L${row.lnL}→L${row.lnR}${shortRef}` : `~ 原L${row.lnL}→改L${row.lnR}${shortRef}`,
+            runs,
+            mdLine: en
+              ? `- \`[~ Modified · Orig L${row.lnL}→Rev L${row.lnR}${refTag ? ' · ' + refTag : ''}]\` ${mdBody}`
+              : `- \`[~ 修改 · 原L${row.lnL}→改L${row.lnR}${refTag ? ' · ' + refTag : ''}]\` ${mdBody}`,
+            htmlCode: htmlBody,
+          });
+        }
+      }
+
+      units.push({
+        unitKind: 'line',
+        title: en
+          ? (state.bibActive ? `Other Line Change #${lineSeq}` : `Change #${lineSeq}`)
+          : (state.bibActive ? `其他行改动 #${lineSeq}` : `改动 #${lineSeq}`),
+        loc,
+        docPos: refNums.length
+          ? (en ? `In-Doc No.: ${refNums.join(', ')}` : `文中编号：${refNums.join('、')}`)
+          : '',
+        sec,
+        lineBlock: blk,
+        items,
+      });
+    }
+  }
+  return units;
+}
+
+/**
+ * 从修改行（row.kind === 'mod'）中提取行内差异片段（剔除相同的上下文词元）：
+ * 将相邻的删改（包括中间仅隔空白符的连续改动）聚合成紧凑的 { del, add } 差异对
+ */
+function extractInlineDiffSpans(row) {
+  const rawSegs = [];
+  for (const op of row.tokOps) {
+    const kind = op[0];
+    const tok = kind === '+' ? row.tb[op[2]] : row.ta[op[1]];
+    if (rawSegs.length && rawSegs[rawSegs.length - 1].kind === kind) {
+      rawSegs[rawSegs.length - 1].text += tok;
+    } else {
+      rawSegs.push({ kind, text: tok });
+    }
+  }
+
+  // 若两处改动之间仅隔纯空白（例如 "Long Context" -> "Million Token"），合并为同一处词组差异
+  const merged = [];
+  for (let i = 0; i < rawSegs.length; i++) {
+    const cur = rawSegs[i];
+    if (
+      cur.kind === '=' &&
+      /^\s+$/.test(cur.text) &&
+      merged.length > 0 &&
+      merged[merged.length - 1].kind !== '=' &&
+      i + 1 < rawSegs.length &&
+      rawSegs[i + 1].kind !== '='
+    ) {
+      merged.push({ kind: 'bridge', text: cur.text });
+    } else {
+      merged.push(cur);
+    }
+  }
+
+  const spans = [];
+  let i = 0;
+  while (i < merged.length) {
+    if (merged[i].kind === '=') { i++; continue; }
+    let delStr = '', addStr = '';
+    while (i < merged.length && merged[i].kind !== '=') {
+      if (merged[i].kind === '-') delStr += merged[i].text;
+      else if (merged[i].kind === '+') addStr += merged[i].text;
+      else if (merged[i].kind === 'bridge') {
+        delStr += merged[i].text;
+        addStr += merged[i].text;
+      }
+      i++;
+    }
+    const d = delStr.trim(), a = addStr.trim();
+    // 若仅是空白变动，保留原始空白可视化
+    spans.push({
+      del: d || (delStr ? '␣' : ''),
+      add: a || (addStr ? '␣' : ''),
+    });
+  }
+  return spans;
+}
+
+function formatModLineInlineMarked(row, openDel, closeDel, openAdd, closeAdd) {
+  let s = '';
+  let mode = '=';
+  let buf = '';
+  const flush = () => {
+    if (!buf) return;
+    if (mode === '-') s += openDel + buf + closeDel;
+    else if (mode === '+') s += openAdd + buf + closeAdd;
+    else s += buf;
+    buf = '';
+  };
+  for (const op of row.tokOps) {
+    if (op[0] !== mode) { flush(); mode = op[0]; }
+    buf += op[0] === '+' ? row.tb[op[2]] : row.ta[op[1]];
+  }
+  flush();
+  return s;
+}
+
+/* ---------------- 零依赖高清多页 A4 PDF 生成引擎（仅包含差异部分） ---------------- */
+function base64ToUint8Array(b64) {
+  const bin = atob(b64);
+  const len = bin.length;
+  const out = new Uint8Array(len);
+  for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function drawRoundRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+/**
+ * 将一组带样式词元 [{ text, kind: 'eq'|'del'|'add'|'muted' }] 按最大像素宽度智能词级折行（英文单词不拆碎，超长公式自动字符级折行）
+ */
+function wrapStyledRuns(ctx, runs, maxWidth, fontStr) {
+  ctx.font = fontStr;
+  const lines = [[]];
+  let curW = 0;
+
+  const pushPiece = (kind, text, w) => {
+    const curLine = lines[lines.length - 1];
+    if (curLine.length && curLine[curLine.length - 1].kind === kind) {
+      curLine[curLine.length - 1].text += text;
+      curLine[curLine.length - 1].width += w;
+    } else {
+      curLine.push({ kind, text, width: w });
+    }
+    curW += w;
+  };
+
+  for (let rIdx = 0; rIdx < runs.length; rIdx++) {
+    const run = runs[rIdx];
+    // 相邻的删除块与新增块之间插入极窄空白分隔，避免红绿胶囊紧贴粘连
+    if (rIdx > 0 && ((runs[rIdx - 1].kind === 'del' && run.kind === 'add') || (runs[rIdx - 1].kind === 'add' && run.kind === 'del'))) {
+      const spW = ctx.measureText(' ').width * 0.65;
+      if (curW + spW <= maxWidth) pushPiece('muted', ' ', spW);
+    }
+
+    const pieces = String(run.text || '').match(/\n|\s+|[A-Za-z0-9_\\{}^$%~.=-]+|./gu) || [];
+    for (const pc of pieces) {
+      if (pc === '\n') {
+        lines.push([]);
+        curW = 0;
+        continue;
+      }
+      const pw = ctx.measureText(pc).width;
+      if (curW + pw <= maxWidth) {
+        pushPiece(run.kind, pc, pw);
+      } else if (pw <= maxWidth) {
+        // 整词换到下一行（若当前是行首空白则略过前导空格）
+        lines.push([]);
+        curW = 0;
+        if (!/^\s+$/.test(pc)) pushPiece(run.kind, pc, pw);
+      } else {
+        // 单个超长 token 超过整行宽度时退回字符级折行
+        for (const ch of Array.from(pc)) {
+          const cw = ctx.measureText(ch).width;
+          if (curW + cw > maxWidth && curW > 0) {
+            lines.push([]);
+            curW = 0;
+          }
+          pushPiece(run.kind, ch, cw);
+        }
+      }
+    }
+  }
+  return lines;
+}
+
+/**
+ * 将多张 A4 JPEG 页面流封装为标准 PDF 1.4 二进制（DCTDecode 原生嵌入，离线零外部依赖）
+ */
+function packJpegPagesToPdf(pageJpegs, pxW, pxH) {
+  const PT_W = '595.28';
+  const PT_H = '841.89';
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushBytes = (u8) => { chunks.push(u8); offset += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  const P = pageJpegs.length;
+  const totalObjs = 2 + P * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+
+  // PDF Header + binary marker
+  pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  const kids = [];
+  for (let p = 0; p < P; p++) kids.push(`${3 + p * 3} 0 R`);
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${P} >>\nendobj\n`);
+
+  for (let p = 0; p < P; p++) {
+    const pageId = 3 + p * 3;
+    const contentId = pageId + 1;
+    const imgId = pageId + 2;
+    const jpeg = pageJpegs[p];
+
+    offsets[pageId] = offset;
+    pushStr(
+      `${pageId} 0 obj\n` +
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PT_W} ${PT_H}] ` +
+      `/Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\n` +
+      `endobj\n`
+    );
+
+    const cs = enc.encode(`q\n${PT_W} 0 0 ${PT_H} 0 0 cm\n/Im0 Do\nQ\n`);
+    offsets[contentId] = offset;
+    pushStr(`${contentId} 0 obj\n<< /Length ${cs.length} >>\nstream\n`);
+    pushBytes(cs);
+    pushStr('\nendstream\nendobj\n');
+
+    offsets[imgId] = offset;
+    pushStr(
+      `${imgId} 0 obj\n` +
+      `<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\n` +
+      `stream\n`
+    );
+    pushBytes(jpeg);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefOffset = offset;
+  pushStr(`xref\n0 ${totalObjs + 1}\n`);
+  pushStr('0000000000 65535 f \n');
+  for (let id = 1; id <= totalObjs; id++) {
+    pushStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(
+    `trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\n` +
+    `startxref\n${xrefOffset}\n%%EOF\n`
+  );
+
+  const pdf = new Uint8Array(offset);
+  let pos = 0;
+  for (const c of chunks) { pdf.set(c, pos); pos += c.length; }
+  return pdf;
+}
+
+/**
+ * 渲染仅含差异部分的 A4 多页 PDF（返回 { pdfBytes, pageDataUrls, filename, mime }）
+ */
+function buildDiffOnlyPdf(inlineTrim, baseName) {
+  // A4 @ ~216 DPI (3x 595x842 pt)
+  const SCALE = 3;
+  const LW = 595;
+  const LH = 842;
+  const PW = LW * SCALE;
+  const PH = LH * SCALE;
+
+  const MX = 36;
+  const CW = LW - MX * 2; // 523 pt
+  const TOP_Y = 36;
+  const BOT_LIMIT = LH - 42;
+
+  const SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Courier New", monospace';
+  const CODE_FONT = `10.5px ${MONO}`;
+  const LINE_H = 16.5;
+  const BADGE_COL_W = 158;
+  const CODE_MAX_W = CW - 24 - BADGE_COL_W - 10;
+
+  const measureCanvas = document.createElement('canvas');
+  measureCanvas.width = 64;
+  measureCanvas.height = 64;
+  const mctx = measureCanvas.getContext('2d');
+
+  // 1. 预先测量每个导出单元（优先 Bib 条目，无则按行号）的高度
+  const rawUnits = buildUnifiedDiffUnits(inlineTrim);
+  const preparedBlocks = rawUnits.map((u) => {
+    const items = u.items.map((it) => {
+      const wrappedLines = wrapStyledRuns(mctx, it.runs, CODE_MAX_W, CODE_FONT);
+      const itemH = Math.max(24, wrappedLines.length * LINE_H + 10);
+      return {
+        badgeText: it.badgeText,
+        badgeKind: it.badgeKind,
+        wrappedLines,
+        itemH,
+        rowKind: it.rowKind,
+      };
+    });
+    const hdrH = (u.sec && u.docPos) ? 40 : 26;
+    return { title: u.title, loc: u.loc, docPos: u.docPos || '', sec: u.sec, hdrH, unitKind: u.unitKind, items };
+  });
+
+  // 2. 智能分页（避免单条差异被腰斩跨页）
+  const pages = [];
+  let curPage = { isFirst: true, blocks: [] };
+  pages.push(curPage);
+  let y = TOP_Y + 86; // 首页留出顶部报告总览卡片
+
+  const startNewPage = () => {
+    curPage = { isFirst: false, blocks: [] };
+    pages.push(curPage);
+    y = TOP_Y + 26; // 续页顶部留迷你眉题
+  };
+
+  for (const pb of preparedBlocks) {
+    const hdrH = pb.hdrH;
+    const firstItemH = pb.items.length ? pb.items[0].itemH : 24;
+    if (y + hdrH + firstItemH + 8 > BOT_LIMIT) {
+      startNewPage();
+    }
+
+    let slice = { title: pb.title, loc: pb.loc, docPos: pb.docPos, sec: pb.sec, hdrH, unitKind: pb.unitKind, cont: false, items: [] };
+    curPage.blocks.push(slice);
+    y += hdrH;
+
+    for (let idx = 0; idx < pb.items.length; idx++) {
+      const it = pb.items[idx];
+      if (y + it.itemH > BOT_LIMIT && slice.items.length > 0) {
+        y += 10;
+        startNewPage();
+        slice = { title: isEn() ? `${pb.title} (cont.)` : `${pb.title}（续）`, loc: pb.loc, docPos: pb.docPos, sec: pb.sec, hdrH, unitKind: pb.unitKind, cont: true, items: [] };
+        curPage.blocks.push(slice);
+        y += hdrH;
+      }
+      slice.items.push(it);
+      y += it.itemH;
+    }
+    y += 10; // 卡片间距
+  }
+
+  // 3. 逐页高清光栅化并编码 JPEG
+  const en = isEn();
+  const defOrig = en ? 'Original' : '原始稿';
+  const defRev = en ? 'Revised' : '修改稿';
+  const pageDataUrls = [];
+  const pageJpegs = [];
+  const s = state.stats;
+
+  pages.forEach((pg, pIdx) => {
+    const cv = document.createElement('canvas');
+    cv.width = PW;
+    cv.height = PH;
+    const ctx = cv.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+
+    // 纸面白底
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, LW, LH);
+
+    let cy = TOP_Y;
+    if (pg.isFirst) {
+      // 首页报告头部卡片
+      drawRoundRectPath(ctx, MX, cy, CW, 74, 7);
+      ctx.fillStyle = '#f7f9fc';
+      ctx.fill();
+      ctx.strokeStyle = '#dde2ec';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // 左侧翡绿装饰竖条
+      drawRoundRectPath(ctx, MX, cy, 4.5, 74, 2);
+      ctx.fillStyle = '#0d7a5f';
+      ctx.fill();
+
+      ctx.fillStyle = '#1c2230';
+      ctx.font = `700 15px ${SANS}`;
+      ctx.textBaseline = 'top';
+      const pdfHeading = en
+        ? (state.bibActive
+            ? (state.lineBlockCount > 0 ? 'BibTeX Diff Result (Entry-First + Line Fallback Report)' : 'BibTeX Diff Result (Diff-Only Entry Report)')
+            : 'References Diff Result (Line-Number Fallback Report)')
+        : (state.bibActive
+            ? (state.lineBlockCount > 0 ? 'BibTeX Diff Result（优先按 Bib 条目 + 行级回退报告）' : 'BibTeX Diff Result（仅差异条目报告）')
+            : '参考文献 Diff Result（无 Bib 条目 · 按行号展示报告）');
+      ctx.fillText(pdfHeading, MX + 16, cy + 11);
+
+      ctx.fillStyle = '#687282';
+      ctx.font = `400 9.6px ${SANS}`;
+      const modeNote = en
+        ? (state.bibActive
+            ? 'Grouped by BibTeX entries · identical entries & fields omitted'
+            : (inlineTrim ? 'Unchanged lines & identical inline text omitted' : 'Unchanged lines omitted (full modified lines preserved)'))
+        : (state.bibActive
+            ? '已按 BibTeX 文献条目聚合对比，相同条目与未改字段均已剔除'
+            : (inlineTrim ? '已省略全部未改动行及同行相同文字' : '已省略全部未改动行（保留改动所在整行）'));
+      let heroSub = `${state.nameL || defOrig}  →  ${state.nameR || defRev}   ·   ${modeNote}`;
+      const maxHeroSubW = CW - 32;
+      while (heroSub.length > 12 && ctx.measureText(heroSub).width > maxHeroSubW) {
+        heroSub = heroSub.slice(0, -2) + '…';
+      }
+      ctx.fillText(heroSub, MX + 16, cy + 32);
+
+      // 统计徽章行
+      const bs = state.bibStats;
+      const chips = state.bibActive
+        ? (en
+            ? [
+                { t: 'Bib Entry Priority', bg: '#eef2ff', fg: '#2b47d8' },
+                { t: `+${bs.add} added`, bg: '#eff8f1', fg: '#14763c' },
+                { t: `−${bs.del} deleted`, bg: '#fdf2f1', fg: '#a02318' },
+                { t: `~${bs.mod} modified`, bg: '#fdf7e8', fg: '#8a5c0a' },
+                ...(state.lineBlockCount > 0 ? [{ t: `+${state.lineBlockCount} line fallback`, bg: '#f1f5f9', fg: '#475569' }] : []),
+              ]
+            : [
+                { t: '优先按 Bib 条目展示', bg: '#eef2ff', fg: '#2b47d8' },
+                { t: `+${bs.add} 新增条目`, bg: '#eff8f1', fg: '#14763c' },
+                { t: `−${bs.del} 删除条目`, bg: '#fdf2f1', fg: '#a02318' },
+                { t: `~${bs.mod} 修改条目`, bg: '#fdf7e8', fg: '#8a5c0a' },
+                ...(state.lineBlockCount > 0 ? [{ t: `+${state.lineBlockCount} 处行级回退`, bg: '#f1f5f9', fg: '#475569' }] : []),
+              ])
+        : (en
+            ? [
+                { t: `${state.blocks.length} change(s)`, bg: '#eef2ff', fg: '#2b47d8' },
+                { t: `+${s.add} line(s) added`, bg: '#eff8f1', fg: '#14763c' },
+                { t: `−${s.del} line(s) deleted`, bg: '#fdf2f1', fg: '#a02318' },
+                { t: `~${s.mod} line(s) modified`, bg: '#fdf7e8', fg: '#8a5c0a' },
+              ]
+            : [
+                { t: `共 ${state.blocks.length} 处改动`, bg: '#eef2ff', fg: '#2b47d8' },
+                { t: `+${s.add} 行新增`, bg: '#eff8f1', fg: '#14763c' },
+                { t: `−${s.del} 行删除`, bg: '#fdf2f1', fg: '#a02318' },
+                { t: `~${s.mod} 行修改`, bg: '#fdf7e8', fg: '#8a5c0a' },
+              ]);
+      let cx = MX + 16;
+      ctx.font = `600 9.2px ${SANS}`;
+      for (const ch of chips) {
+        const tw = ctx.measureText(ch.t).width + 14;
+        drawRoundRectPath(ctx, cx, cy + 50, tw, 16, 8);
+        ctx.fillStyle = ch.bg;
+        ctx.fill();
+        ctx.fillStyle = ch.fg;
+        ctx.fillText(ch.t, cx + 7, cy + 53);
+        cx += tw + 7;
+      }
+      cy += 86;
+    } else {
+      // 续页眉题
+      ctx.fillStyle = '#8a93a1';
+      ctx.font = `500 9.5px ${SANS}`;
+      ctx.textBaseline = 'top';
+      const contHeader = en
+        ? `BibTeX Diff Result (Diff-Only) · ${state.nameL || defOrig} → ${state.nameR || defRev}`
+        : `BibTeX Diff Result（仅差异部分） · ${state.nameL || defOrig} → ${state.nameR || defRev}`;
+      ctx.fillText(contHeader, MX, cy);
+      ctx.strokeStyle = '#e6e9ef';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(MX, cy + 16);
+      ctx.lineTo(MX + CW, cy + 16);
+      ctx.stroke();
+      cy += 26;
+    }
+
+    // 绘制本页所有改动块卡片
+    for (const blk of pg.blocks) {
+      const hdrH = blk.hdrH || 26;
+      const itemsH = blk.items.reduce((acc, it) => acc + it.itemH, 0);
+      const cardH = hdrH + itemsH;
+
+      drawRoundRectPath(ctx, MX, cy, CW, cardH, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // 卡片表头（同时展示：差异序号 + Bib条目/行号 + 文中实际条目编号与实际起止行号）
+      ctx.save();
+      drawRoundRectPath(ctx, MX, cy, CW, cardH, 6);
+      ctx.clip();
+      ctx.fillStyle = '#f5f7fb';
+      ctx.fillRect(MX, cy, CW, hdrH);
+
+      ctx.strokeStyle = '#e6e9ef';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(MX, cy + hdrH);
+      ctx.lineTo(MX + CW, cy + hdrH);
+      ctx.stroke();
+
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 10.2px ${SANS}`;
+      ctx.fillStyle = '#0d7a5f';
+      ctx.fillText(blk.title, MX + 12, cy + 12.5);
+      const titleW = ctx.measureText(blk.title).width;
+
+      // 先完整测量并绘制右上角的「文中实际条目编号 + 实际起止行号」（绝不截断！）
+      const rightTag = blk.docPos || (!blk.sec ? '' : '');
+      let rightReservedW = 0;
+      if (rightTag) {
+        ctx.font = `600 8.9px ${SANS}`;
+        const rw = ctx.measureText(rightTag).width;
+        rightReservedW = rw + 22;
+        drawRoundRectPath(ctx, MX + CW - 16 - rw, cy + 4.5, rw + 8, 15.5, 3.5);
+        ctx.fillStyle = '#e8f6f2';
+        ctx.fill();
+        ctx.fillStyle = '#0b6851';
+        ctx.fillText(rightTag, MX + CW - 12 - rw, cy + 12.5);
+      }
+
+      ctx.font = blk.unitKind === 'bib' ? `600 9.4px ${MONO}` : `500 9.4px ${SANS}`;
+      ctx.fillStyle = '#1c2230';
+      const locX = MX + 18 + titleW;
+      const maxLocW = (MX + CW - 12 - rightReservedW) - locX;
+      let locStr = blk.loc;
+      while (locStr.length > 8 && ctx.measureText(locStr).width > maxLocW) {
+        locStr = locStr.slice(0, -2) + '…';
+      }
+      ctx.fillText(locStr, locX, cy + 12.5);
+
+      // 第二行副标题：展示文献标题或章节锚点（绝不与第一行编号挤压重叠）
+      if (hdrH > 26 && blk.sec) {
+        ctx.font = `400 8.9px ${SANS}`;
+        ctx.fillStyle = '#687282';
+        let subStr = en
+          ? `${blk.unitKind === 'bib' ? 'Title' : 'Context'}: ${blk.sec}`
+          : `${blk.unitKind === 'bib' ? '文献标题' : '上下文'}：${blk.sec}`;
+        const maxSubW = CW - 24;
+        while (subStr.length > 6 && ctx.measureText(subStr).width > maxSubW) {
+          subStr = subStr.slice(0, -2) + '…';
+        }
+        ctx.fillText(subStr, MX + 12, cy + 30.5);
+      }
+
+      // 逐条差异行
+      let iy = cy + hdrH;
+      blk.items.forEach((it, idx) => {
+        if (it.rowKind === 'del') {
+          ctx.fillStyle = '#fdf6f5';
+          ctx.fillRect(MX, iy, CW, it.itemH);
+        } else if (it.rowKind === 'add') {
+          ctx.fillStyle = '#f4fbf6';
+          ctx.fillRect(MX, iy, CW, it.itemH);
+        }
+        if (idx > 0) {
+          ctx.strokeStyle = '#eef1f6';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(MX, iy);
+          ctx.lineTo(MX + CW, iy);
+          ctx.stroke();
+        }
+
+        // 左侧类型徽章（超长自定义字段名自动裁剪，绝不越界侵入右侧代码列）
+        const bColors = it.badgeKind === 'del'
+          ? { bg: '#f7d0ca', fg: '#9c1f14' }
+          : (it.badgeKind === 'add' ? { bg: '#cdecd6', fg: '#136b3a' } : { bg: '#f6e6be', fg: '#7c5208' });
+        ctx.font = `600 8.6px ${MONO}`;
+        const maxBadgeTextW = BADGE_COL_W - 16;
+        let bTxt = it.badgeText;
+        while (bTxt.length > 6 && ctx.measureText(bTxt).width > maxBadgeTextW) {
+          bTxt = bTxt.slice(0, -2) + '…';
+        }
+        const bw = Math.min(BADGE_COL_W - 6, ctx.measureText(bTxt).width + 10);
+        drawRoundRectPath(ctx, MX + 10, iy + 5, bw, 14, 3.5);
+        ctx.fillStyle = bColors.bg;
+        ctx.fill();
+        ctx.fillStyle = bColors.fg;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bTxt, MX + 15, iy + 12.2);
+
+        // 右侧代码/差异词元流
+        ctx.font = CODE_FONT;
+        ctx.textBaseline = 'top';
+        const codeX0 = MX + 14 + BADGE_COL_W;
+        it.wrappedLines.forEach((lineRuns, lIdx) => {
+          let rx = codeX0;
+          const ry = iy + 5 + lIdx * LINE_H;
+          for (const seg of lineRuns) {
+            if (seg.kind === 'del') {
+              drawRoundRectPath(ctx, rx - 1, ry - 0.5, seg.width + 2, 13.5, 2);
+              ctx.fillStyle = '#f7d0ca';
+              ctx.fill();
+              ctx.fillStyle = '#9c1f14';
+              ctx.fillText(seg.text, rx, ry + 1);
+              // 删除线
+              ctx.strokeStyle = 'rgba(156,31,20,0.68)';
+              ctx.lineWidth = 0.85;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry + 6.8);
+              ctx.lineTo(rx + seg.width, ry + 6.8);
+              ctx.stroke();
+            } else if (seg.kind === 'add') {
+              drawRoundRectPath(ctx, rx - 1, ry - 0.5, seg.width + 2, 13.5, 2);
+              ctx.fillStyle = '#cdecd6';
+              ctx.fill();
+              ctx.fillStyle = '#136b3a';
+              ctx.fillText(seg.text, rx, ry + 1);
+            } else if (seg.kind === 'muted') {
+              ctx.fillStyle = '#8a93a1';
+              ctx.fillText(seg.text, rx, ry + 1);
+            } else {
+              ctx.fillStyle = '#252a37';
+              ctx.fillText(seg.text, rx, ry + 1);
+            }
+            rx += seg.width;
+          }
+        });
+
+        iy += it.itemH;
+      });
+      ctx.restore();
+
+      // 卡片外边框
+      drawRoundRectPath(ctx, MX, cy, CW, cardH, 6);
+      ctx.strokeStyle = '#dfe3ec';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      cy += cardH + 10;
+    }
+
+    // 页脚页码
+    ctx.fillStyle = '#969fad';
+    ctx.font = `400 9px ${MONO}`;
+    ctx.textBaseline = 'top';
+    const footL = 'Generated by BibTeX Diff (Entry-First Diff Result)';
+    const footR = `Page ${pIdx + 1} / ${pages.length}`;
+    ctx.fillText(footL, MX, LH - 26);
+    ctx.fillText(footR, MX + CW - ctx.measureText(footR).width, LH - 26);
+
+    const dataUrl = cv.toDataURL('image/jpeg', 0.93);
+    pageDataUrls.push(dataUrl);
+    pageJpegs.push(base64ToUint8Array(dataUrl.split(',')[1]));
+  });
+
+  const pdfBytes = packJpegPagesToPdf(pageJpegs, PW, PH);
+  return {
+    content: pdfBytes,
+    pageDataUrls,
+    pageCount: pages.length,
+    filename: `${baseName}-diff-only.pdf`,
+    mime: 'application/pdf',
+  };
+}
+
+/* ---------------- 生成 5 类「仅包含差异部分」的 Diff Result ---------------- */
+function buildDiffOnlyResult(fmt, inlineTrim) {
+  if (!state.hasResult || !state.blocks.length) {
+    return { content: '', filename: 'diff-result.txt', mime: 'text/plain;charset=utf-8' };
+  }
+
+  const baseName = (state.nameR || state.nameL || 'document')
+    .replace(/\.(tex|bib|txt|ltx)$/i, '')
+    .replace(/[^a-zA-Z0-9_\u4e00-\u9fa5-]+/g, '_') || 'latex';
+  const s = state.stats;
+  const bs = state.bibStats;
+
+  // 0. 独立多页高清 A4 PDF 差异报告 (.pdf)
+  if (fmt === 'pdf') {
+    return buildDiffOnlyPdf(inlineTrim, baseName);
+  }
+
+  const en = isEn();
+  const defOrig = en ? 'Original' : '原始稿';
+  const defRev = en ? 'Revised' : '修改稿';
+  const units = buildUnifiedDiffUnits(inlineTrim);
+  const summaryLine = en
+    ? (state.bibActive
+        ? `BibTeX Entry Priority (+${bs.add} added · −${bs.del} deleted · ~${bs.mod} modified${state.lineBlockCount ? ` · plus ${state.lineBlockCount} non-Bib line change block(s)` : ''}) · **All identical content omitted**`
+        : `Total **${state.blocks.length}** change(s) (+${s.add} line(s) added · −${s.del} line(s) deleted · ~${s.mod} line(s) modified) · **All identical content omitted**`)
+    : (state.bibActive
+        ? `优先按 BibTeX 条目展示（+${bs.add} 新增条目 · −${bs.del} 删除条目 · ~${bs.mod} 修改条目${state.lineBlockCount ? ` · 另有 ${state.lineBlockCount} 处非条目行级改动` : ''}）· **所有相同内容已省略**`
+        : `共 **${state.blocks.length}** 处改动（+${s.add} 行新增 · −${s.del} 行删除 · ~${s.mod} 行修改）· **所有相同内容已省略**`);
+
+  // 1. 清晰可读差异清单 (.md) —— 优先按 Bib 条目，没有则按行号
+  if (fmt === 'md') {
+    const heading = en
+      ? (state.bibActive ? '# BibTeX Diff Result (Diff-Only · Entry-First)' : '# References Diff Result (Diff-Only · Line Fallback)')
+      : (state.bibActive ? '# BibTeX / LaTeX Diff Result（仅差异部分 · 条目优先）' : '# LaTeX Diff Result（仅差异部分）');
+    const lines = [
+      heading,
+      en
+        ? `> Compared Files: \`${state.nameL || defOrig}\` → \`${state.nameR || defRev}\`  `
+        : `> 对比文件：\`${state.nameL || defOrig}\` → \`${state.nameR || defRev}\`  `,
+      en
+        ? `> Diff Summary: ${summaryLine}`
+        : `> 差异统计：${summaryLine}`,
+      ``,
+    ];
+
+    for (const u of units) {
+      if (u.unitKind === 'bib') {
+        lines.push(
+          en
+            ? `## ${u.title} · \`${u.loc}\` (${u.docPos})${u.sec ? ` ${u.sec}` : ''}`
+            : `## ${u.title} · \`${u.loc}\`（${u.docPos}）${u.sec ? ` ${u.sec}` : ''}`
+        );
+      } else {
+        const parenOpen = en ? ' (' : '（';
+        const parenClose = en ? ')' : '）';
+        lines.push(`## ${u.title}${parenOpen}${u.loc}${u.docPos ? ` · ${u.docPos}` : ''}${u.sec ? ` · \`${u.sec}\`` : ''}${parenClose}`);
+      }
+      for (const it of u.items) lines.push(it.mdLine);
+      lines.push('');
+    }
+
+    return {
+      content: lines.join('\n').trimEnd() + '\n',
+      filename: `${baseName}-diff-only.md`,
+      mime: 'text/markdown;charset=utf-8',
+    };
+  }
+
+  // 2. 独立单文件彩色可视化差异报告 (.html) —— 优先按 Bib 条目，没有则按行号
+  if (fmt === 'html') {
+    const cards = units.map((u) => {
+      const rowsHtml = u.items.map((it) => {
+        return `<div class="item ${it.rowKind}"><span class="badge ${it.badgeKind}">${esc(it.badgeText)}</span><code>${it.htmlCode}</code></div>`;
+      }).join('');
+      const locHtml = u.unitKind === 'bib' ? `<code style="font-weight:700;color:#1c2230">${esc(u.loc)}</code>` : `<span>${esc(u.loc)}</span>`;
+      const posHtml = u.docPos ? `<span class="chip" style="background:#e8f6f2;color:#0b6851;font-size:11px">${esc(u.docPos)}</span>` : '';
+      return `<section class="card"><header><strong>${esc(u.title)}</strong>${locHtml}${posHtml}${u.sec ? `<span class="sec">${esc(u.sec)}</span>` : ''}</header><div class="rows">${rowsHtml}</div></section>`;
+    }).join('\n');
+
+    const chipsHtml = state.bibActive
+      ? (en
+          ? `<span class="chip">📚 Bib Entry Priority</span><span class="chip add">+${bs.add} added</span><span class="chip del">−${bs.del} deleted</span><span class="chip mod">~${bs.mod} modified</span>${state.lineBlockCount ? `<span class="chip">+${state.lineBlockCount} line fallback</span>` : ''}`
+          : `<span class="chip">📚 Bib 条目优先</span><span class="chip add">+${bs.add} 新增条目</span><span class="chip del">−${bs.del} 删除条目</span><span class="chip mod">~${bs.mod} 修改条目</span>${state.lineBlockCount ? `<span class="chip">+${state.lineBlockCount} 处行级回退</span>` : ''}`)
+      : (en
+          ? `<span class="chip">${state.blocks.length} change(s)</span><span class="chip add">+${s.add} line(s) added</span><span class="chip del">−${s.del} line(s) deleted</span><span class="chip mod">~${s.mod} line(s) modified</span>`
+          : `<span class="chip">共 ${state.blocks.length} 处改动</span><span class="chip add">+${s.add} 行新增</span><span class="chip del">−${s.del} 行删除</span><span class="chip mod">~${s.mod} 行修改</span>`);
+
+    const htmlTitle = en
+      ? (state.bibActive ? 'BibTeX Diff Result (Entry-First Diff Report)' : 'References Diff Result (Diff-Only Report)')
+      : (state.bibActive ? 'BibTeX / LaTeX Diff Result（优先按 Bib 条目报告）' : 'LaTeX Diff Result（仅差异部分报告）');
+    const htmlSub = en
+      ? `${esc(state.nameL || defOrig)} → ${esc(state.nameR || defRev)} · All identical entries and unchanged content omitted`
+      : `${esc(state.nameL || defOrig)} → ${esc(state.nameR || defRev)} · 所有相同的条目与未改动内容均已剔除`;
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="${en ? 'en' : 'zh-CN'}">
+<head>
+<meta charset="UTF-8">
+<title>Diff Result — ${esc(state.nameL || defOrig)} vs ${esc(state.nameR || defRev)}</title>
+<style>
+  body{margin:0;padding:28px 20px;background:#f4f6f8;color:#1c2230;font:13.5px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+  .wrap{max-width:920px;margin:0 auto}
+  .hero{background:#fff;border:1px solid #e3e7ef;border-radius:10px;padding:16px 20px;margin-bottom:16px}
+  .hero h1{margin:0 0 6px;font-size:18px}
+  .hero p{margin:0;color:#687282;font-size:12.5px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#eef2ff;color:#2b47d8}
+  .chip.add{background:#eff8f1;color:#14763c}.chip.del{background:#fdf2f1;color:#a02318}.chip.mod{background:#fdf7e8;color:#8a5c0a}
+  .card{background:#fff;border:1px solid #e3e7ef;border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#fafbfd;border-bottom:1px solid #e9ecf2;font-size:12px;color:#555f70}
+  .card header strong{color:#0d7a5f;font-size:12.5px}
+  .card header .sec{margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#848e9f}
+  .item{display:flex;align-items:baseline;gap:10px;padding:7px 14px;border-bottom:1px solid #f2f4f8}
+  .item:last-child{border-bottom:0}
+  .item.del{background:#fdf5f4}.item.add{background:#f3faf5}
+  .badge{flex:none;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 7px;border-radius:5px}
+  .badge.del{background:#f7d0ca;color:#9c1f14}.badge.add{background:#cdecd6;color:#136b3a}.badge.mod{background:#f6e6be;color:#7c5208}
+  code{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .tok-del,.t-del{background:#f7d0ca;color:#9c1f14;text-decoration:line-through;padding:1px 4px;border-radius:3px}
+  .tok-add,.t-ins{background:#cdecd6;color:#136b3a;padding:1px 4px;border-radius:3px;font-weight:600}
+  .arr{color:#8a93a1;padding:0 2px}.sep{color:#a0a8b5;padding:0 6px}
+  @media print{body{background:#fff;padding:0}.card,.hero{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>${htmlTitle}</h1>
+    <p>${htmlSub}</p>
+    <div class="chips">${chipsHtml}</div>
+  </div>
+  ${cards}
+</div>
+</body>
+</html>\n`;
+
+    return {
+      content: htmlDoc,
+      filename: `${baseName}-diff-only.html`,
+      mime: 'text/html;charset=utf-8',
+    };
+  }
+
+  // 3. Bib 仅差异 (.bib) / 文本仅差异 (.txt / .tex)
+  if (fmt === 'tex') {
+    if (state.bibActive && state.lineBlockCount === 0) {
+      const out = en
+        ? [
+            '% BibTeX Diff Result (Diff-Only: only added/modified/deleted entries; identical entries omitted)',
+            `% Compared: ${state.nameL || 'original.bib'} -> ${state.nameR || 'revised.bib'}`,
+            '',
+          ]
+        : [
+            '% BibTeX Diff Result（仅包含新增/修改/删除的差异条目，未改动条目已剔除）',
+            `% 对比：${state.nameL || 'original.bib'} -> ${state.nameR || 'revised.bib'}`,
+            '',
+          ];
+      for (const u of units) {
+        const it = u.bibItem;
+        if (it.kind === 'add') {
+          out.push(
+            en
+              ? `% === [${u.title}] + Added Entry: @${it.eR.rawType}{${it.eR.key}} | ${u.docPos} ===`
+              : `% === [${u.title}] + 新增条目: @${it.eR.rawType}{${it.eR.key}} | ${u.docPos} ===`
+          );
+          out.push(it.eR.rawText);
+        } else if (it.kind === 'del') {
+          out.push(
+            en
+              ? `% === [${u.title}] - Deleted Entry: @${it.eL.rawType}{${it.eL.key}} | ${u.docPos} ===`
+              : `% === [${u.title}] - 删除条目: @${it.eL.rawType}{${it.eL.key}} | ${u.docPos} ===`
+          );
+          for (const ln of it.eL.rawText.split('\n')) out.push(`% - ${ln}`);
+        } else {
+          out.push(
+            en
+              ? `% === [${u.title}] ~ Modified Entry: ${u.loc} | ${u.docPos} (Changed fields: ${it.changedFields.join(', ')}) ===`
+              : `% === [${u.title}] ~ 修改条目: ${u.loc} | ${u.docPos}（变动字段: ${it.changedFields.join(', ')}） ===`
+          );
+          for (const fr of it.fieldRows) {
+            if (fr.status === 'eq') continue;
+            if (fr.status === 'del') {
+              out.push(en ? `%   [- ${fr.field} · Orig L${fr.lnL}]: ${fr.valL}` : `%   [- ${fr.field} · 原L${fr.lnL}]: ${fr.valL}`);
+            } else if (fr.status === 'add') {
+              out.push(en ? `%   [+ ${fr.field} · Rev L${fr.lnR}]: ${fr.valR}` : `%   [+ ${fr.field} · 改L${fr.lnR}]: ${fr.valR}`);
+            } else {
+              const spans = extractInlineDiffSpans(fr);
+              const desc = inlineTrim
+                ? spans.map(sp => `${sp.del ? '[-' + sp.del + '-]' : ''}${sp.del && sp.add ? ' -> ' : ''}${sp.add ? '[+' + sp.add + '+]' : ''}`).join(' ; ')
+                : `${fr.valL}  =>  ${fr.valR}`;
+              out.push(
+                en
+                  ? `%   [~ ${fr.field} · Orig L${fr.lnL}->Rev L${fr.lnR}]: ${desc}`
+                  : `%   [~ ${fr.field} · 原L${fr.lnL}->改L${fr.lnR}]: ${desc}`
+              );
+            }
+          }
+          out.push(it.eR.rawText);
+        }
+        out.push('');
+      }
+      return {
+        content: out.join('\n').trimEnd() + '\n',
+        filename: `${baseName}-diff-only.bib`,
+        mime: 'application/x-bibtex;charset=utf-8',
+      };
+    }
+
+    const out = en
+      ? [
+          '% Bib / References Diff Result (Diff-Only: all unchanged content omitted)',
+          `% Compared: ${state.nameL || 'original.txt'} -> ${state.nameR || 'revised.txt'}`,
+          '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
+          '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
+          '',
+        ]
+      : [
+          '% LaTeX / Bib Diff Result（仅包含差异部分，已剔除所有未改动内容）',
+          `% 对比：${state.nameL || 'original.tex'} -> ${state.nameR || 'revised.tex'}`,
+          '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
+          '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
+          '',
+        ];
+
+    for (const u of units) {
+      out.push(`% === ${u.title}: ${u.loc}${u.docPos ? ' | ' + u.docPos : ''}${u.sec ? ' | ' + u.sec : ''} ===`);
+      if (u.unitKind === 'bib') {
+        const it = u.bibItem;
+        if (it.kind === 'add') out.push(`\\DIFadd{${it.eR.rawText}}`);
+        else if (it.kind === 'del') out.push(`\\DIFdel{${it.eL.rawText}}`);
+        else {
+          for (const fr of it.fieldRows) {
+            if (fr.status === 'eq') continue;
+            if (fr.status === 'add') out.push(`% [${fr.field}]\n\\DIFadd{${fr.valR}}`);
+            else if (fr.status === 'del') out.push(`% [${fr.field}]\n\\DIFdel{${fr.valL}}`);
+            else if (inlineTrim) {
+              const spans = extractInlineDiffSpans(fr);
+              out.push(`% [${fr.field}] ` + spans.map(sp => `${sp.del ? '\\DIFdel{' + sp.del + '}' : ''}${sp.add ? '\\DIFadd{' + sp.add + '}' : ''}`).join(' '));
+            } else {
+              out.push(`% [${fr.field}] ` + formatModLineInlineMarked(fr, '\\DIFdel{', '}', '\\DIFadd{', '}'));
+            }
+          }
+        }
+      } else {
+        const blk = u.lineBlock;
+        for (let i = blk.first; i <= blk.last; i++) {
+          const row = state.rows[i];
+          if (row.kind === 'del') out.push(`\\DIFdel{${row.text}}`);
+          else if (row.kind === 'add') out.push(`\\DIFadd{${row.text}}`);
+          else if (inlineTrim) {
+            const spans = extractInlineDiffSpans(row);
+            out.push(spans.map(sp => `${sp.del ? '\\DIFdel{' + sp.del + '}' : ''}${sp.add ? '\\DIFadd{' + sp.add + '}' : ''}`).join(' % …\n'));
+          } else {
+            out.push(formatModLineInlineMarked(row, '\\DIFdel{', '}', '\\DIFadd{', '}'));
+          }
+        }
+      }
+      out.push('');
+    }
+
+    return {
+      content: out.join('\n').trimEnd() + '\n',
+      filename: `${baseName}-diff-only.tex`,
+      mime: 'text/x-tex;charset=utf-8',
+    };
+  }
+
+  // 4. 标准零上下文 Unified Patch (.diff, -U0) —— 优先按 Bib 条目标注块头，无则按行号
+  const pLines = [
+    `--- a/${state.nameL || 'original'}`,
+    `+++ b/${state.nameR || 'revised'}`,
+  ];
+  for (const u of units) {
+    if (u.unitKind === 'bib') {
+      const it = u.bibItem;
+      if (it.kind === 'add') {
+        const rLines = it.eR.rawText.split('\n');
+        pLines.push(`@@ -0,0 +${it.eR.startLine},${rLines.length} @@ ${u.loc}`);
+        rLines.forEach(l => pLines.push('+' + l));
+      } else if (it.kind === 'del') {
+        const lLines = it.eL.rawText.split('\n');
+        pLines.push(`@@ -${it.eL.startLine},${lLines.length} +0,0 @@ ${u.loc}`);
+        lLines.forEach(l => pLines.push('-' + l));
+      } else {
+        const dels = [], adds = [];
+        for (const fr of it.fieldRows) {
+          if (fr.status === 'eq') continue;
+          if (fr.status === 'del' || fr.status === 'mod') dels.push(`-  ${fr.field} = {${fr.valL}}`);
+          if (fr.status === 'add' || fr.status === 'mod') adds.push(`+  ${fr.field} = {${fr.valR}}`);
+        }
+        pLines.push(`@@ -${it.eL.startLine},${dels.length} +${it.eR.startLine},${adds.length} @@ ${u.loc}`);
+        pLines.push(...dels, ...adds);
+      }
+    } else {
+      const blk = u.lineBlock;
+      const dels = [], adds = [];
+      let lFirst = null, rFirst = null;
+      for (let i = blk.first; i <= blk.last; i++) {
+        const r = state.rows[i];
+        if (r.kind === 'del') {
+          if (lFirst === null) lFirst = r.lnL;
+          dels.push(`-${r.text}`);
+        } else if (r.kind === 'add') {
+          if (rFirst === null) rFirst = r.lnR;
+          adds.push(`+${r.text}`);
+        } else if (r.kind === 'mod') {
+          if (lFirst === null) lFirst = r.lnL;
+          if (rFirst === null) rFirst = r.lnR;
+          dels.push(`-${state.leftLines[r.lnL - 1]}`);
+          adds.push(`+${state.rightLines[r.lnR - 1]}`);
+        }
+      }
+      const lAnchor = lFirst !== null ? lFirst : (getBlockLineSpan(blk).rStart || 1);
+      const rAnchor = rFirst !== null ? rFirst : (getBlockLineSpan(blk).lStart || 1);
+      pLines.push(`@@ -${lAnchor},${dels.length} +${rAnchor},${adds.length} @@${u.sec ? ' ' + u.sec : ''}`);
+      pLines.push(...dels, ...adds);
+    }
+  }
+  return {
+    content: pLines.join('\n') + '\n',
+    filename: `${baseName}-diff-only.diff`,
+    mime: 'text/x-diff;charset=utf-8',
+  };
+}
+
+/* ---------------- 仅差异结果导出弹窗交互 ---------------- */
+let currentExportPayload = null;
+
+function refreshDiffExportPreview() {
+  const en = isEn();
+  $('#inlineTrimWrap').style.opacity = state.exportFmt === 'patch' ? '0.45' : '1';
+  $('#inlineTrimChk').disabled = state.exportFmt === 'patch';
+  $('#copyDiffResultBtn').hidden = state.exportFmt === 'pdf';
+  $('#downloadDiffResultBtn').textContent = state.exportFmt === 'pdf'
+    ? (en ? '⤓ Download PDF Report' : '⤓ 下载 PDF 报告')
+    : (en ? '⤓ Download Diff File' : '⤓ 下载差异文件');
+
+  currentExportPayload = buildDiffOnlyResult(state.exportFmt, state.inlineTrim);
+  const ta = $('#exportPreviewTa');
+  const frame = $('#exportPreviewFrame');
+  const pdfWrap = $('#exportPreviewPdf');
+
+  if (state.exportFmt === 'pdf') {
+    ta.hidden = true;
+    frame.hidden = true;
+    pdfWrap.hidden = false;
+    pdfWrap.innerHTML = (currentExportPayload.pageDataUrls || [])
+      .map((u, idx) => `<img src="${u}" alt="${en ? `PDF Page ${idx + 1} Preview` : `PDF 第 ${idx + 1} 页预览`}">`)
+      .join('');
+    const kb = Math.max(1, Math.round((currentExportPayload.content.byteLength || 0) / 1024));
+    $('#exportMetaInfo').textContent = en
+      ? `${currentExportPayload.filename} · A4 HD ${currentExportPayload.pageCount} page(s) (${kb} KB · ${state.blocks.length} diff unit(s) only, identical content omitted)`
+      : `${currentExportPayload.filename} · A4 高清共 ${currentExportPayload.pageCount} 页（${kb} KB · 仅含 ${state.blocks.length} 处差异，相同内容已剔除）`;
+    return;
+  }
+
+  pdfWrap.hidden = true;
+  if (state.exportFmt === 'html') {
+    ta.hidden = true;
+    frame.hidden = false;
+    frame.srcdoc = currentExportPayload.content;
+  } else {
+    frame.hidden = true;
+    ta.hidden = false;
+    ta.value = currentExportPayload.content;
+  }
+
+  const lineCount = currentExportPayload.content ? currentExportPayload.content.split('\n').length - 1 : 0;
+  $('#exportMetaInfo').textContent = en
+    ? `${currentExportPayload.filename} · ${state.blocks.length} diff unit(s) only (${lineCount} lines · all identical content omitted)`
+    : `${currentExportPayload.filename} · 仅含 ${state.blocks.length} 处差异（${lineCount} 行 · 已剔除全部相同内容）`;
+}
+
+function openDiffExportModal() {
+  if (!state.hasResult || !state.blocks.length) return;
+  refreshDiffExportPreview();
+  $('#diffExportModal').hidden = false;
+}
+
+function closeDiffExportModal() {
+  $('#diffExportModal').hidden = true;
+}
+
+async function copyTextFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) { /* srcdoc fallback below */ }
+  }
+  const tmp = document.createElement('textarea');
+  tmp.value = text;
+  tmp.style.position = 'fixed';
+  tmp.style.opacity = '0';
+  document.body.appendChild(tmp);
+  tmp.focus();
+  tmp.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  tmp.remove();
+  return ok;
+}
+
+$('#exportDiffOnlyBtn').addEventListener('click', openDiffExportModal);
+$('#closeExportModalBtn').addEventListener('click', closeDiffExportModal);
+$('#diffExportModal').addEventListener('click', e => {
+  if (e.target === $('#diffExportModal')) closeDiffExportModal();
+});
+$('#exportFmtSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-fmt]');
+  if (!btn) return;
+  state.exportFmt = btn.dataset.fmt;
+  document.querySelectorAll('#exportFmtSeg button').forEach(b => b.classList.toggle('active', b === btn));
+  refreshDiffExportPreview();
+});
+$('#inlineTrimChk').addEventListener('change', e => {
+  state.inlineTrim = e.target.checked;
+  refreshDiffExportPreview();
+});
+$('#copyDiffResultBtn').addEventListener('click', async () => {
+  if (!currentExportPayload) return;
+  const ok = await copyTextFallback(currentExportPayload.content);
+  const btn = $('#copyDiffResultBtn');
+  const old = btn.textContent;
+  btn.textContent = isEn()
+    ? (ok ? '✓ Copied to clipboard' : 'Copy failed, please select all')
+    : (ok ? '✓ 已复制到剪贴板' : '复制失败，请手动全选');
+  setTimeout(() => { btn.textContent = old; }, 1800);
+});
+$('#downloadDiffResultBtn').addEventListener('click', () => {
+  if (!currentExportPayload) return;
+  triggerBlobDownload(currentExportPayload.content, currentExportPayload.filename, currentExportPayload.mime);
+});
+
+/* ---------------- 导出带变动注释的完整 .bib（无 Bib 条目时回退行标记文本） ---------------- */
+function buildFullExportPayload() {
+  const en = isEn();
+  if (state.bibActive) {
+    const out = en
+      ? [
+          '% BibTeX Full Annotated Comparison (Generated by BibTeX Entry Diff)',
+          `% Compared: ${state.nameL || 'original.bib'} -> ${state.nameR || 'revised.bib'}`,
+          '',
+        ]
+      : [
+          '% BibTeX 完整对比标注版（由「BibTeX 改动对比」生成）',
+          `% 对比：${state.nameL || 'original.bib'} -> ${state.nameR || 'revised.bib'}`,
+          '',
+        ];
+    for (const it of state.bibItems) {
+      if (it.kind === 'eq') {
+        out.push(en ? `% [= Unchanged Entry] @${it.eR.rawType}{${it.eR.key}}` : `% [= 未改动条目] @${it.eR.rawType}{${it.eR.key}}`);
+        out.push(it.eR.rawText);
+      } else if (it.kind === 'add') {
+        out.push(en ? `% [+ Added Entry] @${it.eR.rawType}{${it.eR.key}}` : `% [+ 新增条目] @${it.eR.rawType}{${it.eR.key}}`);
+        out.push(it.eR.rawText);
+      } else if (it.kind === 'del') {
+        out.push(en ? `% [- Deleted Entry] @${it.eL.rawType}{${it.eL.key}}` : `% [- 已删除条目] @${it.eL.rawType}{${it.eL.key}}`);
+        for (const ln of it.eL.rawText.split('\n')) out.push(`% - ${ln}`);
+      } else {
+        out.push(
+          en
+            ? `% [~ Modified Entry] ${formatBibEntryHeaderLabel(it)} (Changed fields: ${it.changedFields.join(', ')})`
+            : `% [~ 修改条目] ${formatBibEntryHeaderLabel(it)}（变动字段: ${it.changedFields.join(', ')}）`
+        );
+        out.push(it.eR.rawText);
+      }
+      out.push('');
+    }
+    return {
+      content: out.join('\n').trimEnd() + '\n',
+      filename: 'references-annotated.bib',
+      mime: 'application/x-bibtex;charset=utf-8',
+    };
+  }
+  const out = [];
+  for (const row of state.rows) {
+    if (row.kind === 'ctx') out.push('  ' + row.text);
+    else if (row.kind === 'del') out.push('- ' + row.text);
+    else if (row.kind === 'add') out.push('+ ' + row.text);
+    else out.push(formatModLineInlineMarked(row, '[-', '-]', '[+', '+]'));
+  }
+  return {
+    content: out.join('\n') + '\n',
+    filename: 'references-marked.txt',
+    mime: 'text/plain;charset=utf-8',
+  };
+}
+
+function exportTex() {
+  if (!state.hasResult || !state.blocks.length) return;
+  const payload = buildFullExportPayload();
+  triggerBlobDownload(payload.content, payload.filename, payload.mime);
+}
+$('#exportBtn').addEventListener('click', exportTex);
+
+/* ---------------- 中英双语切换（界面与全部导出同步切换） ---------------- */
+function applyLanguageUI() {
+  const en = isEn();
+  document.documentElement.lang = en ? 'en' : 'zh-CN';
+  document.title = en
+    ? 'BibTeX Entry Diff — Entry & Field-Level Comparison'
+    : 'BibTeX 改动对比 — 文献条目级 diff';
+
+  document.querySelectorAll('#langSeg button, #modalLangSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === state.lang);
+  });
+
+  $('#brandTitle').textContent = en ? 'BibTeX Entry Diff' : 'BibTeX 改动对比';
+  $('#brandSub').textContent = en
+    ? 'Entry & Field-First Comparison (@entry{key}) · Auto Line-Number Fallback'
+    : '优先按 @entry{key} 文献条目与字段展示 · 无条目自动回退行号对比';
+
+  $('#exportDiffOnlyBtn').textContent = en ? '⤓ Export Diff Result' : '⤓ 导出差异结果';
+  $('#exportDiffOnlyBtn').title = en
+    ? 'Export Diff-Only Result (entry-first with auto line-number fallback, incl. PDF)'
+    : '导出仅含差异部分的 Diff Result（优先按 Bib 条目组织，无条目按行号，支持 PDF）';
+  $('#exportBtn').textContent = en ? '⤓ Export Annotated .bib' : '⤓ 导出完整带注 .bib';
+  $('#exportBtn').title = en
+    ? 'Export full .bib / references file with change annotations'
+    : '导出带变动注释标记的完整 .bib / 参考文献文件';
+  $('#editBtn').textContent = en ? '✎ Edit Input' : '✎ 编辑输入';
+  $('#editBtn').title = en ? 'Open input panel' : '打开输入面板';
+
+  $('#viewSideBtn').textContent = en ? 'Side-by-Side' : '并排';
+  $('#viewUniBtn').textContent = en ? 'Unified' : '合并';
+  $('#modeSeg').title = en
+    ? 'Prioritize BibTeX entry comparison when @entry{key} exists; auto-fallback to line numbers otherwise'
+    : '存在 BibTeX 条目时优先按文献条目聚合对比；无 Bib 条目时自动回退按行号对比';
+  $('#modeAutoBtn').textContent = en ? 'Auto (Bib Entry First)' : '自动 (优先 Bib 条目)';
+  $('#modeLineBtn').textContent = en ? 'Line-by-Line' : '仅按行号';
+
+  $('#collapseLbl').textContent = en ? 'Collapse Unchanged' : '折叠未改动';
+  $('#diffOnlyViewLbl').textContent = en ? 'Diff Only' : '仅看差异';
+  $('#diffOnlyViewWrap').title = en
+    ? 'Hide all identical entries/lines and show only differences'
+    : '完全隐藏所有相同条目/相同行，仅展示差异部分';
+
+  $('#prevBtn').textContent = en ? '↑ Prev' : '↑ 上一处';
+  $('#prevBtn').title = en ? 'Previous change (P)' : '上一处改动 (P)';
+  $('#nextBtn').textContent = en ? 'Next ↓' : '下一处 ↓';
+  $('#nextBtn').title = en ? 'Next change (N)' : '下一处改动 (N)';
+
+  $('#ioTitleL').textContent = en ? 'Original BibTeX' : '原始 BibTeX';
+  $('#ioTitleR').textContent = en ? 'Revised BibTeX' : '修改后的 BibTeX';
+  $('#pickL').textContent = en ? 'Load File' : '载入文件';
+  $('#pickL').title = en ? 'Load .bib / .txt / .tex file' : '载入 .bib / .txt / .tex 文件';
+  $('#pickR').textContent = en ? 'Load File' : '载入文件';
+  $('#pickR').title = en ? 'Load .bib / .txt / .tex file' : '载入 .bib / .txt / .tex 文件';
+  taL.placeholder = en
+    ? 'Paste original .bib references (or plain-text reference list), or drop a file here…'
+    : '粘贴原始 .bib 参考文献（或无 Bib 条目的纯文本参考文献列表），也可拖入文件…';
+  taR.placeholder = en
+    ? 'Paste revised .bib references (or plain-text reference list), or drop a file here…'
+    : '粘贴修改后的 .bib 参考文献（或无 Bib 条目的纯文本参考文献列表），也可拖入文件…';
+
+  $('#compareBtn').textContent = en ? 'Compare →' : '开始比较 →';
+  $('#swapBtn').textContent = en ? '⇄ Swap Sides' : '⇄ 交换左右';
+  $('#swapBtn').title = en ? 'Swap left and right inputs' : '交换左右内容';
+  $('#demoBibBtn').textContent = en ? '↺ Bib Entry Demo' : '↺ Bib 条目示例';
+  $('#demoBtn').textContent = en ? '📄 Line Fallback Demo' : '📄 无条目回退示例';
+  $('#demoBtn').title = en
+    ? 'Test automatic line-number fallback when no @entry{key} exists'
+    : '测试无 @entry 条目时自动回退按行号展示';
+  $('#clearBtn').textContent = en ? 'Clear' : '清空';
+  $('#panelCloseBtn').textContent = en ? 'Collapse Panel' : '收起面板';
+
+  $('#panelTip').innerHTML = en
+    ? 'Supports .bib / .txt · Prioritizes <code>@type{key}</code> entry diff & export with auto line-number fallback · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> to compare'
+    : '支持 .bib / .txt · 优先按 <code>@type{key}</code> 文献条目对比与导出，无条目自动按行号展示 · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> 快速比较';
+
+  $('#statusLeft').innerHTML = en
+    ? '<kbd>N</kbd> / <kbd>P</kbd> jump between changes · <kbd>⌘⏎</kbd> compare · Click minimap on right to locate · Drop .bib / .txt files to load'
+    : '<kbd>N</kbd> / <kbd>P</kbd> 在改动之间跳转 · <kbd>⌘⏎</kbd> 比较 · 点击右侧缩略图可快速定位 · 拖入 .bib / .txt 文件直接载入';
+
+  $('#diffExportTitle').textContent = en
+    ? 'Export Diff Result (Diff-Only · Bib Entry Priority)'
+    : '导出 Diff Result（仅含差异部分 · 优先按 Bib 条目展示）';
+  $('#diffExportDesc').textContent = en
+    ? 'Grouped by BibTeX entries when present, falling back to line numbers otherwise; all identical content is omitted'
+    : '存在 BibTeX 条目时优先按文献条目聚合差异，无 Bib 条目时按行号展示；所有相同内容均已自动剔除';
+  $('#closeExportModalBtn').textContent = en ? '✕ Close' : '✕ 关闭';
+  $('#closeExportModalBtn').title = en ? 'Close (Esc)' : '关闭 (Esc)';
+
+  $('#fmtPdfBtn').textContent = en ? 'PDF Report (.pdf)' : 'PDF 报告 (.pdf)';
+  $('#fmtMdBtn').textContent = en ? 'Markdown (.md)' : '差异清单 (.md)';
+  $('#fmtHtmlBtn').textContent = en ? 'HTML Report (.html)' : '彩色网页 (.html)';
+  $('#fmtPatchBtn').textContent = en ? 'Unified Patch (.diff)' : '零上下文补丁 (.diff)';
+  $('#inlineTrimLbl').textContent = en
+    ? 'Omit unchanged inline words too (keep diff spans only)'
+    : '行内相同文字也省略（仅保留差异片段）';
+  $('#inlineTrimWrap').title = en
+    ? 'When enabled, unchanged words inside modified fields/lines are also omitted'
+    : '开启后，同一行内未改动的相同文字也会省略，只提取真正发生变化的词句标示';
+  $('#exportPreviewFrame').title = en ? 'HTML Diff Report Preview' : 'HTML 差异报告预览';
+  $('#copyDiffResultBtn').textContent = en ? '📋 Copy Diff Result' : '📋 复制差异内容';
+
+  if (!state.nameL) $('#ioNameL').textContent = unloadedName();
+  if (!state.nameR) $('#ioNameR').textContent = unloadedName();
+  updateIoMeta();
+  render();
+  updateTiming();
+  if (!$('#diffExportModal').hidden) {
+    refreshDiffExportPreview();
+  }
+}
+
+function setLanguage(lang) {
+  const next = lang === 'en' ? 'en' : 'zh';
+  if (state.lang === next) {
+    applyLanguageUI();
+    return;
+  }
+  state.lang = next;
+  try { localStorage.setItem('wallet_bib_diff_lang', next); } catch (_) { /* ignore */ }
+  applyLanguageUI();
+}
+
+for (const segId of ['#langSeg', '#modalLangSeg']) {
+  $(segId).addEventListener('click', e => {
+    const btn = e.target.closest('button[data-lang]');
+    if (!btn) return;
+    setLanguage(btn.dataset.lang);
+  });
+}
+
+/* ---------------- 初始化：载入 BibTeX 示例并直接按条目对比 ---------------- */
+taL.value = DEMO_BIB_LEFT;
+taR.value = DEMO_BIB_RIGHT;
+compare(DEMO_BIB_LEFT, DEMO_BIB_RIGHT);
+applyLanguageUI();
+</script>
+</body>
+</html>

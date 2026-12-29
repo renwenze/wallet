@@ -265,6 +265,71 @@
   }
   .statusbar .left{overflow:hidden;text-overflow:ellipsis}
   .statusbar .right{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ---------- hunk divider (diff-only view) ---------- */
+  .row.hunk-sep{display:block !important}
+  .hunk-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:4px 14px;background:#f5f7fb;
+    border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+    font:11px/1.4 var(--mono);color:var(--ink-2);
+  }
+  .hunk-bar .hunk-tag{font-weight:600;color:var(--accent)}
+  .hunk-bar .hunk-sec{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* ---------- export diff-only modal ---------- */
+  .modal-mask{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(17,22,34,.42);backdrop-filter:blur(2px);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-card{
+    width:min(820px,100%);max-height:min(86vh,760px);
+    display:flex;flex-direction:column;
+    background:var(--surface);border:1px solid var(--hairline);
+    border-radius:12px;box-shadow:0 20px 50px rgba(15,20,35,.22);overflow:hidden;
+  }
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 16px;border-bottom:1px solid var(--hairline);background:#fafbfd;
+  }
+  .modal-head h2{margin:0;font-size:14px;font-weight:650;color:var(--ink)}
+  .modal-head p{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .modal-opts{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    padding:9px 16px;border-bottom:1px solid var(--hairline);background:#fff;
+  }
+  .modal-body{
+    flex:1;min-height:0;display:flex;flex-direction:column;background:#fbfcfe;
+  }
+  .export-preview{
+    width:100%;flex:1;min-height:280px;border:0;outline:0;resize:none;
+    padding:12px 16px;background:#fbfcfe;color:var(--ink);
+    font:12.5px/1.65 var(--mono);white-space:pre-wrap;overflow-y:auto;
+  }
+  .export-html-preview{
+    width:100%;flex:1;min-height:280px;border:0;background:#fff;
+  }
+  .export-pdf-preview{
+    width:100%;flex:1;min-height:280px;overflow-y:auto;
+    padding:18px;background:#e4e7ee;
+    display:flex;flex-direction:column;align-items:center;gap:16px;
+  }
+  .export-pdf-preview img{
+    width:min(680px,100%);height:auto;display:block;
+    background:#fff;border-radius:4px;
+    box-shadow:0 6px 20px rgba(15,20,35,.16);
+  }
+  .modal-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:10px 16px;border-top:1px solid var(--hairline);background:#fafbfd;
+  }
+  .modal-meta{font:11.5px var(--mono);color:var(--muted)}
+  .modal-btns{display:flex;align-items:center;gap:8px}
+  .btn.accent-outline{
+    border-color:#c7d2fe;background:#eef2ff;color:#2b47d8;font-weight:600;
+  }
+  .btn.accent-outline:hover{background:#e0e7ff;border-color:#a5b4fc}
 </style>
 </head>
 <body>
@@ -273,23 +338,29 @@
   <div class="brand">
     <div class="logo">±</div>
     <div>
-      <h1>LaTeX 改动对比</h1>
-      <p>左边原始稿 ↔ 右边修改稿 · 逐行词级高亮</p>
+      <h1 id="brandTitle">LaTeX 改动对比</h1>
+      <p id="brandSub">左边原始稿 ↔ 右边修改稿 · 逐行词级高亮</p>
     </div>
   </div>
   <div class="stats" id="stats" aria-live="polite"></div>
   <div class="actions">
-    <button class="btn" id="exportBtn" title="导出带 \DIFadd / \DIFdel 标记的 .tex（latexdiff 风格）">⤓ 导出标记版 .tex</button>
+    <div class="seg" id="langSeg" title="切换界面与导出语言 / Switch UI &amp; Export Language">
+      <button type="button" data-lang="zh" class="active">中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button class="btn accent-outline" id="exportDiffOnlyBtn" title="导出仅包含差异部分的 Diff Result（自动剔除所有未改动内容）">⤓ 导出差异结果</button>
+    <button class="btn" id="exportBtn" title="导出完整文档带 \DIFadd / \DIFdel 标记的 .tex（latexdiff 风格）">⤓ 导出全文标记 .tex</button>
     <button class="btn primary" id="editBtn" title="打开输入面板">✎ 编辑输入</button>
   </div>
 </header>
 
 <div class="toolbar">
   <div class="seg" id="viewSeg">
-    <button data-view="side" class="active">并排</button>
-    <button data-view="unified">合并</button>
+    <button data-view="side" id="viewSideBtn" class="active">并排</button>
+    <button data-view="unified" id="viewUniBtn">合并</button>
   </div>
-  <label class="switch"><input type="checkbox" id="collapseChk" checked> 折叠未改动</label>
+  <label class="switch"><input type="checkbox" id="collapseChk" checked> <span id="collapseLbl">折叠未改动</span></label>
+  <label class="switch" id="diffOnlyViewWrap" title="完全隐藏所有相同行，仅展示有差异的行块"><input type="checkbox" id="diffOnlyViewChk"> <span id="diffOnlyViewLbl">仅看差异行</span></label>
   <div class="sp"></div>
   <div class="nav">
     <button id="prevBtn" title="上一处改动 (P)">↑ 上一处</button>
@@ -302,7 +373,7 @@
   <div class="io-grid">
     <div class="io-card" id="cardL">
       <div class="io-head">
-        <span class="io-title">原始 LaTeX</span>
+        <span class="io-title" id="ioTitleL">原始 LaTeX</span>
         <span class="io-file" id="ioNameL">sample-original.tex</span>
         <span class="io-meta" id="ioMetaL"></span>
         <button class="btn small" id="pickL" title="载入 .tex / .txt 文件">载入文件</button>
@@ -321,7 +392,7 @@
 
     <div class="io-card" id="cardR">
       <div class="io-head">
-        <span class="io-title">修改后的 LaTeX</span>
+        <span class="io-title" id="ioTitleR">修改后的 LaTeX</span>
         <span class="io-file" id="ioNameR">sample-revised.tex</span>
         <span class="io-meta" id="ioMetaR"></span>
         <button class="btn small" id="pickR" title="载入 .tex / .txt 文件">载入文件</button>
@@ -330,7 +401,7 @@
       <textarea class="io" id="taR" spellcheck="false" placeholder="粘贴修改后的 LaTeX，或把 .tex 文件拖到这里…"></textarea>
     </div>
   </div>
-  <div class="panel-tip">支持 .tex / .txt · 可直接拖入卡片 · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> 快速比较</div>
+  <div class="panel-tip" id="panelTip">支持 .tex / .txt · 可直接拖入卡片 · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> 快速比较</div>
 </section>
 
 <div class="panehead" id="paneHead"></div>
@@ -348,11 +419,57 @@
 </div>
 
 <footer class="statusbar">
-  <div class="left">
+  <div class="left" id="statusLeft">
     <kbd>N</kbd> / <kbd>P</kbd> 在改动之间跳转 · <kbd>⌘⏎</kbd> 比较 · 点击右侧缩略图可快速定位 · 拖入 .tex 文件直接载入
   </div>
   <div class="right" id="timing"></div>
 </footer>
+
+<!-- 仅差异结果导出弹窗 -->
+<div class="modal-mask" id="diffExportModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="diffExportTitle">
+    <div class="modal-head">
+      <div>
+        <h2 id="diffExportTitle">导出 Diff Result（仅含差异部分 · 自动剔除相同内容）</h2>
+        <p id="diffExportDesc">所有未改动的相同行均已排除，仅输出带增删改标示的差异结果，可直接复制用于审稿回复或下载归档</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="seg" id="modalLangSeg" title="切换导出语言 / Switch Export Language">
+          <button type="button" data-lang="zh" class="active">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
+        <button class="btn small" id="closeExportModalBtn" title="关闭 (Esc)">✕ 关闭</button>
+      </div>
+    </div>
+
+    <div class="modal-opts">
+      <div class="seg" id="exportFmtSeg">
+        <button type="button" data-fmt="pdf" id="fmtPdfBtn" class="active">PDF 报告 (.pdf)</button>
+        <button type="button" data-fmt="md" id="fmtMdBtn">差异清单 (.md)</button>
+        <button type="button" data-fmt="html" id="fmtHtmlBtn">彩色网页 (.html)</button>
+        <button type="button" data-fmt="tex" id="fmtTexBtn">LaTeX 仅差异 (.tex)</button>
+        <button type="button" data-fmt="patch" id="fmtPatchBtn">零上下文补丁 (.diff)</button>
+      </div>
+      <label class="switch" id="inlineTrimWrap" title="开启后，同一行内未改动的相同文字也会省略，只提取真正发生变化的词句标示">
+        <input type="checkbox" id="inlineTrimChk" checked> <span id="inlineTrimLbl">行内相同文字也省略（仅保留差异片段）</span>
+      </label>
+    </div>
+
+    <div class="modal-body">
+      <textarea class="export-preview" id="exportPreviewTa" readonly spellcheck="false" hidden></textarea>
+      <iframe class="export-html-preview" id="exportPreviewFrame" title="HTML 差异报告预览" hidden></iframe>
+      <div class="export-pdf-preview" id="exportPreviewPdf"></div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="modal-meta" id="exportMetaInfo"></span>
+      <div class="modal-btns">
+        <button class="btn" id="copyDiffResultBtn">📋 复制差异内容</button>
+        <button class="btn primary" id="downloadDiffResultBtn">⤓ 下载差异文件</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 'use strict';
@@ -569,12 +686,22 @@ $w = 128$ offers the best accuracy--efficiency trade-off.
 
 \end{document}`;
 
-/* ---------------- 状态 ---------------- */
+/* ---------------- 状态与多语言 ---------------- */
+let savedLang = 'zh';
+try {
+  const sl = localStorage.getItem('wallet_latex_diff_lang');
+  if (sl === 'en' || sl === 'zh') savedLang = sl;
+} catch (_) {}
+
 const state = {
+  lang: savedLang,
   leftText: '', rightText: '',
   nameL: 'sample-original.tex', nameR: 'sample-revised.tex',
   view: 'side',
   collapse: true,
+  diffOnlyView: false,
+  exportFmt: 'pdf',
+  inlineTrim: true,
   rows: [],
   rowBlock: [],
   blocks: [],
@@ -585,6 +712,9 @@ const state = {
   leftLines: [], rightLines: [],
   stats: { add: 0, del: 0, mod: 0 },
 };
+
+const isEn = () => state.lang === 'en';
+const tr = (zh, en) => (state.lang === 'en' ? en : zh);
 
 /* ---------------- 构建行模型 ---------------- */
 function buildRows(aLines, bLines) {
@@ -712,7 +842,7 @@ function rowHtml(row, idx) {
 }
 
 function placeholderHtml(msg, hint) {
-  return `<div class="placeholder"><div class="big">⇆</div><div style="font-weight:600;color:var(--ink-2)">${esc(msg)}</div><div class="hint">${esc(hint)}</div><button class="btn primary" id="phEditBtn" style="padding:8px 14px;font-size:13px">✎ 打开输入面板</button></div>`;
+  return `<div class="placeholder"><div class="big">⇆</div><div style="font-weight:600;color:var(--ink-2)">${esc(msg)}</div><div class="hint">${esc(hint)}</div><button class="btn primary" id="phEditBtn" style="padding:8px 14px;font-size:13px">${tr('✎ 打开输入面板', '✎ Open Input Panel')}</button></div>`;
 }
 
 function render() {
@@ -720,24 +850,32 @@ function render() {
   grid.className = state.view;
 
   if (!state.hasResult) {
-    grid.innerHTML = placeholderHtml('还没有可对比的内容', '点击右上角「编辑输入」，粘贴或拖入两份 LaTeX 源码，然后点击「开始比较」。');
+    grid.innerHTML = placeholderHtml(
+      tr('还没有可对比的内容', 'No Content to Compare Yet'),
+      tr('点击右上角「编辑输入」，粘贴或拖入两份 LaTeX 源码，然后点击「开始比较」。', 'Click "Edit Inputs" at the top right, paste or drop two LaTeX manuscripts, and click "Compare".')
+    );
     bindPlaceholder();
     updatePaneHead();
     updateChips();
     updateNav();
     $('#exportBtn').disabled = true;
+    $('#exportDiffOnlyBtn').disabled = true;
     $('#marks').innerHTML = '';
     updateMinimapViewport();
     return;
   }
 
   if (state.rows.length === 0) {
-    grid.innerHTML = placeholderHtml('两侧都是空的', '打开输入面板，粘贴或拖入两份 LaTeX 源码再开始比较。');
+    grid.innerHTML = placeholderHtml(
+      tr('两侧都是空的', 'Both Sides Are Empty'),
+      tr('打开输入面板，粘贴或拖入两份 LaTeX 源码再开始比较。', 'Open the input panel and paste or drop two LaTeX files to start comparing.')
+    );
     bindPlaceholder();
     updatePaneHead();
     updateChips();
     updateNav();
     $('#exportBtn').disabled = true;
+    $('#exportDiffOnlyBtn').disabled = true;
     $('#marks').innerHTML = '';
     updateMinimapViewport();
     return;
@@ -745,36 +883,56 @@ function render() {
 
   const parts = [];
   const rows = state.rows;
-  let i = 0;
-  const collapse = state.collapse;
-  while (i < rows.length) {
-    if (collapse && rows[i].kind === 'ctx') {
-      let j = i;
-      while (j < rows.length && rows[j].kind === 'ctx') j++;
-      const len = j - i;
-      const head = 2, tail = 2;
-      if (len > 8 && !state.expanded.has(i)) {
-        for (let k = i; k < i + head; k++) parts.push(rowHtml(rows[k], k));
-        const hiddenN = len - head - tail;
-        parts.push(`<div class="row exp"><button type="button" data-exp="${i}">⋯ 已折叠 ${hiddenN} 行未改动 · 点击展开</button></div>`);
-        for (let k = j - tail; k < j; k++) parts.push(rowHtml(rows[k], k));
-      } else {
-        for (let k = i; k < j; k++) parts.push(rowHtml(rows[k], k));
+  if (state.diffOnlyView) {
+    for (let bIdx = 0; bIdx < state.blocks.length; bIdx++) {
+      const blk = state.blocks[bIdx];
+      const loc = formatBlockRange(blk);
+      const sec = findSectionLandmark(blk);
+      const hTitle = isEn() ? `Change #${bIdx + 1}` : `改动 #${bIdx + 1}`;
+      parts.push(
+        `<div class="row hunk-sep"><div class="hunk-bar"><span class="hunk-tag">${hTitle} · ${esc(loc)}</span><span class="hunk-sec">${sec ? esc(sec) : ''}</span></div></div>`
+      );
+      for (let k = blk.first; k <= blk.last; k++) {
+        parts.push(rowHtml(rows[k], k));
       }
-      i = j;
-    } else {
-      parts.push(rowHtml(rows[i], i));
-      i++;
+    }
+  } else {
+    let i = 0;
+    const collapse = state.collapse;
+    while (i < rows.length) {
+      if (collapse && rows[i].kind === 'ctx') {
+        let j = i;
+        while (j < rows.length && rows[j].kind === 'ctx') j++;
+        const len = j - i;
+        const head = 2, tail = 2;
+        if (len > 8 && !state.expanded.has(i)) {
+          for (let k = i; k < i + head; k++) parts.push(rowHtml(rows[k], k));
+          const hiddenN = len - head - tail;
+          const expLabel = isEn()
+            ? `⋯ ${hiddenN} unchanged lines collapsed · Click to expand`
+            : `⋯ 已折叠 ${hiddenN} 行未改动 · 点击展开`;
+          parts.push(`<div class="row exp"><button type="button" data-exp="${i}">${expLabel}</button></div>`);
+          for (let k = j - tail; k < j; k++) parts.push(rowHtml(rows[k], k));
+        } else {
+          for (let k = i; k < j; k++) parts.push(rowHtml(rows[k], k));
+        }
+        i = j;
+      } else {
+        parts.push(rowHtml(rows[i], i));
+        i++;
+      }
     }
   }
 
   const noChange = state.blocks.length === 0;
-  grid.innerHTML = (noChange ? '<div class="same-banner">✓ 两份 LaTeX 完全一致，没有需要对比的改动</div>' : '') + parts.join('');
+  const sameMsg = tr('✓ 两份 LaTeX 完全一致，没有需要对比的改动', '✓ Both LaTeX manuscripts are identical — no differences found');
+  grid.innerHTML = (noChange ? `<div class="same-banner">${sameMsg}</div>` : '') + parts.join('');
 
   updatePaneHead();
   updateChips();
   updateNav();
   $('#exportBtn').disabled = noChange;
+  $('#exportDiffOnlyBtn').disabled = noChange;
   buildMinimap();
 }
 
@@ -785,19 +943,21 @@ function bindPlaceholder() {
 
 function updatePaneHead() {
   const ph = $('#paneHead');
+  const lineWord = tr('行', 'lines');
+  const unloaded = tr('未加载', 'Not loaded');
   const lineInfo = state.hasResult
     ? (state.view === 'side'
       ? ''
-      : `${state.leftLines.length} → ${state.rightLines.length} 行`)
+      : `${state.leftLines.length} → ${state.rightLines.length} ${lineWord}`)
     : '';
   if (state.view === 'unified') {
     ph.className = 'panehead uni';
-    ph.innerHTML = `<div class="ph" style="grid-column:1/3"><span class="dot mod"></span>合并视图<span class="fname">红色为删除 · 绿色为新增 · 行号取修改后的版本</span><span class="plines">${lineInfo}</span></div>`;
+    ph.innerHTML = `<div class="ph" style="grid-column:1/3"><span class="dot mod"></span>${tr('合并视图', 'Unified View')}<span class="fname">${tr('红色为删除 · 绿色为新增 · 行号取修改后的版本', 'Red = deleted · Green = added · Line numbers follow revised file')}</span><span class="plines">${lineInfo}</span></div>`;
   } else {
     ph.className = 'panehead';
     ph.innerHTML = `
-      <div class="ph" style="grid-column:1/3"><span class="dot del"></span>原始版本<span class="fname">${esc(state.nameL || '未加载')}</span><span class="plines">${state.hasResult ? state.leftLines.length + ' 行' : ''}</span></div>
-      <div class="ph" style="grid-column:3/5"><span class="dot add"></span>修改版本<span class="fname">${esc(state.nameR || '未加载')}</span><span class="plines">${state.hasResult ? state.rightLines.length + ' 行' : ''}</span></div>`;
+      <div class="ph" style="grid-column:1/3"><span class="dot del"></span>${tr('原始版本', 'Original')}<span class="fname">${esc(state.nameL || unloaded)}</span><span class="plines">${state.hasResult ? state.leftLines.length + ' ' + lineWord : ''}</span></div>
+      <div class="ph" style="grid-column:3/5"><span class="dot add"></span>${tr('修改版本', 'Revised')}<span class="fname">${esc(state.nameR || unloaded)}</span><span class="plines">${state.hasResult ? state.rightLines.length + ' ' + lineWord : ''}</span></div>`;
   }
 }
 
@@ -805,15 +965,15 @@ function updateChips() {
   const el = $('#stats');
   if (!state.hasResult) { el.innerHTML = ''; return; }
   if (state.blocks.length === 0) {
-    el.innerHTML = '<span class="chip same">✓ 两侧一致</span>';
+    el.innerHTML = `<span class="chip same">✓ ${tr('两侧一致', 'Identical')}</span>`;
     return;
   }
   const s = state.stats;
   const parts = [];
-  if (s.add) parts.push(`<span class="chip add">+${s.add} 行新增</span>`);
-  if (s.del) parts.push(`<span class="chip del">−${s.del} 行删除</span>`);
-  if (s.mod) parts.push(`<span class="chip mod">~${s.mod} 行修改</span>`);
-  parts.push(`<span class="chip">${state.blocks.length} 处改动</span>`);
+  if (s.add) parts.push(`<span class="chip add">+${s.add} ${tr('行新增', 'added')}</span>`);
+  if (s.del) parts.push(`<span class="chip del">−${s.del} ${tr('行删除', 'deleted')}</span>`);
+  if (s.mod) parts.push(`<span class="chip mod">~${s.mod} ${tr('行修改', 'modified')}</span>`);
+  parts.push(`<span class="chip">${state.blocks.length} ${tr('处改动', state.blocks.length === 1 ? 'change' : 'changes')}</span>`);
   el.innerHTML = parts.join('');
 }
 
@@ -849,7 +1009,7 @@ function buildMinimap() {
     el.className = 'mm-mark ' + cls;
     el.style.top = (p.first / totalR) * 100 + '%';
     el.style.height = Math.max(((p.last - p.first + 1) / totalR) * 100, 0.7) + '%';
-    el.title = `第 ${id + 1} 处`
+    el.title = (isEn() ? `Change #${id + 1}` : `第 ${id + 1} 处`)
       + (block.add ? ` · +${block.add}` : '')
       + (block.del ? ` · −${block.del}` : '')
       + (block.mod ? ` · ~${block.mod}` : '');
@@ -908,6 +1068,8 @@ function compare(leftText, rightText) {
   state.rightText = rt;
   state.leftLines = aLines;
   state.rightLines = bLines;
+  state.docNumL = buildLatexDocNumbering(aLines);
+  state.docNumR = buildLatexDocNumbering(bLines);
   state.rows = rows;
   state.blocks = blocks;
   state.rowBlock = rowBlock;
@@ -929,9 +1091,10 @@ function compare(leftText, rightText) {
 }
 
 function updateTiming() {
-  $('#timing').textContent = state.hasResult
-    ? `计算 ${state.ms.toFixed(1)} ms · 对比 ${state.leftLines.length} / ${state.rightLines.length} 行`
-    : '';
+  if (!state.hasResult) { $('#timing').textContent = ''; return; }
+  $('#timing').textContent = isEn()
+    ? `Computed in ${state.ms.toFixed(1)} ms · ${state.leftLines.length} / ${state.rightLines.length} lines`
+    : `计算 ${state.ms.toFixed(1)} ms · 对比 ${state.leftLines.length} / ${state.rightLines.length} 行`;
 }
 
 /* ---------------- 输入面板 ---------------- */
@@ -947,8 +1110,9 @@ function setPanel(open) {
       taL.value = state.leftText;
       taR.value = state.rightText;
     }
-    $('#ioNameL').textContent = state.nameL || '未加载';
-    $('#ioNameR').textContent = state.nameR || '未加载';
+    const unloaded = tr('未加载', 'Not loaded');
+    $('#ioNameL').textContent = state.nameL || unloaded;
+    $('#ioNameR').textContent = state.nameR || unloaded;
     updateIoMeta();
   }
 }
@@ -957,7 +1121,9 @@ function updateIoMeta() {
   const meta = (el, s) => {
     const chars = s.length;
     const lines = s ? s.split('\n').length : 0;
-    el.textContent = `${chars.toLocaleString('en-US')} 字符 · ${lines} 行`;
+    el.textContent = isEn()
+      ? `${chars.toLocaleString('en-US')} chars · ${lines} lines`
+      : `${chars.toLocaleString('en-US')} 字符 · ${lines} 行`;
   };
   meta($('#ioMetaL'), taL.value);
   meta($('#ioMetaR'), taR.value);
@@ -1006,15 +1172,17 @@ $('#compareBtn').addEventListener('click', runCompare);
 $('#swapBtn').addEventListener('click', () => {
   const t = taL.value; taL.value = taR.value; taR.value = t;
   const n = state.nameL; state.nameL = state.nameR; state.nameR = n;
-  $('#ioNameL').textContent = state.nameL || '未加载';
-  $('#ioNameR').textContent = state.nameR || '未加载';
+  const unloaded = tr('未加载', 'Not loaded');
+  $('#ioNameL').textContent = state.nameL || unloaded;
+  $('#ioNameR').textContent = state.nameR || unloaded;
   markDirty();
 });
 $('#clearBtn').addEventListener('click', () => {
   taL.value = ''; taR.value = '';
   state.nameL = ''; state.nameR = '';
-  $('#ioNameL').textContent = '未加载';
-  $('#ioNameR').textContent = '未加载';
+  const unloaded = tr('未加载', 'Not loaded');
+  $('#ioNameL').textContent = unloaded;
+  $('#ioNameR').textContent = unloaded;
   markDirty();
 });
 $('#demoBtn').addEventListener('click', () => {
@@ -1055,6 +1223,11 @@ $('#viewSeg').addEventListener('click', e => {
 });
 $('#collapseChk').addEventListener('change', e => {
   state.collapse = e.target.checked;
+  render();
+});
+$('#diffOnlyViewChk').addEventListener('change', e => {
+  state.diffOnlyView = e.target.checked;
+  $('#collapseChk').disabled = state.diffOnlyView;
   render();
 });
 
@@ -1098,6 +1271,10 @@ document.addEventListener('keydown', e => {
     runCompare();
     return;
   }
+  if (e.key === 'Escape' && !$('#diffExportModal').hidden) {
+    closeDiffExportModal();
+    return;
+  }
   if (e.key === 'Escape' && panel.classList.contains('open')) {
     setPanel(false);
     return;
@@ -1107,9 +1284,1161 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'p' || e.key === 'P') { e.preventDefault(); stepChange(-1); }
 });
 
-/* ---------------- 导出 latexdiff 风格标记 ---------------- */
-function exportTex() {
+/* ---------------- 辅助：章节定位与行内纯差异提取 ---------------- */
+function triggerBlobDownload(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+function getBlockLineSpan(blk) {
+  let lMin = Infinity, lMax = -1, rMin = Infinity, rMax = -1;
+  for (let i = blk.first; i <= blk.last; i++) {
+    const r = state.rows[i];
+    if (r.lnL) { if (r.lnL < lMin) lMin = r.lnL; if (r.lnL > lMax) lMax = r.lnL; }
+    if (r.lnR) { if (r.lnR < rMin) rMin = r.lnR; if (r.lnR > rMax) rMax = r.lnR; }
+  }
+  return {
+    lStart: lMin === Infinity ? null : lMin,
+    lEnd: lMax < 0 ? null : lMax,
+    rStart: rMin === Infinity ? null : rMin,
+    rEnd: rMax < 0 ? null : rMax,
+  };
+}
+
+function formatBlockRange(blk) {
+  const sp = getBlockLineSpan(blk);
+  if (isEn()) {
+    const lPart = sp.lStart !== null
+      ? (sp.lStart === sp.lEnd ? `Orig L${sp.lStart}` : `Orig L${sp.lStart}–${sp.lEnd}`)
+      : 'Orig (none)';
+    const rPart = sp.rStart !== null
+      ? (sp.rStart === sp.rEnd ? `Rev L${sp.rStart}` : `Rev L${sp.rStart}–${sp.rEnd}`)
+      : 'Rev (deleted)';
+    return `${lPart} → ${rPart}`;
+  }
+  const lPart = sp.lStart !== null
+    ? (sp.lStart === sp.lEnd ? `原稿 L${sp.lStart}` : `原稿 L${sp.lStart}–${sp.lEnd}`)
+    : '原稿无此段';
+  const rPart = sp.rStart !== null
+    ? (sp.rStart === sp.rEnd ? `修改稿 L${sp.rStart}` : `修改稿 L${sp.rStart}–${sp.rEnd}`)
+    : '修改稿已删';
+  return `${lPart} → ${rPart}`;
+}
+
+/**
+ * 扫描整份 LaTeX 源码，逐行推算该行在论文中的「实际章节编号与环境编号」（自动适配中/英文导出！）
+ */
+function buildLatexDocNumbering(lines, enMode = false) {
+  const n = lines.length;
+  const lineLabels = new Array(n + 1).fill('');
+  let chap = 0, sec = 0, sub = 0, subsub = 0;
+  let eq = 0, fig = 0, tab = 0, alg = 0, thm = 0, bib = 0;
+  let curSecLabel = '';
+  const envStack = [];
+  const absName = enMode ? 'Abstract' : '摘要 (Abstract)';
+
+  for (let i = 0; i < n; i++) {
+    const raw = lines[i] || '';
+    const code = raw.replace(/(^|[^\\])%.*$/, '$1');
+
+    let m;
+    if ((m = code.match(/\\title\*?\{([^}]*)\}/))) {
+      lineLabels[i + 1] = enMode ? 'Title (\\title)' : '论文标题 (\\title)';
+      continue;
+    }
+    if ((m = code.match(/\\chapter(\*)?\{([^}]*)\}/))) {
+      if (!m[1]) {
+        chap++; sec = 0; sub = 0; subsub = 0;
+        curSecLabel = enMode ? `Ch. ${chap} ${m[2].trim()}` : `第 ${chap} 章 ${m[2].trim()}`;
+      } else {
+        curSecLabel = m[2].trim();
+      }
+    } else if ((m = code.match(/\\section(\*)?\{([^}]*)\}/))) {
+      if (!m[1]) {
+        sec++; sub = 0; subsub = 0;
+        const num = chap > 0 ? `${chap}.${sec}` : `${sec}`;
+        curSecLabel = `§${num} ${m[2].trim()}`;
+      } else {
+        curSecLabel = `${m[2].trim()} (*)`;
+      }
+    } else if ((m = code.match(/\\subsection(\*)?\{([^}]*)\}/))) {
+      if (!m[1]) {
+        sub++; subsub = 0;
+        const num = chap > 0 ? `${chap}.${sec}.${sub}` : `${sec}.${sub}`;
+        curSecLabel = `§${num} ${m[2].trim()}`;
+      } else {
+        curSecLabel = `${m[2].trim()} (*)`;
+      }
+    } else if ((m = code.match(/\\subsubsection(\*)?\{([^}]*)\}/))) {
+      if (!m[1]) {
+        subsub++;
+        const num = chap > 0 ? `${chap}.${sec}.${sub}.${subsub}` : `${sec}.${sub}.${subsub}`;
+        curSecLabel = `§${num} ${m[2].trim()}`;
+      } else {
+        curSecLabel = `${m[2].trim()} (*)`;
+      }
+    }
+
+    const begins = [...code.matchAll(/\\begin\{([a-zA-Z*]+)\}/g)];
+    for (const bm of begins) {
+      const env = bm[1];
+      if (env === 'abstract') {
+        envStack.push({ env, label: absName, itemNo: 0 });
+      } else if (env === 'equation' || env === 'align' || env === 'gather' || env === 'multline') {
+        eq++;
+        envStack.push({ env, label: enMode ? `Eq. (${eq})` : `公式 (${eq})`, itemNo: 0 });
+      } else if (env === 'equation*' || env === 'align*') {
+        envStack.push({ env, label: enMode ? 'Unnumbered Eq.' : '无编号公式', itemNo: 0 });
+      } else if (env === 'figure' || env === 'figure*') {
+        fig++;
+        envStack.push({ env, label: enMode ? `Fig. ${fig}` : `图 ${fig}`, itemNo: 0 });
+      } else if (env === 'table' || env === 'table*') {
+        tab++;
+        envStack.push({ env, label: enMode ? `Table ${tab}` : `表 ${tab}`, itemNo: 0 });
+      } else if (env === 'algorithm' || env === 'algorithm*') {
+        alg++;
+        envStack.push({ env, label: enMode ? `Alg. ${alg}` : `算法 ${alg}`, itemNo: 0 });
+      } else if (env === 'theorem' || env === 'lemma' || env === 'proposition' || env === 'corollary') {
+        thm++;
+        envStack.push({ env, label: enMode ? `Thm. ${thm}` : `定理/引理 ${thm}`, itemNo: 0 });
+      } else if (env === 'enumerate') {
+        envStack.push({ env, label: '', itemNo: 0 });
+      }
+    }
+
+    const tagM = code.match(/\\tag\*?\{([^}]+)\}/);
+    if (tagM && envStack.length) {
+      envStack[envStack.length - 1].label = enMode ? `Eq. (${tagM[1].trim()})` : `公式 (${tagM[1].trim()})`;
+    }
+
+    let itemSuffix = '';
+    const bibM = code.match(/\\bibitem(?:\[([^\]]+)\])?\{([^}]+)\}/);
+    if (bibM) {
+      bib++;
+      const bNum = bibM[1] ? bibM[1].trim() : String(bib);
+      curSecLabel = enMode ? `Ref [${bNum}] (${bibM[2].trim()})` : `参考文献 [${bNum}] (${bibM[2].trim()})`;
+    } else if (/\\item\b/.test(code)) {
+      for (let eIdx = envStack.length - 1; eIdx >= 0; eIdx--) {
+        if (envStack[eIdx].env === 'enumerate') {
+          envStack[eIdx].itemNo++;
+          itemSuffix = enMode ? `Item (${envStack[eIdx].itemNo})` : `第 (${envStack[eIdx].itemNo}) 项`;
+          break;
+        }
+      }
+    }
+
+    const activeEnv = envStack.length ? envStack[envStack.length - 1].label : '';
+    const parts = [];
+    if (activeEnv === absName) {
+      parts.push(activeEnv);
+    } else {
+      if (curSecLabel) parts.push(curSecLabel);
+      if (activeEnv) parts.push(activeEnv);
+    }
+    if (itemSuffix) parts.push(itemSuffix);
+    lineLabels[i + 1] = parts.join(' · ');
+
+    const ends = [...code.matchAll(/\\end\{([a-zA-Z*]+)\}/g)];
+    for (const em of ends) {
+      const env = em[1];
+      for (let k = envStack.length - 1; k >= 0; k--) {
+        if (envStack[k].env === env) { envStack.splice(k, 1); break; }
+      }
+    }
+  }
+  return lineLabels;
+}
+
+function findSectionLandmark(blk) {
+  const sp = getBlockLineSpan(blk);
+  const mapL = buildLatexDocNumbering(state.leftLines || [], isEn());
+  const mapR = buildLatexDocNumbering(state.rightLines || [], isEn());
+  const lblR = sp.rStart !== null ? (mapR[sp.rStart] || '') : '';
+  const lblL = sp.lStart !== null ? (mapL[sp.lStart] || '') : '';
+  if (lblL && lblR && lblL !== lblR) {
+    return isEn() ? `Orig ${lblL} → Rev ${lblR}` : `原 ${lblL} → 改 ${lblR}`;
+  }
+  return lblR || lblL || '';
+}
+
+/**
+ * 从修改行（row.kind === 'mod'）中提取行内差异片段（剔除相同的上下文词元）：
+ * 将相邻的删改（包括中间仅隔空白符的连续改动）聚合成紧凑的 { del, add } 差异对
+ */
+function extractInlineDiffSpans(row) {
+  const rawSegs = [];
+  for (const op of row.tokOps) {
+    const kind = op[0];
+    const tok = kind === '+' ? row.tb[op[2]] : row.ta[op[1]];
+    if (rawSegs.length && rawSegs[rawSegs.length - 1].kind === kind) {
+      rawSegs[rawSegs.length - 1].text += tok;
+    } else {
+      rawSegs.push({ kind, text: tok });
+    }
+  }
+
+  // 若两处改动之间仅隔纯空白（例如 "Long Context" -> "Million Token"），合并为同一处词组差异
+  const merged = [];
+  for (let i = 0; i < rawSegs.length; i++) {
+    const cur = rawSegs[i];
+    if (
+      cur.kind === '=' &&
+      /^\s+$/.test(cur.text) &&
+      merged.length > 0 &&
+      merged[merged.length - 1].kind !== '=' &&
+      i + 1 < rawSegs.length &&
+      rawSegs[i + 1].kind !== '='
+    ) {
+      merged.push({ kind: 'bridge', text: cur.text });
+    } else {
+      merged.push(cur);
+    }
+  }
+
+  const spans = [];
+  let i = 0;
+  while (i < merged.length) {
+    if (merged[i].kind === '=') { i++; continue; }
+    let delStr = '', addStr = '';
+    while (i < merged.length && merged[i].kind !== '=') {
+      if (merged[i].kind === '-') delStr += merged[i].text;
+      else if (merged[i].kind === '+') addStr += merged[i].text;
+      else if (merged[i].kind === 'bridge') {
+        delStr += merged[i].text;
+        addStr += merged[i].text;
+      }
+      i++;
+    }
+    const d = delStr.trim(), a = addStr.trim();
+    // 若仅是空白变动，保留原始空白可视化
+    spans.push({
+      del: d || (delStr ? '␣' : ''),
+      add: a || (addStr ? '␣' : ''),
+    });
+  }
+  return spans;
+}
+
+function formatModLineInlineMarked(row, openDel, closeDel, openAdd, closeAdd) {
+  let s = '';
+  let mode = '=';
+  let buf = '';
+  const flush = () => {
+    if (!buf) return;
+    if (mode === '-') s += openDel + buf + closeDel;
+    else if (mode === '+') s += openAdd + buf + closeAdd;
+    else s += buf;
+    buf = '';
+  };
+  for (const op of row.tokOps) {
+    if (op[0] !== mode) { flush(); mode = op[0]; }
+    buf += op[0] === '+' ? row.tb[op[2]] : row.ta[op[1]];
+  }
+  flush();
+  return s;
+}
+
+/* ---------------- 零依赖高清多页 A4 PDF 生成引擎（仅包含差异部分） ---------------- */
+function base64ToUint8Array(b64) {
+  const bin = atob(b64);
+  const len = bin.length;
+  const out = new Uint8Array(len);
+  for (let i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function drawRoundRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+/**
+ * 将一组带样式词元 [{ text, kind: 'eq'|'del'|'add'|'muted' }] 按最大像素宽度智能词级折行（英文单词不拆碎，超长公式自动字符级折行）
+ */
+function wrapStyledRuns(ctx, runs, maxWidth, fontStr) {
+  ctx.font = fontStr;
+  const lines = [[]];
+  let curW = 0;
+
+  const pushPiece = (kind, text, w) => {
+    const curLine = lines[lines.length - 1];
+    if (curLine.length && curLine[curLine.length - 1].kind === kind) {
+      curLine[curLine.length - 1].text += text;
+      curLine[curLine.length - 1].width += w;
+    } else {
+      curLine.push({ kind, text, width: w });
+    }
+    curW += w;
+  };
+
+  for (let rIdx = 0; rIdx < runs.length; rIdx++) {
+    const run = runs[rIdx];
+    // 相邻的删除块与新增块之间插入极窄空白分隔，避免红绿胶囊紧贴粘连
+    if (rIdx > 0 && ((runs[rIdx - 1].kind === 'del' && run.kind === 'add') || (runs[rIdx - 1].kind === 'add' && run.kind === 'del'))) {
+      const spW = ctx.measureText(' ').width * 0.65;
+      if (curW + spW <= maxWidth) pushPiece('muted', ' ', spW);
+    }
+
+    const pieces = String(run.text || '').match(/\n|\s+|[A-Za-z0-9_\\{}^$%~.=-]+|./gu) || [];
+    for (const pc of pieces) {
+      if (pc === '\n') {
+        lines.push([]);
+        curW = 0;
+        continue;
+      }
+      const pw = ctx.measureText(pc).width;
+      if (curW + pw <= maxWidth) {
+        pushPiece(run.kind, pc, pw);
+      } else if (pw <= maxWidth) {
+        // 整词换到下一行（若当前是行首空白则略过前导空格）
+        lines.push([]);
+        curW = 0;
+        if (!/^\s+$/.test(pc)) pushPiece(run.kind, pc, pw);
+      } else {
+        // 单个超长 token 超过整行宽度时退回字符级折行
+        for (const ch of Array.from(pc)) {
+          const cw = ctx.measureText(ch).width;
+          if (curW + cw > maxWidth && curW > 0) {
+            lines.push([]);
+            curW = 0;
+          }
+          pushPiece(run.kind, ch, cw);
+        }
+      }
+    }
+  }
+  return lines;
+}
+
+/**
+ * 将多张 A4 JPEG 页面流封装为标准 PDF 1.4 二进制（DCTDecode 原生嵌入，离线零外部依赖）
+ */
+function packJpegPagesToPdf(pageJpegs, pxW, pxH) {
+  const PT_W = '595.28';
+  const PT_H = '841.89';
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushBytes = (u8) => { chunks.push(u8); offset += u8.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  const P = pageJpegs.length;
+  const totalObjs = 2 + P * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+
+  // PDF Header + binary marker
+  pushBytes(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+
+  offsets[1] = offset;
+  pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+  const kids = [];
+  for (let p = 0; p < P; p++) kids.push(`${3 + p * 3} 0 R`);
+  offsets[2] = offset;
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${P} >>\nendobj\n`);
+
+  for (let p = 0; p < P; p++) {
+    const pageId = 3 + p * 3;
+    const contentId = pageId + 1;
+    const imgId = pageId + 2;
+    const jpeg = pageJpegs[p];
+
+    offsets[pageId] = offset;
+    pushStr(
+      `${pageId} 0 obj\n` +
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PT_W} ${PT_H}] ` +
+      `/Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\n` +
+      `endobj\n`
+    );
+
+    const cs = enc.encode(`q\n${PT_W} 0 0 ${PT_H} 0 0 cm\n/Im0 Do\nQ\n`);
+    offsets[contentId] = offset;
+    pushStr(`${contentId} 0 obj\n<< /Length ${cs.length} >>\nstream\n`);
+    pushBytes(cs);
+    pushStr('\nendstream\nendobj\n');
+
+    offsets[imgId] = offset;
+    pushStr(
+      `${imgId} 0 obj\n` +
+      `<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} ` +
+      `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\n` +
+      `stream\n`
+    );
+    pushBytes(jpeg);
+    pushStr('\nendstream\nendobj\n');
+  }
+
+  const xrefOffset = offset;
+  pushStr(`xref\n0 ${totalObjs + 1}\n`);
+  pushStr('0000000000 65535 f \n');
+  for (let id = 1; id <= totalObjs; id++) {
+    pushStr(`${String(offsets[id]).padStart(10, '0')} 00000 n \n`);
+  }
+  pushStr(
+    `trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\n` +
+    `startxref\n${xrefOffset}\n%%EOF\n`
+  );
+
+  const pdf = new Uint8Array(offset);
+  let pos = 0;
+  for (const c of chunks) { pdf.set(c, pos); pos += c.length; }
+  return pdf;
+}
+
+/**
+ * 渲染仅含差异部分的 A4 多页 PDF（返回 { pdfBytes, pageDataUrls, filename, mime }）
+ */
+function buildDiffOnlyPdf(inlineTrim, baseName) {
+  // A4 @ ~216 DPI (3x 595x842 pt)
+  const SCALE = 3;
+  const LW = 595;
+  const LH = 842;
+  const PW = LW * SCALE;
+  const PH = LH * SCALE;
+
+  const MX = 36;
+  const CW = LW - MX * 2; // 523 pt
+  const TOP_Y = 36;
+  const BOT_LIMIT = LH - 42;
+
+  const SANS = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Courier New", monospace';
+  const CODE_FONT = `10.5px ${MONO}`;
+  const LINE_H = 16.5;
+  const BADGE_COL_W = 104;
+  const CODE_MAX_W = CW - 24 - BADGE_COL_W - 10;
+
+  const measureCanvas = document.createElement('canvas');
+  measureCanvas.width = 64;
+  measureCanvas.height = 64;
+  const mctx = measureCanvas.getContext('2d');
+
+  // 1. 预先测量每个改动块与每一条差异项的高度（中/英双语自适应）
+  const en = isEn();
+  const sepSym = en ? '  ;  ' : '  ；  ';
+  const preparedBlocks = state.blocks.map((blk, idx) => {
+    const loc = formatBlockRange(blk);
+    const sec = findSectionLandmark(blk);
+    const items = [];
+
+    for (let i = blk.first; i <= blk.last; i++) {
+      const row = state.rows[i];
+      let badgeText = '', badgeKind = 'mod', runs = [];
+
+      if (row.kind === 'del') {
+        badgeText = en ? `−Del Orig L${row.lnL}` : `−删除 原L${row.lnL}`;
+        badgeKind = 'del';
+        runs = [{ kind: 'del', text: row.text || ' ' }];
+      } else if (row.kind === 'add') {
+        badgeText = en ? `+Add Rev L${row.lnR}` : `+新增 改L${row.lnR}`;
+        badgeKind = 'add';
+        runs = [{ kind: 'add', text: row.text || ' ' }];
+      } else {
+        badgeText = en ? `~ L${row.lnL}→L${row.lnR}` : `~ 原L${row.lnL}→改L${row.lnR}`;
+        badgeKind = 'mod';
+        if (inlineTrim) {
+          const spans = extractInlineDiffSpans(row);
+          spans.forEach((sp, sIdx) => {
+            if (sIdx > 0) runs.push({ kind: 'muted', text: sepSym });
+            if (sp.del && sp.add) {
+              runs.push({ kind: 'del', text: sp.del });
+              runs.push({ kind: 'muted', text: ' → ' });
+              runs.push({ kind: 'add', text: sp.add });
+            } else if (sp.del) {
+              runs.push({ kind: 'del', text: sp.del });
+            } else {
+              runs.push({ kind: 'add', text: sp.add });
+            }
+          });
+        } else {
+          let mode = '=';
+          let buf = '';
+          const flush = () => {
+            if (!buf) return;
+            runs.push({ kind: mode === '-' ? 'del' : (mode === '+' ? 'add' : 'eq'), text: buf });
+            buf = '';
+          };
+          for (const op of row.tokOps) {
+            if (op[0] !== mode) { flush(); mode = op[0]; }
+            buf += op[0] === '+' ? row.tb[op[2]] : row.ta[op[1]];
+          }
+          flush();
+        }
+      }
+
+      const wrappedLines = wrapStyledRuns(mctx, runs, CODE_MAX_W, CODE_FONT);
+      const itemH = Math.max(24, wrappedLines.length * LINE_H + 10);
+      items.push({ badgeText, badgeKind, wrappedLines, itemH, rowKind: row.kind });
+    }
+    return { title: en ? `Change #${idx + 1}` : `改动 #${idx + 1}`, loc, sec, items };
+  });
+
+  // 2. 智能分页（避免单条差异被腰斩跨页）
+  const pages = [];
+  let curPage = { isFirst: true, blocks: [] };
+  pages.push(curPage);
+  let y = TOP_Y + 86;
+
+  const startNewPage = () => {
+    curPage = { isFirst: false, blocks: [] };
+    pages.push(curPage);
+    y = TOP_Y + 26;
+  };
+
+  for (const pb of preparedBlocks) {
+    const hdrH = 26;
+    const firstItemH = pb.items.length ? pb.items[0].itemH : 24;
+    if (y + hdrH + firstItemH + 8 > BOT_LIMIT) {
+      startNewPage();
+    }
+
+    let slice = { title: pb.title, loc: pb.loc, sec: pb.sec, cont: false, items: [] };
+    curPage.blocks.push(slice);
+    y += hdrH;
+
+    for (let idx = 0; idx < pb.items.length; idx++) {
+      const it = pb.items[idx];
+      if (y + it.itemH > BOT_LIMIT && slice.items.length > 0) {
+        y += 10;
+        startNewPage();
+        slice = { title: en ? `${pb.title} (cont.)` : `${pb.title}（续）`, loc: pb.loc, sec: pb.sec, cont: true, items: [] };
+        curPage.blocks.push(slice);
+        y += hdrH;
+      }
+      slice.items.push(it);
+      y += it.itemH;
+    }
+    y += 10;
+  }
+
+  // 3. 逐页高清光栅化并编码 JPEG
+  const pageDataUrls = [];
+  const pageJpegs = [];
+  const s = state.stats;
+  const defOrig = en ? 'Original' : '原始稿';
+  const defRev = en ? 'Revised' : '修改稿';
+
+  pages.forEach((pg, pIdx) => {
+    const cv = document.createElement('canvas');
+    cv.width = PW;
+    cv.height = PH;
+    const ctx = cv.getContext('2d');
+    ctx.scale(SCALE, SCALE);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, LW, LH);
+
+    let cy = TOP_Y;
+    if (pg.isFirst) {
+      drawRoundRectPath(ctx, MX, cy, CW, 74, 7);
+      ctx.fillStyle = '#f7f9fc';
+      ctx.fill();
+      ctx.strokeStyle = '#dde2ec';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      drawRoundRectPath(ctx, MX, cy, 4.5, 74, 2);
+      ctx.fillStyle = '#3556e8';
+      ctx.fill();
+
+      ctx.fillStyle = '#1c2230';
+      ctx.font = `700 15px ${SANS}`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        en ? 'LaTeX Diff Result (Differences Only)' : 'LaTeX Diff Result（仅差异部分报告）',
+        MX + 16,
+        cy + 11
+      );
+
+      ctx.fillStyle = '#687282';
+      ctx.font = `400 9.8px ${SANS}`;
+      const modeNote = en
+        ? (inlineTrim ? 'All unchanged lines & identical inline text omitted' : 'All unchanged lines omitted (full modified lines shown)')
+        : (inlineTrim ? '已省略全部未改动行及同行相同文字' : '已省略全部未改动行（保留改动所在整行）');
+      ctx.fillText(`${state.nameL || defOrig}  →  ${state.nameR || defRev}   ·   ${modeNote}`, MX + 16, cy + 32);
+
+      const chips = en
+        ? [
+            { t: `${state.blocks.length} ${state.blocks.length === 1 ? 'Change' : 'Changes'}`, bg: '#eef2ff', fg: '#2b47d8' },
+            { t: `+${s.add} Added`, bg: '#eff8f1', fg: '#14763c' },
+            { t: `−${s.del} Deleted`, bg: '#fdf2f1', fg: '#a02318' },
+            { t: `~${s.mod} Modified`, bg: '#fdf7e8', fg: '#8a5c0a' },
+          ]
+        : [
+            { t: `共 ${state.blocks.length} 处改动`, bg: '#eef2ff', fg: '#2b47d8' },
+            { t: `+${s.add} 行新增`, bg: '#eff8f1', fg: '#14763c' },
+            { t: `−${s.del} 行删除`, bg: '#fdf2f1', fg: '#a02318' },
+            { t: `~${s.mod} 行修改`, bg: '#fdf7e8', fg: '#8a5c0a' },
+          ];
+      let cx = MX + 16;
+      ctx.font = `600 9.2px ${SANS}`;
+      for (const ch of chips) {
+        const tw = ctx.measureText(ch.t).width + 14;
+        drawRoundRectPath(ctx, cx, cy + 50, tw, 16, 8);
+        ctx.fillStyle = ch.bg;
+        ctx.fill();
+        ctx.fillStyle = ch.fg;
+        ctx.fillText(ch.t, cx + 7, cy + 53);
+        cx += tw + 7;
+      }
+      cy += 86;
+    } else {
+      ctx.fillStyle = '#8a93a1';
+      ctx.font = `500 9.5px ${SANS}`;
+      ctx.textBaseline = 'top';
+      const contHdr = en
+        ? `LaTeX Diff Result (Differences Only) · ${state.nameL || defOrig} → ${state.nameR || defRev}`
+        : `LaTeX Diff Result（仅差异部分） · ${state.nameL || defOrig} → ${state.nameR || defRev}`;
+      ctx.fillText(contHdr, MX, cy);
+      ctx.strokeStyle = '#e6e9ef';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(MX, cy + 16);
+      ctx.lineTo(MX + CW, cy + 16);
+      ctx.stroke();
+      cy += 26;
+    }
+
+    // 绘制本页所有改动块卡片
+    for (const blk of pg.blocks) {
+      const itemsH = blk.items.reduce((acc, it) => acc + it.itemH, 0);
+      const cardH = 26 + itemsH;
+
+      drawRoundRectPath(ctx, MX, cy, CW, cardH, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.save();
+      drawRoundRectPath(ctx, MX, cy, CW, cardH, 6);
+      ctx.clip();
+      ctx.fillStyle = '#f5f7fb';
+      ctx.fillRect(MX, cy, CW, 26);
+
+      ctx.strokeStyle = '#e6e9ef';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(MX, cy + 26);
+      ctx.lineTo(MX + CW, cy + 26);
+      ctx.stroke();
+
+      ctx.textBaseline = 'middle';
+      ctx.font = `700 10.5px ${SANS}`;
+      ctx.fillStyle = '#3556e8';
+      ctx.fillText(blk.title, MX + 12, cy + 13);
+      const titleW = ctx.measureText(blk.title).width;
+
+      ctx.font = `400 9.5px ${SANS}`;
+      ctx.fillStyle = '#586274';
+      const locX = MX + 20 + titleW;
+      ctx.fillText(blk.loc, locX, cy + 13);
+      const locW = ctx.measureText(blk.loc).width;
+
+      if (blk.sec) {
+        ctx.font = `600 9.0px ${SANS}`;
+        const maxSecW = (MX + CW - 12) - (locX + locW + 14);
+        if (maxSecW > 45) {
+          let secStr = en ? `In-Doc: ${blk.sec}` : `文中编号：${blk.sec}`;
+          while (secStr.length > 6 && ctx.measureText(secStr).width > maxSecW) {
+            secStr = secStr.slice(0, -2) + '…';
+          }
+          const secW = ctx.measureText(secStr).width;
+          drawRoundRectPath(ctx, MX + CW - 16 - secW, cy + 5, secW + 8, 16, 4);
+          ctx.fillStyle = '#eef2ff';
+          ctx.fill();
+          ctx.fillStyle = '#2b47d8';
+          ctx.fillText(secStr, MX + CW - 12 - secW, cy + 13);
+        }
+      }
+
+      // 逐条差异行
+      let iy = cy + 26;
+      blk.items.forEach((it, idx) => {
+        if (it.rowKind === 'del') {
+          ctx.fillStyle = '#fdf6f5';
+          ctx.fillRect(MX, iy, CW, it.itemH);
+        } else if (it.rowKind === 'add') {
+          ctx.fillStyle = '#f4fbf6';
+          ctx.fillRect(MX, iy, CW, it.itemH);
+        }
+        if (idx > 0) {
+          ctx.strokeStyle = '#eef1f6';
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(MX, iy);
+          ctx.lineTo(MX + CW, iy);
+          ctx.stroke();
+        }
+
+        // 左侧类型徽章
+        const bColors = it.badgeKind === 'del'
+          ? { bg: '#f7d0ca', fg: '#9c1f14' }
+          : (it.badgeKind === 'add' ? { bg: '#cdecd6', fg: '#136b3a' } : { bg: '#f6e6be', fg: '#7c5208' });
+        ctx.font = `600 8.8px ${MONO}`;
+        const bw = Math.min(BADGE_COL_W - 4, ctx.measureText(it.badgeText).width + 10);
+        drawRoundRectPath(ctx, MX + 10, iy + 5, bw, 14, 3.5);
+        ctx.fillStyle = bColors.bg;
+        ctx.fill();
+        ctx.fillStyle = bColors.fg;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.badgeText, MX + 15, iy + 12.2);
+
+        // 右侧代码/差异词元流
+        ctx.font = CODE_FONT;
+        ctx.textBaseline = 'top';
+        const codeX0 = MX + 14 + BADGE_COL_W;
+        it.wrappedLines.forEach((lineRuns, lIdx) => {
+          let rx = codeX0;
+          const ry = iy + 5 + lIdx * LINE_H;
+          for (const seg of lineRuns) {
+            if (seg.kind === 'del') {
+              drawRoundRectPath(ctx, rx - 1, ry - 0.5, seg.width + 2, 13.5, 2);
+              ctx.fillStyle = '#f7d0ca';
+              ctx.fill();
+              ctx.fillStyle = '#9c1f14';
+              ctx.fillText(seg.text, rx, ry + 1);
+              // 删除线
+              ctx.strokeStyle = 'rgba(156,31,20,0.68)';
+              ctx.lineWidth = 0.85;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry + 6.8);
+              ctx.lineTo(rx + seg.width, ry + 6.8);
+              ctx.stroke();
+            } else if (seg.kind === 'add') {
+              drawRoundRectPath(ctx, rx - 1, ry - 0.5, seg.width + 2, 13.5, 2);
+              ctx.fillStyle = '#cdecd6';
+              ctx.fill();
+              ctx.fillStyle = '#136b3a';
+              ctx.fillText(seg.text, rx, ry + 1);
+            } else if (seg.kind === 'muted') {
+              ctx.fillStyle = '#8a93a1';
+              ctx.fillText(seg.text, rx, ry + 1);
+            } else {
+              ctx.fillStyle = '#252a37';
+              ctx.fillText(seg.text, rx, ry + 1);
+            }
+            rx += seg.width;
+          }
+        });
+
+        iy += it.itemH;
+      });
+      ctx.restore();
+
+      // 卡片外边框
+      drawRoundRectPath(ctx, MX, cy, CW, cardH, 6);
+      ctx.strokeStyle = '#dfe3ec';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      cy += cardH + 10;
+    }
+
+    // 页脚页码
+    ctx.fillStyle = '#969fad';
+    ctx.font = `400 9px ${MONO}`;
+    ctx.textBaseline = 'top';
+    const footL = 'Generated by LaTeX Diff (Diff-Only Result)';
+    const footR = `Page ${pIdx + 1} / ${pages.length}`;
+    ctx.fillText(footL, MX, LH - 26);
+    ctx.fillText(footR, MX + CW - ctx.measureText(footR).width, LH - 26);
+
+    const dataUrl = cv.toDataURL('image/jpeg', 0.93);
+    pageDataUrls.push(dataUrl);
+    pageJpegs.push(base64ToUint8Array(dataUrl.split(',')[1]));
+  });
+
+  const pdfBytes = packJpegPagesToPdf(pageJpegs, PW, PH);
+  return {
+    content: pdfBytes,
+    pageDataUrls,
+    pageCount: pages.length,
+    filename: `${baseName}-diff-only.pdf`,
+    mime: 'application/pdf',
+  };
+}
+
+/* ---------------- 生成 5 类「仅包含差异部分」的 Diff Result ---------------- */
+function buildDiffOnlyResult(fmt, inlineTrim) {
+  if (!state.hasResult || !state.blocks.length) {
+    return { content: '', filename: 'diff-result.txt', mime: 'text/plain;charset=utf-8' };
+  }
+
+  const baseName = (state.nameR || state.nameL || 'document')
+    .replace(/\.(tex|txt|ltx)$/i, '')
+    .replace(/[^a-zA-Z0-9_\u4e00-\u9fa5-]+/g, '_') || 'latex';
+  const s = state.stats;
+  const en = isEn();
+  const defOrig = en ? 'original.tex' : '原始稿';
+  const defRev = en ? 'revised.tex' : '修改稿';
+
+  // 0. 独立多页高清 A4 PDF 差异报告 (.pdf)
+  if (fmt === 'pdf') {
+    return buildDiffOnlyPdf(inlineTrim, baseName);
+  }
+
+  // 1. 清晰可读差异清单 (.md) —— 中/英自适应
+  if (fmt === 'md') {
+    const lines = en
+      ? [
+          `# LaTeX Diff Result (Differences Only)`,
+          `> Compared: \`${state.nameL || defOrig}\` → \`${state.nameR || defRev}\`  `,
+          `> Summary: **${state.blocks.length}** ${state.blocks.length === 1 ? 'change' : 'changes'} (+${s.add} added · −${s.del} deleted · ~${s.mod} modified) · **All identical content omitted**`,
+          ``,
+        ]
+      : [
+          `# LaTeX Diff Result（仅差异部分）`,
+          `> 对比文件：\`${state.nameL || defOrig}\` → \`${state.nameR || defRev}\`  `,
+          `> 差异统计：共 **${state.blocks.length}** 处改动（+${s.add} 行新增 · −${s.del} 行删除 · ~${s.mod} 行修改）· **所有相同内容已省略**`,
+          ``,
+        ];
+
+    const joinSep = en ? '  ;  ' : '  ；  ';
+    state.blocks.forEach((blk, idx) => {
+      const loc = formatBlockRange(blk);
+      const sec = findSectionLandmark(blk);
+      if (en) {
+        lines.push(`## Change #${idx + 1} (Lines: ${loc}${sec ? ` · In-Doc: ${sec}` : ''})`);
+      } else {
+        lines.push(`## 改动 #${idx + 1}（行号：${loc}${sec ? ` · 文中编号：${sec}` : ''}）`);
+      }
+      for (let i = blk.first; i <= blk.last; i++) {
+        const row = state.rows[i];
+        if (row.kind === 'del') {
+          lines.push(en ? `- \`[- Deleted · Orig L${row.lnL}]\` ${row.text}` : `- \`[- 删除 · 原稿 L${row.lnL}]\` ${row.text}`);
+        } else if (row.kind === 'add') {
+          lines.push(en ? `- \`[+ Added · Rev L${row.lnR}]\` ${row.text}` : `- \`[+ 新增 · 修改稿 L${row.lnR}]\` ${row.text}`);
+        } else if (row.kind === 'mod') {
+          const tag = en ? `[~ Modified · Orig L${row.lnL} → Rev L${row.lnR}]` : `[~ 修改 · 原稿 L${row.lnL} → 修改稿 L${row.lnR}]`;
+          if (inlineTrim) {
+            const spans = extractInlineDiffSpans(row);
+            const parts = spans.map(sp => {
+              if (sp.del && sp.add) return `[- ${sp.del} -] → [+ ${sp.add} +]`;
+              if (sp.del) return `[- ${sp.del} -]`;
+              return `[+ ${sp.add} +]`;
+            });
+            lines.push(`- \`${tag}\` ${parts.join(joinSep)}`);
+          } else {
+            const marked = formatModLineInlineMarked(row, '[-', '-]', '[+', '+]');
+            lines.push(`- \`${tag}\` ${marked}`);
+          }
+        }
+      }
+      lines.push('');
+    });
+
+    return {
+      content: lines.join('\n').trimEnd() + '\n',
+      filename: `${baseName}-diff-only.md`,
+      mime: 'text/markdown;charset=utf-8',
+    };
+  }
+
+  // 2. 独立单文件彩色可视化差异报告 (.html) —— 中/英自适应
+  if (fmt === 'html') {
+    const htmlSep = en ? '<span class="sep">;</span>' : '<span class="sep">；</span>';
+    const cards = state.blocks.map((blk, idx) => {
+      const loc = formatBlockRange(blk);
+      const sec = findSectionLandmark(blk);
+      const items = [];
+      for (let i = blk.first; i <= blk.last; i++) {
+        const row = state.rows[i];
+        if (row.kind === 'del') {
+          const bTxt = en ? `−Del Orig L${row.lnL}` : `−删除 原L${row.lnL}`;
+          items.push(`<div class="item del"><span class="badge del">${bTxt}</span><code>${esc(row.text)}</code></div>`);
+        } else if (row.kind === 'add') {
+          const bTxt = en ? `+Add Rev L${row.lnR}` : `+新增 改L${row.lnR}`;
+          items.push(`<div class="item add"><span class="badge add">${bTxt}</span><code>${esc(row.text)}</code></div>`);
+        } else if (row.kind === 'mod') {
+          const bTxt = en ? `~ Orig L${row.lnL}→Rev L${row.lnR}` : `~ 原L${row.lnL}→改L${row.lnR}`;
+          if (inlineTrim) {
+            const spans = extractInlineDiffSpans(row);
+            const htmlSpans = spans.map(sp => {
+              if (sp.del && sp.add) return `<span class="tok-del">${esc(sp.del)}</span> <span class="arr">→</span> <span class="tok-add">${esc(sp.add)}</span>`;
+              if (sp.del) return `<span class="tok-del">${esc(sp.del)}</span>`;
+              return `<span class="tok-add">${esc(sp.add)}</span>`;
+            }).join(htmlSep);
+            items.push(`<div class="item mod"><span class="badge mod">${bTxt}</span><code>${htmlSpans}</code></div>`);
+          } else {
+            items.push(`<div class="item mod"><span class="badge mod">${bTxt}</span><code>${unifiedCell(row)}</code></div>`);
+          }
+        }
+      }
+      const cTitle = en ? `Change #${idx + 1}` : `改动 #${idx + 1}`;
+      const secBadge = sec
+        ? `<span class="sec" style="background:#eef2ff;color:#2b47d8;padding:1px 8px;border-radius:4px;font-weight:600">${en ? 'In-Doc: ' : '文中编号：'}${esc(sec)}</span>`
+        : '';
+      return `<section class="card"><header><strong>${cTitle}</strong><span>${esc(loc)}</span>${secBadge}</header><div class="rows">${items.join('')}</div></section>`;
+    }).join('\n');
+
+    const htmlDoc = `<!DOCTYPE html>
+<html lang="${en ? 'en' : 'zh-CN'}">
+<head>
+<meta charset="UTF-8">
+<title>LaTeX Diff Result — ${esc(state.nameL || defOrig)} vs ${esc(state.nameR || defRev)}</title>
+<style>
+  body{margin:0;padding:28px 20px;background:#f4f6f8;color:#1c2230;font:13.5px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+  .wrap{max-width:920px;margin:0 auto}
+  .hero{background:#fff;border:1px solid #e3e7ef;border-radius:10px;padding:16px 20px;margin-bottom:16px}
+  .hero h1{margin:0 0 6px;font-size:18px}
+  .hero p{margin:0;color:#687282;font-size:12.5px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#eef2ff;color:#2b47d8}
+  .chip.add{background:#eff8f1;color:#14763c}.chip.del{background:#fdf2f1;color:#a02318}.chip.mod{background:#fdf7e8;color:#8a5c0a}
+  .card{background:#fff;border:1px solid #e3e7ef;border-radius:10px;margin-bottom:12px;overflow:hidden}
+  .card header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#fafbfd;border-bottom:1px solid #e9ecf2;font-size:12px;color:#555f70}
+  .card header strong{color:#3556e8;font-size:12.5px}
+  .card header .sec{margin-left:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#848e9f}
+  .item{display:flex;align-items:baseline;gap:10px;padding:7px 14px;border-bottom:1px solid #f2f4f8}
+  .item:last-child{border-bottom:0}
+  .item.del{background:#fdf5f4}.item.add{background:#f3faf5}
+  .badge{flex:none;font:600 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;padding:2px 7px;border-radius:5px}
+  .badge.del{background:#f7d0ca;color:#9c1f14}.badge.add{background:#cdecd6;color:#136b3a}.badge.mod{background:#f6e6be;color:#7c5208}
+  code{font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .tok-del,.t-del{background:#f7d0ca;color:#9c1f14;text-decoration:line-through;padding:1px 4px;border-radius:3px}
+  .tok-add,.t-ins{background:#cdecd6;color:#136b3a;padding:1px 4px;border-radius:3px;font-weight:600}
+  .arr{color:#8a93a1;padding:0 2px}.sep{color:#a0a8b5;padding:0 6px}
+  @media print{body{background:#fff;padding:0}.card,.hero{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>${en ? 'LaTeX Diff Result (Differences Only)' : 'LaTeX Diff Result（仅差异部分报告）'}</h1>
+    <p>${esc(state.nameL || defOrig)} → ${esc(state.nameR || defRev)} · ${en ? 'All identical unchanged lines omitted' : '所有相同的未改动行均已剔除'}</p>
+    <div class="chips">
+      <span class="chip">${en ? `${state.blocks.length} ${state.blocks.length === 1 ? 'Change' : 'Changes'}` : `共 ${state.blocks.length} 处改动`}</span>
+      <span class="chip add">+${s.add} ${en ? 'Added' : '行新增'}</span>
+      <span class="chip del">−${s.del} ${en ? 'Deleted' : '行删除'}</span>
+      <span class="chip mod">~${s.mod} ${en ? 'Modified' : '行修改'}</span>
+    </div>
+  </div>
+  ${cards}
+</div>
+</body>
+</html>\n`;
+
+    return {
+      content: htmlDoc,
+      filename: `${baseName}-diff-only.html`,
+      mime: 'text/html;charset=utf-8',
+    };
+  }
+
+  // 3. LaTeX 仅差异标记片段 (.tex) —— 中/英注释自适应
+  if (fmt === 'tex') {
+    const out = en
+      ? [
+          '% LaTeX Diff Result (Differences Only — All identical lines omitted)',
+          `% Compared: ${state.nameL || 'original.tex'} -> ${state.nameR || 'revised.tex'} (${state.blocks.length} changes)`,
+          '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
+          '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
+          '',
+        ]
+      : [
+          '% LaTeX Diff Result（仅包含差异部分，已剔除所有未改动的相同行）',
+          `% 对比：${state.nameL || 'original.tex'} -> ${state.nameR || 'revised.tex'}（共 ${state.blocks.length} 处改动）`,
+          '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
+          '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
+          '',
+        ];
+
+    state.blocks.forEach((blk, idx) => {
+      const loc = formatBlockRange(blk);
+      const sec = findSectionLandmark(blk);
+      const hdr = en
+        ? `% === Change #${idx + 1}: ${loc}${sec ? ' | In-Doc: ' + sec : ''} ===`
+        : `% === 改动 #${idx + 1}: ${loc}${sec ? ' | ' + sec : ''} ===`;
+      out.push(hdr);
+      for (let i = blk.first; i <= blk.last; i++) {
+        const row = state.rows[i];
+        if (row.kind === 'del') {
+          out.push(`\\DIFdel{${row.text}}`);
+        } else if (row.kind === 'add') {
+          out.push(`\\DIFadd{${row.text}}`);
+        } else if (row.kind === 'mod') {
+          if (inlineTrim) {
+            const spans = extractInlineDiffSpans(row);
+            const parts = spans.map(sp => {
+              const d = sp.del ? `\\DIFdel{${sp.del}}` : '';
+              const a = sp.add ? `\\DIFadd{${sp.add}}` : '';
+              return d && a ? `${d}${a}` : (d || a);
+            });
+            out.push(parts.join(' % …\n'));
+          } else {
+            out.push(formatModLineInlineMarked(row, '\\DIFdel{', '}', '\\DIFadd{', '}'));
+          }
+        }
+      }
+      out.push('');
+    });
+
+    return {
+      content: out.join('\n').trimEnd() + '\n',
+      filename: `${baseName}-diff-only.tex`,
+      mime: 'text/x-tex;charset=utf-8',
+    };
+  }
+
+  // 4. 标准零上下文 Unified Patch (.diff, -U0) —— 100% 仅含 - / + 行
+  const pLines = [
+    `--- a/${state.nameL || 'original.tex'}`,
+    `+++ b/${state.nameR || 'revised.tex'}`,
+  ];
+  for (const blk of state.blocks) {
+    const dels = [], adds = [];
+    let lFirst = null, rFirst = null;
+    for (let i = blk.first; i <= blk.last; i++) {
+      const r = state.rows[i];
+      if (r.kind === 'del') {
+        if (lFirst === null) lFirst = r.lnL;
+        dels.push(`-${r.text}`);
+      } else if (r.kind === 'add') {
+        if (rFirst === null) rFirst = r.lnR;
+        adds.push(`+${r.text}`);
+      } else if (r.kind === 'mod') {
+        if (lFirst === null) lFirst = r.lnL;
+        if (rFirst === null) rFirst = r.lnR;
+        dels.push(`-${state.leftLines[r.lnL - 1]}`);
+        adds.push(`+${state.rightLines[r.lnR - 1]}`);
+      }
+    }
+    const lAnchor = lFirst !== null ? lFirst : (getBlockLineSpan(blk).rStart || 1);
+    const rAnchor = rFirst !== null ? rFirst : (getBlockLineSpan(blk).lStart || 1);
+    const sec = findSectionLandmark(blk);
+    pLines.push(`@@ -${lAnchor},${dels.length} +${rAnchor},${adds.length} @@${sec ? ' ' + sec : ''}`);
+    pLines.push(...dels, ...adds);
+  }
+  return {
+    content: pLines.join('\n') + '\n',
+    filename: `${baseName}-diff-only.diff`,
+    mime: 'text/x-diff;charset=utf-8',
+  };
+}
+
+/* ---------------- 仅差异结果导出弹窗交互 ---------------- */
+let currentExportPayload = null;
+
+function refreshDiffExportPreview() {
+  const en = isEn();
+  $('#inlineTrimWrap').style.opacity = state.exportFmt === 'patch' ? '0.45' : '1';
+  $('#inlineTrimChk').disabled = state.exportFmt === 'patch';
+  $('#copyDiffResultBtn').hidden = state.exportFmt === 'pdf';
+  $('#copyDiffResultBtn').textContent = tr('📋 复制差异内容', '📋 Copy Diff');
+  $('#downloadDiffResultBtn').textContent = state.exportFmt === 'pdf'
+    ? tr('⤓ 下载 PDF 报告', '⤓ Download PDF')
+    : tr('⤓ 下载差异文件', '⤓ Download Diff');
+
+  currentExportPayload = buildDiffOnlyResult(state.exportFmt, state.inlineTrim);
+  const ta = $('#exportPreviewTa');
+  const frame = $('#exportPreviewFrame');
+  const pdfWrap = $('#exportPreviewPdf');
+
+  if (state.exportFmt === 'pdf') {
+    ta.hidden = true;
+    frame.hidden = true;
+    pdfWrap.hidden = false;
+    pdfWrap.innerHTML = (currentExportPayload.pageDataUrls || [])
+      .map((u, idx) => `<img src="${u}" alt="${en ? `PDF Page ${idx + 1} Preview` : `PDF 第 ${idx + 1} 页预览`}">`)
+      .join('');
+    const kb = Math.max(1, Math.round((currentExportPayload.content.byteLength || 0) / 1024));
+    $('#exportMetaInfo').textContent = en
+      ? `${currentExportPayload.filename} · A4 HD ${currentExportPayload.pageCount} page(s) (${kb} KB · ${state.blocks.length} change(s) only, identical lines omitted)`
+      : `${currentExportPayload.filename} · A4 高清共 ${currentExportPayload.pageCount} 页（${kb} KB · 仅含 ${state.blocks.length} 处差异，相同内容已剔除）`;
+    return;
+  }
+
+  pdfWrap.hidden = true;
+  if (state.exportFmt === 'html') {
+    ta.hidden = true;
+    frame.hidden = false;
+    frame.srcdoc = currentExportPayload.content;
+  } else {
+    frame.hidden = true;
+    ta.hidden = false;
+    ta.value = currentExportPayload.content;
+  }
+
+  const lineCount = currentExportPayload.content ? currentExportPayload.content.split('\n').length - 1 : 0;
+  $('#exportMetaInfo').textContent = en
+    ? `${currentExportPayload.filename} · ${state.blocks.length} change(s) only (${lineCount} lines · all identical lines omitted)`
+    : `${currentExportPayload.filename} · 仅含 ${state.blocks.length} 处差异（${lineCount} 行 · 已剔除全部相同内容）`;
+}
+
+function openDiffExportModal() {
   if (!state.hasResult || !state.blocks.length) return;
+  refreshDiffExportPreview();
+  $('#diffExportModal').hidden = false;
+}
+
+function closeDiffExportModal() {
+  $('#diffExportModal').hidden = true;
+}
+
+async function copyTextFallback(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) { /* srcdoc fallback below */ }
+  }
+  const tmp = document.createElement('textarea');
+  tmp.value = text;
+  tmp.style.position = 'fixed';
+  tmp.style.opacity = '0';
+  document.body.appendChild(tmp);
+  tmp.focus();
+  tmp.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+  tmp.remove();
+  return ok;
+}
+
+$('#exportDiffOnlyBtn').addEventListener('click', openDiffExportModal);
+$('#closeExportModalBtn').addEventListener('click', closeDiffExportModal);
+$('#diffExportModal').addEventListener('click', e => {
+  if (e.target === $('#diffExportModal')) closeDiffExportModal();
+});
+$('#exportFmtSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-fmt]');
+  if (!btn) return;
+  state.exportFmt = btn.dataset.fmt;
+  document.querySelectorAll('#exportFmtSeg button').forEach(b => b.classList.toggle('active', b === btn));
+  refreshDiffExportPreview();
+});
+$('#inlineTrimChk').addEventListener('change', e => {
+  state.inlineTrim = e.target.checked;
+  refreshDiffExportPreview();
+});
+$('#copyDiffResultBtn').addEventListener('click', async () => {
+  if (!currentExportPayload) return;
+  const ok = await copyTextFallback(currentExportPayload.content);
+  const btn = $('#copyDiffResultBtn');
+  btn.textContent = ok
+    ? tr('✓ 已复制到剪贴板', '✓ Copied to clipboard')
+    : tr('复制失败，请手动全选', 'Copy failed — select all manually');
+  setTimeout(() => { btn.textContent = tr('📋 复制差异内容', '📋 Copy Diff'); }, 1800);
+});
+$('#downloadDiffResultBtn').addEventListener('click', () => {
+  if (!currentExportPayload) return;
+  triggerBlobDownload(currentExportPayload.content, currentExportPayload.filename, currentExportPayload.mime);
+});
+
+/* ---------------- 导出全文 latexdiff 风格标记（中/英注释自适应） ---------------- */
+function buildFullExportPayload() {
   const out = [];
   for (const row of state.rows) {
     if (row.kind === 'ctx') out.push(row.text);
@@ -1125,34 +2454,150 @@ function exportTex() {
       out.push(s);
     }
   }
-  const header = [
-    '% latexdiff 风格标记版（由「LaTeX 改动对比」生成）',
-    '% 用法：将本文件整体 \\input 到你的文档，并在导言区加入：',
-    '%   \\usepackage{xcolor}',
-    '%   \\usepackage[normalem]{ulem}',
-    '% 注意：标记作用于词级，数学环境内的插入/删除可能需手动微调。',
-    '',
-    '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
-    '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
-    '',
-  ].join('\n');
-  const content = header + out.join('\n') + '\n';
-  const blob = new Blob([content], { type: 'text/x-tex;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'diff-marked.tex';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  const header = isEn()
+    ? [
+        '% latexdiff-style marked document (Generated by LaTeX Visual Diff)',
+        '% Usage: \\input this file or compile directly with the preamble packages:',
+        '%   \\usepackage{xcolor}',
+        '%   \\usepackage[normalem]{ulem}',
+        '% Note: Token-level macros inside math environments may require minor manual adjustment.',
+        '',
+        '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
+        '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
+        '',
+      ].join('\n')
+    : [
+        '% latexdiff 风格标记版（由「LaTeX 改动对比」生成）',
+        '% 用法：将本文件整体 \\input 到你的文档，并在导言区加入：',
+        '%   \\usepackage{xcolor}',
+        '%   \\usepackage[normalem]{ulem}',
+        '% 注意：标记作用于词级，数学环境内的插入/删除可能需手动微调。',
+        '',
+        '\\providecommand{\\DIFadd}[1]{{\\color{blue}#1}}',
+        '\\providecommand{\\DIFdel}[1]{{\\color{red}\\sout{#1}}}',
+        '',
+      ].join('\n');
+  return {
+    content: header + out.join('\n') + '\n',
+    filename: 'diff-marked.tex',
+    mime: 'text/x-tex;charset=utf-8',
+  };
+}
+
+function exportTex() {
+  if (!state.hasResult || !state.blocks.length) return;
+  const payload = buildFullExportPayload();
+  triggerBlobDownload(payload.content, payload.filename, payload.mime);
 }
 $('#exportBtn').addEventListener('click', exportTex);
+
+/* ---------------- 语言切换与全界面刷新 ---------------- */
+function applyLanguageUI() {
+  const en = isEn();
+  document.documentElement.lang = en ? 'en' : 'zh-CN';
+  document.title = tr('LaTeX 改动对比 — 可视化 diff', 'LaTeX Visual Diff — Line & Token Comparison');
+  document.querySelectorAll('#langSeg button, #modalLangSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === state.lang);
+  });
+
+  $('#brandTitle').textContent = tr('LaTeX 改动对比', 'LaTeX Visual Diff');
+  $('#brandSub').textContent = tr('左边原始稿 ↔ 右边修改稿 · 逐行词级高亮', 'Original ↔ Revised · Line & Token-Level Highlighting');
+  $('#exportDiffOnlyBtn').textContent = tr('⤓ 导出差异结果', '⤓ Export Diff Result');
+  $('#exportDiffOnlyBtn').title = tr('导出仅包含差异部分的 Diff Result（自动剔除所有未改动内容）', 'Export Diff Result containing only differences (omitting all identical lines)');
+  $('#exportBtn').textContent = tr('⤓ 导出全文标记 .tex', '⤓ Export Marked .tex');
+  $('#exportBtn').title = tr('导出完整文档带 \\DIFadd / \\DIFdel 标记的 .tex（latexdiff 风格）', 'Export full .tex document with \\DIFadd / \\DIFdel macros');
+  $('#editBtn').textContent = tr('✎ 编辑输入', '✎ Edit Inputs');
+  $('#editBtn').title = tr('打开输入面板', 'Toggle input panel');
+
+  $('#viewSideBtn').textContent = tr('并排', 'Side-by-Side');
+  $('#viewUniBtn').textContent = tr('合并', 'Unified');
+  $('#collapseLbl').textContent = tr('折叠未改动', 'Collapse Unchanged');
+  $('#diffOnlyViewLbl').textContent = tr('仅看差异行', 'Diff Lines Only');
+  $('#diffOnlyViewWrap').title = tr('完全隐藏所有相同行，仅展示有差异的行块', 'Hide all identical lines and show changed hunks only');
+  $('#prevBtn').textContent = tr('↑ 上一处', '↑ Prev');
+  $('#prevBtn').title = tr('上一处改动 (P)', 'Previous change (P)');
+  $('#nextBtn').textContent = tr('下一处 ↓', 'Next ↓');
+  $('#nextBtn').title = tr('下一处改动 (N)', 'Next change (N)');
+
+  $('#ioTitleL').textContent = tr('原始 LaTeX', 'Original LaTeX');
+  $('#ioTitleR').textContent = tr('修改后的 LaTeX', 'Revised LaTeX');
+  $('#pickL').textContent = tr('载入文件', 'Load File');
+  $('#pickR').textContent = tr('载入文件', 'Load File');
+  $('#pickL').title = tr('载入 .tex / .txt 文件', 'Load .tex / .txt file');
+  $('#pickR').title = tr('载入 .tex / .txt 文件', 'Load .tex / .txt file');
+  taL.placeholder = tr('粘贴原始 LaTeX，或把 .tex 文件拖到这里…', 'Paste original LaTeX here, or drag & drop a .tex file…');
+  taR.placeholder = tr('粘贴修改后的 LaTeX，或把 .tex 文件拖到这里…', 'Paste revised LaTeX here, or drag & drop a .tex file…');
+
+  $('#compareBtn').textContent = tr('开始比较 →', 'Compare →');
+  $('#swapBtn').textContent = tr('⇄ 交换左右', '⇄ Swap Sides');
+  $('#swapBtn').title = tr('交换左右内容', 'Swap left and right inputs');
+  $('#demoBtn').textContent = tr('↺ 载入示例', '↺ Load Demo');
+  $('#clearBtn').textContent = tr('清空', 'Clear');
+  $('#panelCloseBtn').textContent = tr('收起面板', 'Close Panel');
+  $('#panelTip').innerHTML = en
+    ? 'Supports .tex / .txt · Drag &amp; drop onto cards · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> Quick Compare'
+    : '支持 .tex / .txt · 可直接拖入卡片 · <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>⏎</kbd> 快速比较';
+
+  $('#statusLeft').innerHTML = en
+    ? '<kbd>N</kbd> / <kbd>P</kbd> Jump changes · <kbd>⌘⏎</kbd> Compare · Click right minimap to locate · Drag &amp; drop .tex files'
+    : '<kbd>N</kbd> / <kbd>P</kbd> 在改动之间跳转 · <kbd>⌘⏎</kbd> 比较 · 点击右侧缩略图可快速定位 · 拖入 .tex 文件直接载入';
+
+  $('#diffExportTitle').textContent = tr(
+    '导出 Diff Result（仅含差异部分 · 自动剔除相同内容）',
+    'Export Diff Result (Differences Only · Identical Content Omitted)'
+  );
+  $('#diffExportDesc').textContent = tr(
+    '所有未改动的相同行均已排除，仅输出带增删改标示的差异结果，可直接复制用于审稿回复或下载归档',
+    'All unchanged lines are excluded. Exports only marked additions, deletions, and edits with actual line & section numbers.'
+  );
+  $('#closeExportModalBtn').textContent = tr('✕ 关闭', '✕ Close');
+  $('#closeExportModalBtn').title = tr('关闭 (Esc)', 'Close (Esc)');
+  $('#fmtPdfBtn').textContent = tr('PDF 报告 (.pdf)', 'PDF Report (.pdf)');
+  $('#fmtMdBtn').textContent = tr('差异清单 (.md)', 'Markdown (.md)');
+  $('#fmtHtmlBtn').textContent = tr('彩色网页 (.html)', 'HTML Report (.html)');
+  $('#fmtTexBtn').textContent = tr('LaTeX 仅差异 (.tex)', 'LaTeX Diff (.tex)');
+  $('#fmtPatchBtn').textContent = tr('零上下文补丁 (.diff)', 'Unified Patch (.diff)');
+  $('#inlineTrimLbl').textContent = tr('行内相同文字也省略（仅保留差异片段）', 'Omit unchanged inline words (diff snippets only)');
+  $('#inlineTrimWrap').title = tr(
+    '开启后，同一行内未改动的相同文字也会省略，只提取真正发生变化的词句标示',
+    'When enabled, unchanged words inside modified lines are also omitted, keeping only changed token spans'
+  );
+  $('#exportPreviewFrame').title = tr('HTML 差异报告预览', 'HTML Diff Report Preview');
+  $('#copyDiffResultBtn').textContent = tr('📋 复制差异内容', '📋 Copy Diff Result');
+
+  const unloaded = tr('未加载', 'Not loaded');
+  if (!state.nameL) $('#ioNameL').textContent = unloaded;
+  if (!state.nameR) $('#ioNameR').textContent = unloaded;
+
+  updateIoMeta();
+  updateTiming();
+  render();
+  if (!$('#diffExportModal').hidden) {
+    refreshDiffExportPreview();
+  }
+}
+
+function setLanguage(lang) {
+  if (lang !== 'zh' && lang !== 'en') return;
+  state.lang = lang;
+  try { localStorage.setItem('wallet_latex_diff_lang', lang); } catch (_) {}
+  applyLanguageUI();
+}
+
+$('#langSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-lang]');
+  if (btn) setLanguage(btn.dataset.lang);
+});
+$('#modalLangSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-lang]');
+  if (btn) setLanguage(btn.dataset.lang);
+});
 
 /* ---------------- 初始化：载入示例并直接对比 ---------------- */
 taL.value = DEMO_LEFT;
 taR.value = DEMO_RIGHT;
 compare(DEMO_LEFT, DEMO_RIGHT);
-updateIoMeta();
+applyLanguageUI();
 </script>
 </body>
 </html>

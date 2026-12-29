@@ -105,7 +105,8 @@ All standalone single-file HTML utilities live cleanly under [`html/`](./html) (
 
 | File | Module | Description |
 | :--- | :--- | :--- |
-| `html/latex-diff.html` | **LaTeX Diff** | Token-level visual diff viewer for LaTeX manuscripts. |
+| `html/latex-diff.html` | **LaTeX Diff** | Bilingual (`中文` / `EN`) token-level visual diff viewer for LaTeX manuscripts with actual in-document section/equation/figure numbering, exact line numbers, and diff-only PDF/MD/HTML/TeX/Patch export (English mode exports 100% English reports). |
+| `html/bib-diff.html` | **BibTeX Diff** | Bilingual (`中文` / `EN`) standalone `.bib` comparator prioritizing entry- & field-level diffs with actual entry index & line spans, automatic line-number fallback, and PDF/MD/HTML/`.bib`/`.diff` diff-only export. |
 | `html/research-briefing.html` | **Research Briefing** | *Nature/Science*-styled daily 06:00 briefing aggregating arXiv, HuggingFace Daily Papers, OpenAlex, GitHub, and HN launches (optional local DeepSeek editorial synthesis). |
 | `html/xinan-evening-news.html` | **Daily Broadsheet** | Traditional broadsheet newspaper layout locking one edition per day (`06:00 → 06:00`) from live news feeds. |
 | `html/waiting-lounge.html` | **Waiting Lounge** | Micro-break space while waiting for AI generations: context anchor, Braun tactile switchboard, color acuity, 2048, HCI/AI flashcards, eye-care breathing, & Schulte Grid (`3×3`–`6×6`). |
